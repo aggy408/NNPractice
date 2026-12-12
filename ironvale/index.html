@@ -1539,6 +1539,7 @@
   function knownEvents(s) {
     let notes = [];
     try { notes = E.activeNotes ? E.activeNotes(s) : []; } catch (e) { notes = []; }
+    if (notes.length && notes[0] && notes[0].type) return notes.filter((n) => SHOCK[n.type]).map((n) => ({ type: n.type, sh: { type: n.type, town: n.town, good: n.good }, text: String(n.text) }));
     const list = s.shocks.filter((sh) => sh.round + 1 === s.round && ['boom', 'slump', 'unrest', 'tariff'].indexOf(sh.type) >= 0);
     return list.map((sh, i) => ({ type: sh.type, sh, text: notes.length === list.length ? String(notes[i].text || notes[i]) : SHOCK[sh.type].n + ' lasts one more quarter.' }));
   }
@@ -1792,7 +1793,8 @@
     const fz = (u) => Math.max(u, Math.min(u * 1.5, 11.2 / ppu)), st = (f) => ' style="font-size:' + f.toFixed(2) + 'px"';
     const fTn = fz(3.1), fSp = fz(2.7), fLt = fz(2.6), fSh = fz(2.5), sz = Math.max(5.2, fLt * 1.75), gap = 0.7;
     let h = '<svg class="board" viewBox="0 -3 ' + VW.toFixed(1) + ' ' + VH + '" preserveAspectRatio="xMidYMid meet">' + scenery();
-    const pickEdges = {}, pickTowns = {}, unrest = {};
+    const pickEdges = {}, pickTowns = {}, unrest = {}, rumour = {};
+    if (!s.over && s.pending) for (const n of s.pending.news) if (n.kind === 'shock' && n.shock && n.shock.town) rumour[n.shock.town] = n.text;
     if (!s.over) G.picks.forEach((m) => { if (m.t === 'line') pickEdges[m.edge] = 1; if (m.t === 'build') pickTowns[m.town] = m.good; });
     if (!s.over) for (const k of knownEvents(s)) if (k.type === 'unrest' && k.sh.town) unrest[k.sh.town] = k.text;
     E.EDGES.forEach((e, i) => {
@@ -1816,6 +1818,7 @@
       const tip = t.name + (t.exchange ? ' (Exchange: goods are sold here)' : '') + '. ' + (free > 0 ? free + ' free site' + (free > 1 ? 's' : '') + '. Click to build here.' : 'No free sites.') + ' Your shipping from here: ' + k1(ship) + ' a unit.' + (spec ? ' Cheap ' + spec + ' town: ' + E.GOOD[spec].name.toLowerCase() + ' is ' + cheapPct(s, spec, t.id) + '% cheaper to make here.' : '') + (unrest[t.id] ? ' ' + unrest[t.id] : '');
       h += '<g class="town' + (free > 0 ? '' : ' full') + '" data-town="' + t.id + '"' + (free > 0 && !s.over ? ' tabindex="0" role="button"' : ' role="img"') + ' aria-label="' + esc(tip) + '"><title>' + esc(tip) + '</title>';
       h += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="transparent"/>';
+      if (rumour[t.id] && !unrest[t.id]) h += '<g class="rumour"><circle cx="' + x + '" cy="' + y + '" r="6.4" fill="none" stroke="#f2b950" stroke-width=".55" stroke-dasharray=".9 1.3"><title>' + esc('Rumour, may be false: ' + rumour[t.id]) + '</title></circle><text x="' + (x - 8.6) + '" y="' + (y + 1.3) + '" style="font-size:4px;font-weight:800;fill:#f2b950;paint-order:stroke;stroke:#10151c;stroke-width:.9px" text-anchor="middle">?</text></g>';
       if (unrest[t.id]) h += '<circle class="unrest" cx="' + x + '" cy="' + y + '" r="6.4" fill="rgba(255,138,92,.14)" stroke="' + SHOCK.unrest.c + '" stroke-width=".7" stroke-dasharray="1.6 1.1"/>';
       if (t.exchange) h += '<circle class="halo" cx="' + x + '" cy="' + y + '" r="8" fill="url(#gold)"/><rect class="ring" x="' + (x - 3.2) + '" y="' + (y - 3.2) + '" width="6.400" height="6.400" rx=".8" fill="#f2b950" stroke="#4a3208" stroke-width=".6" transform="rotate(45 ' + x + ' ' + y + ')" filter="url(#sh)"/><circle cx="' + x + '" cy="' + y + '" r="1.300" fill="#4a3208"/>';
       else h += '<circle class="ring" cx="' + x + '" cy="' + y + '" r="3.100" fill="#12161c" stroke="#efe7d2" stroke-width=".7" filter="url(#sh)"/><circle cx="' + x + '" cy="' + y + '" r="1.200" fill="#efe7d2"/>';
@@ -1937,7 +1940,7 @@
     if (m.t === 'loan') return m.dir === 'take' ? 'Borrow' : 'Repay';
     return coName(m.target);
   }
-  const bidNote = (x) => (x.ok && x.fought ? 'Won a bidding war' + (x.paid ? ', paying ' + money(x.paid) + ' extra' : ' without paying extra') : !x.ok && /outbid/.test(x.why || '') ? 'Lost a bidding war' : '');
+  const bidNote = (x) => (x.ok && x.fought ? 'Won a bidding war' + (x.paid ? ', paying ' + money(x.paid) + ' extra' : ' without paying extra') : !x.ok && (x.lost || /outbid/.test(x.why || '')) ? 'Lost a bidding war' : '');
   const moveChip = (x) => '<span class="chip' + (x.ok ? '' : ' fail') + '" title="' + esc(E.describeMove(x.m) + (x.ok ? '' : ' (failed: ' + x.why + ')') + (bidNote(x) ? '. ' + bidNote(x) + '.' : '')) + '">' + ic(x.m.t) + esc(shortMove(x.m)) + (x.ok && x.fought ? ' ' + ic('gavel') + (x.paid ? '+' + x.paid : '') : '') + '</span>';
   function renderRivals() {
     const s = G.state, mine = E.netWorth(s, 0);
@@ -2171,7 +2174,7 @@
   // Plain sentences for every bidding war in a quarter.
   function auctionLines(rep) {
     const by = {}, out = [], who = (k) => (k.id === 0 ? 'you' : E.CO[k.id].short), cap = (t) => t[0].toUpperCase() + t.slice(1);
-    for (const id in rep.cos) for (const x of rep.cos[id].moves) if (x.m.t === 'build' && (x.fought || /outbid/.test(x.why || ''))) (by[x.m.town] = by[x.m.town] || []).push({ id: +id, x });
+    for (const id in rep.cos) for (const x of rep.cos[id].moves) if (x.m.t === 'build' && (x.fought || x.lost || /outbid/.test(x.why || ''))) (by[x.m.town] = by[x.m.town] || []).push({ id: +id, x });
     for (const t in by) {
       const win = by[t].filter((k) => k.x.ok), lose = by[t].filter((k) => !k.x.ok);
       const a = win.length ? win.map((k) => who(k) + ' won a site' + (k.x.paid ? ' for ' + money(k.x.paid) + ' extra' : ' with no bid')).join(', and ') : 'nobody could pay';
