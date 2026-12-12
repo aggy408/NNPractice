@@ -3,7 +3,7 @@
 > **The numbers here are being re-tuned.** They match version 0.2.0. The balance table in `README.md` and the `CFG` block at the top of the engine in `index.html` are the source of truth.
 
 ## The goal
-You run a company in a made-up valley. After 12 quarters (turns), the company with the highest **net worth** wins.
+You run a company in a made-up valley. After 16 quarters (turns), the company with the highest **net worth** wins. A short game is 12 quarters. The markets grow at the same overall pace either way.
 
 ## The two skills it trains
 1. **Reading markets.** Seeing where a price is going before it gets there.
@@ -29,6 +29,7 @@ Each works makes 10 units a quarter. Markets start close to balance: about as ma
 - More goods than buyers pushes the price down. Fewer pushes it up.
 - **Buyers shop on price.** When there are not enough buyers for everyone, Low sellers sell first, then Medium, then High. So a rival's price cut in your good takes your sales. About 3 in 10 buyers are loyal and split by size.
 - **Buyer anger.** Each quarter at a High price angers your buyers (putting a price up adds 1 more). Each anger point leaves 6% of your goods unsold, up to 30%. A Medium price heals 1 a quarter, Low heals 2, ads heal 2.
+- **Luck on the day.** Buyers wander up to 7% a quarter around their curve (never more than 15% off it). Each company's output varies up to 5% a quarter.
 - **Skill.** You start skilled at your first good. A new good costs 15% more to make. Each quarter you make a good you get better, down to 15% cheaper as a master. A steel maker cannot make cloth as cheaply as a cloth maker.
 
 ## The moves
@@ -42,7 +43,7 @@ Each works makes 10 units a quarter. Markets start close to balance: about as ma
 | Buy ads | $60k | Buyers pay 8% more now and 4% more next quarter. You sell first in a glut. Calms 2 anger. | It wears off. |
 | Loan | Free | Borrow or repay $200k. Limit $600k. | 4% interest every quarter. |
 | Poach staff | $80k | One rival makes 30% less next quarter. You make 20% more. | Extra goods are wasted in a glut. |
-| Buy shares | 5% of the rival's worth, plus 10% | You get a cut of their profit every quarter, and 5% of their worth at the end. At 15% you get a board seat: a true headline about their plans every quarter. | You lose money if they shrink. |
+| Buy shares | 5% of the rival's worth, plus 15% | You get a cut of their profit every quarter, and 5% of their worth at the end. At 15% you get a board seat: a true headline about their plans every quarter. | You lose money if they shrink. |
 
 **Bidding for sites.** If more companies want a town than it has free sites in one quarter, it is a bidding war. The highest bids win and pay their bid on top of the $300k. If nobody else wanted the site, your bid costs nothing.
 
@@ -50,11 +51,11 @@ Each works makes 10 units a quarter. Markets start close to balance: about as ma
 - There are 9 towns joined by 13 roads.
 - Two towns are **Exchanges**. Goods must reach one to be sold.
 - A plain road costs $2k a unit for each hop.
-- Some towns make one good 15% cheaper.
+- Some towns make one good 30% cheaper. That is worth more than one road hop of shipping, so where you build matters.
 - Each town has only a few building sites. If two companies want the last one, only one gets it.
 
 ## Money
-- Every company starts with $1,000k and one works.
+- You start with $1,000k and one works. Rivals start with a little less or more, by difficulty.
 - Each quarter you pay $40k overhead and $15k for each running works.
 - If you run out of cash you are forced to borrow. If you are already at the loan limit, you go bankrupt and are out.
 
@@ -85,8 +86,8 @@ Each quarter shows up to 4 headlines, worded differently every time:
 | Level | True headlines | Rivals start with | Rivals |
 |---|---|---|---|
 | Easy | 85% | $900k | Make more mistakes and do not read the market trend. |
-| Normal | 70% | $1,000k | Read the trend from the buyers so far, like you. |
-| Hard | 55% | $1,150k | Rarely slip and read the market perfectly. |
+| Normal | 70% | $1,050k | Read the trend from the buyers so far, like you. |
+| Hard | 55% | $1,250k | Rarely slip and read the market perfectly. |
 
 The same simple bot wins about 70% on Easy, 29% on Normal and 17% on Hard.
 

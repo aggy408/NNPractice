@@ -159,9 +159,10 @@ async function endQuarter(pg) {
     [['shares', 1], ['shares', 2]],
   ];
   let sawLedger = false, sawBid = false, sawSell = false;
-  for (let r = 3; r <= 12; r++) {
+  const ROUNDS = await pg.evaluate(() => Engine.gameRounds(JSON.parse(localStorage.getItem('ironvale-save-v1')).state));
+  for (let r = 3; r <= ROUNDS; r++) { // plays to the end of the game, whatever its length
     for (let i = 0; i < 2; i++) {
-      const p = plan[r - 3][i];
+      const p = (plan[r - 3] || [['pass'], ['pass']])[i];
       try {
         await pg.click(slot(i) + ' .mvh');
         if (p[0] === 'MAPEDGE') await pg.click(`[data-edge="${p[1]}"]`, { force: true });

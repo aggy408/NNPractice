@@ -21,6 +21,12 @@ Done so far:
 - Difficulty levels are real: Easy, Normal and Hard change the news, the rivals and their cash.
 - News is worded differently every time and includes market tips.
 - The report shows the full cost breakdown again.
+- A standard game is now 16 quarters. A short game is 12.
+- Buyers wander from quarter to quarter, and each company's output varies a little.
+- A cheap town now makes its good 30% cheaper (was 15%).
+- Shares cost 15% over (was 10%) and pay 30% of profit for your stake.
+- Rivals stop spending when deep in debt, so they go bankrupt far less.
+- Rules code now provides the daily seed, the share line, the skill scores and the pick order.
 
 Still to do:
 - More randomness: buyers drift each quarter, a different valley each game, new shocks.

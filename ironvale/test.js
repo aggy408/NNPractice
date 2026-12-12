@@ -5,7 +5,7 @@ const E = require('./load-engine.js');
 
 const PASS = [{ t: 'pass' }, { t: 'pass' }];
 // Tests use the classic valley so towns are known. Real games shuffle the valley.
-const fresh = (seed, good) => E.newGame(seed || 'unit', { playerGood: good || 'steel', classic: true });
+const fresh = (seed, good) => E.newGame(seed || 'unit', { playerGood: good || 'steel', classic: true, rounds: 12 });
 // A game where no computer player does anything, so one move can be studied alone.
 function quiet(s) { const t = JSON.parse(JSON.stringify(s)); t.shocks = []; return t; }
 function solo(s, moves, others) {
@@ -14,10 +14,10 @@ function solo(s, moves, others) {
   return E.resolve(s, mv);
 }
 
-test('setup: four companies, $1,000k, one works each, different goods', () => {
+test('setup: four companies, one works each, different goods; rivals get a little more cash on Normal', () => {
   const s = fresh();
   assert.equal(s.companies.length, 4);
-  for (const c of s.companies) { assert.equal(c.cash, 1000); assert.equal(c.debt, 0); assert.equal(c.works.length, 1); }
+  for (const c of s.companies) { assert.equal(c.cash, c.id === 0 ? 1000 : 1050); assert.equal(c.debt, 0); assert.equal(c.works.length, 1); }
   assert.equal(new Set(s.companies.map((c) => c.works[0].good)).size, 4);
   assert.equal(s.companies[0].works[0].good, 'steel');
   assert.equal(E.netWorth(s, 0), 1200);
@@ -32,13 +32,18 @@ test('same seed and moves give the same game; state is never changed in place', 
   assert.notDeepEqual(E.playGame('x1').final, E.playGame('x2').final);
 });
 
-test('a game lasts 12 rounds and ends with a ranking', () => {
+test('a standard game lasts 16 quarters, a short one 12, and both end with a ranking', () => {
   const s = E.playGame('full', { 0: 'solid', 1: 'rival', 2: 'rival', 3: 'rival' });
   assert.ok(s.over);
-  assert.equal(s.log.length, 12);
+  assert.equal(s.log.length, 16);
+  assert.equal(E.gameRounds(s), 16);
   assert.equal(s.final.length, 4);
   assert.ok(s.final[0].net >= s.final[3].net);
-  for (const g of E.GOODS) assert.equal(s.priceHist[g].length, 13);
+  for (const g of E.GOODS) assert.equal(s.priceHist[g].length, 17);
+  const short = E.playGame('full', { 0: 'solid', 1: 'rival', 2: 'rival', 3: 'rival' }, { rounds: 'short' });
+  assert.equal(short.log.length, 12);
+  assert.equal(E.gameRounds(short), 12);
+  assert.ok(short.shocks.every((x) => x.round <= 12));
 });
 
 test('a works takes 2 rounds to build before it makes anything', () => {
@@ -134,10 +139,10 @@ test('poaching cuts the rival output next round only', () => {
   assert.equal(s.log[2].cos[1].goods[g].made, 10);
 });
 
-test('shares cost 5% of the rival plus a 10% premium, and count toward net worth', () => {
+test('shares cost 5% of the rival plus a 15% premium, and count toward net worth', () => {
   let s = quiet(fresh());
   const price = E.sharePrice(s, 2);
-  assert.equal(price, 66); // 5% of $1,200k, plus 10%
+  assert.equal(price, 72); // 5% of $1,250k, plus 15%
   s = solo(s, [{ t: 'shares', target: 2 }, { t: 'pass' }]);
   assert.equal(s.companies[0].shares[2], 0.05);
   assert.equal(E.netWorth(s, 0), Math.round(E.book(s, 0) + 0.05 * E.book(s, 2)));
@@ -299,10 +304,10 @@ test('markets start near balance, and buyers grow over the game', () => {
     const m = E.marketCalc(s, 1);
     for (const g of E.GOODS) {
       const ratio = m[g].D / m[g].S;
-      assert.ok(ratio > 0.9 && ratio < 1.6, g + ' starts at ' + ratio);
+      assert.ok(ratio > 0.85 && ratio < 1.65, g + ' starts at ' + ratio);
     }
-    assert.ok(E.demandBase(s, 'cloth', 12) > 2.5 * E.demandBase(s, 'cloth', 1));
-    assert.ok(E.demandBase(s, 'coal', 12) > 1.8 * E.demandBase(s, 'coal', 1));
+    assert.ok(E.demandBase(s, 'cloth', 12) > 2 * E.demandBase(s, 'cloth', 1));
+    assert.ok(E.demandBase(s, 'coal', 12) > 1.5 * E.demandBase(s, 'coal', 1));
   }
 });
 
@@ -443,6 +448,72 @@ test('difficulty changes the news, the rivals and their cash', () => {
     for (let i = 0; i < 60; i++) if (E.playGame('lv-' + i, { 0: 'solid', 1: 'rival', 2: 'rival', 3: 'rival' }, { difficulty: lvl }).final[0].id === 0) wins[lvl]++;
   }
   assert.ok(wins.easy > wins.hard + 6, 'easy ' + wins.easy + ' vs hard ' + wins.hard);
+});
+
+test('buyers wander a little each quarter, and a longer game stretches the same curve', () => {
+  const s = fresh('drift');
+  let big = 0;
+  for (let q = 1; q <= 12; q++) for (const g of E.GOODS) {
+    const d = E.drift(s, g, q);
+    assert.ok(Math.abs(d) <= 0.15 + 1e-9);
+    if (q > 1) big = Math.max(big, Math.abs(d - E.drift(s, g, q - 1)));
+  }
+  assert.ok(big > 0.02 && big < 0.12, 'largest step ' + big);
+  // same seed, 16 quarters: the last quarter sits on the same point of the curve as quarter 12 of a short game
+  const a = E.newGame('len', { rounds: 12 }), b = E.newGame('len', { rounds: 16 });
+  const clean = (st, g, q) => E.demandBase(st, g, q) / (1 + E.drift(st, g, q));
+  for (const g of E.GOODS) assert.ok(Math.abs(clean(a, g, 12) - clean(b, g, 16)) < 0.01);
+});
+
+test('each company has slightly good or bad quarters; tests and previews stay exact', () => {
+  let s = E.newGame('jit', { playerGood: 'steel' });
+  assert.equal(s.jitter, 0.05);
+  s.shocks = [];
+  const made = [];
+  for (let i = 0; i < 6; i++) { s = E.resolve(s, { 0: PASS, 1: PASS, 2: PASS, 3: PASS }); made.push(s.log[i].cos[0].goods.steel.made); }
+  assert.ok(made.every((x) => x >= 9.5 - 1e-9 && x <= 10.5 + 1e-9), made.join(' '));
+  assert.ok(new Set(made).size > 2, made.join(' '));
+  assert.equal(E.marketCalc(s, s.round).steel.caps[0], 10); // a preview shows the plain number
+  assert.equal(fresh().jitter, 0);
+});
+
+test('a cheap town makes its good 30% cheaper', () => {
+  const s = fresh();
+  assert.ok(Math.abs(E.prodCost('steel', 'anvilton', s) / E.prodCost('steel', 'loomstead', s) - 0.7) < 1e-9);
+});
+
+test('the pick order is shown before the quarter and is the order used', () => {
+  const s = fresh('order');
+  assert.equal(s.pending.order.length, 4);
+  assert.deepEqual(s.pending.order.slice().sort(), [0, 1, 2, 3]);
+  // two equal bids for one last site: the earlier company in the order gets it
+  const a = s.pending.order[0], b = s.pending.order[1];
+  const mv = { 0: PASS, 1: PASS, 2: PASS, 3: PASS };
+  mv[a] = [{ t: 'build', good: 'coal', town: 'varnsey', bid: 50 }, { t: 'pass' }];
+  mv[b] = [{ t: 'build', good: 'coal', town: 'varnsey', bid: 50 }, { t: 'pass' }];
+  const r = E.resolve(quiet(s), mv).log[0];
+  assert.equal(r.cos[a].moves[0].ok, true);
+  assert.equal(r.cos[b].moves[0].ok, false);
+});
+
+test('daily seed, skill scores and the share line', () => {
+  assert.equal(E.dailySeed('2026-12-12'), 'daily-2026-12-12');
+  let s = E.newGame(E.dailySeed('2026-12-12'), { daily: '2026-12-12', difficulty: 'hard', rounds: 'short' });
+  while (!s.over) s = E.step(s, E.pendingAdvice ? [] : [{ t: 'price', good: s.companies[0].works[0] ? s.companies[0].works[0].good : 'coal', level: 'med' }, { t: 'pass' }]);
+  const sc = E.skillScores(s);
+  assert.ok(sc.market.total >= 10 && sc.market.right <= sc.market.total);
+  assert.ok(sc.rivals.right <= sc.rivals.total);
+  assert.ok(sc.notes.market.length > 10 && sc.notes.rivals.length > 10);
+  const line = E.shareLine(s);
+  assert.match(line, /Daily valley 2026-12-12 · Hard · 12 quarters/);
+  assert.match(line, /of 4 · net worth \$/);
+  assert.match(line, /Market calls \d+\/\d+ · Rival calls \d+\/\d+/);
+  assert.match(E.shareLine(E.playGame('rnd', { 0: 'solid', 1: 'rival', 2: 'rival', 3: 'rival' })), /Random valley · Normal · 16 quarters/);
+  // a failed build because a rival took the site counts against rival calls
+  let g = quiet(fresh());
+  g = E.resolve(g, { 0: [{ t: 'build', good: 'steel', town: 'varnsey' }, { t: 'pass' }], 1: [{ t: 'build', good: 'coal', town: 'varnsey', bid: 50 }, { t: 'pass' }], 2: PASS, 3: PASS });
+  const lost = E.skillScores(g).rivals;
+  assert.equal(lost.total - lost.right, 1);
 });
 
 test('debrief finds a better move than doing nothing all game', () => {
