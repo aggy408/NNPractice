@@ -6,112 +6,262 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   :root {
-    --bg: #12151a; --panel: #1b2027; --panel2: #232a33; --line: #323b47; --text: #e6e2d8; --dim: #98a1ad;
-    --brass: #e8b04a; --good: #7ccf8a; --bad: #ef7d6c;
-    --coal: #a9afb8; --steel: #6fb1e0; --cloth: #e092c8; --glass: #6fd6bd;
+    --bg: #0b0e13; --panel: #151a22; --panel2: #1d2430; --panel3: #283243; --line: #2b3545; --text: #f0ece2; --dim: #a3adbb; --faint: #6f7a8a;
+    --brass: #f2b950; --brass2: #c98a2b; --good: #6fd58f; --bad: #f47f6d;
+    --coal: #bcc3ce; --steel: #6cb6f0; --cloth: #ea8fcd; --glass: #58dcbd;
+    --display: "Avenir Next Condensed", "DIN Condensed", "Futura", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+    --title: "Copperplate", "Avenir Next Condensed", Georgia, serif;
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
-  body { background: var(--bg); color: var(--text); font: 12.5px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
-  header { height: 40px; display: flex; align-items: center; gap: 14px; padding: 0 12px; border-bottom: 1px solid var(--line); }
-  header h1 { font: 600 17px Georgia, serif; color: var(--brass); margin: 0; letter-spacing: .5px; }
-  header .round { font-weight: 600; }
-  header .cond { color: var(--dim); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 5px 10px; cursor: pointer; }
-  button:hover { border-color: var(--brass); }
-  button.primary { background: var(--brass); color: #1a1408; border-color: var(--brass); font-weight: 700; }
-  button.primary:hover { filter: brightness(1.1); }
-  main { height: calc(100vh - 40px); display: grid; grid-template-columns: 35fr 29fr 36fr; gap: 8px; padding: 8px; }
-  .col { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; min-height: 0; overflow: hidden; }
-  .panel h2 { margin: 0 0 4px; font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--brass); display: flex; justify-content: space-between; }
-  .panel h2 span { font-size: 11px; color: var(--dim); text-transform: none; letter-spacing: 0; font-weight: 400; }
-  .grow { flex: 1; }
-  .dim { color: var(--dim); } .up { color: var(--good); } .down { color: var(--bad); } .b { font-weight: 700; }
+  body { background: radial-gradient(1200px 700px at 50% 0%, #18202c 0%, var(--bg) 60%); color: var(--text); font: 12.5px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; overflow: hidden; -webkit-font-smoothing: antialiased; }
+  .ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.14em; flex: none; }
+  button { font: inherit; color: var(--text); cursor: pointer; }
   .num { font-variant-numeric: tabular-nums; }
+  .up { color: var(--good); } .down { color: var(--bad); } .dim { color: var(--dim); }
 
-  #map { display: flex; flex-direction: column; }
-  #map svg { flex: 1; min-height: 0; width: 100%; }
-  #map text { fill: var(--text); font-size: 3.3px; }
-  #map .tn { font-weight: 700; font-size: 3.6px; }
-  #map .sp { fill: var(--dim); font-size: 2.6px; }
-  #map .lt { font-size: 2.5px; font-weight: 700; fill: #10131a; text-anchor: middle; }
-  .legend { display: flex; flex-wrap: wrap; gap: 3px 10px; color: var(--dim); font-size: 11px; }
-  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+  /* ---------- top bar ---------- */
+  header { height: 56px; display: flex; align-items: center; gap: 16px; padding: 0 14px; background: linear-gradient(180deg, #1c2330, #121720); border-bottom: 1px solid #000; box-shadow: 0 1px 0 #2d3748 inset, 0 6px 18px rgba(0,0,0,.45); position: relative; z-index: 2; }
+  .brand { display: flex; align-items: center; gap: 8px; color: var(--brass); }
+  .brand svg { width: 26px; height: 26px; filter: drop-shadow(0 0 6px rgba(242,185,80,.45)); }
+  .brand h1 { margin: 0; font: 700 21px var(--title); letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(180deg, #ffe2a0, #d99a35); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .track { display: flex; flex-direction: column; gap: 3px; }
+  .track .lab { font: 700 11px var(--display); letter-spacing: 1.5px; text-transform: uppercase; color: var(--dim); }
+  .track .lab b { color: var(--text); font-size: 14px; }
+  .pips { display: flex; gap: 3px; }
+  .pips i { width: 13px; height: 7px; border-radius: 2px; background: #2a3342; box-shadow: inset 0 1px 1px rgba(0,0,0,.5); }
+  .pips i.done { background: linear-gradient(180deg, #d9a74a, #9c6d22); }
+  .pips i.now { background: #ffe2a0; box-shadow: 0 0 8px #f2b950; animation: pulse 1.6s ease-in-out infinite; }
+  .kpis { display: flex; gap: 8px; }
+  .kpi { min-width: 96px; padding: 4px 11px 5px; border-radius: 9px; background: linear-gradient(180deg, #232c3a, #171d27); border: 1px solid #323d4f; box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
+  .kpi .k { font: 700 9.5px var(--display); letter-spacing: 1.4px; text-transform: uppercase; color: var(--dim); display: flex; align-items: center; gap: 4px; }
+  .kpi .v { font: 700 19px/1.1 var(--display); letter-spacing: .3px; transition: color .3s; }
+  .kpi.net { border-color: #8a6524; background: linear-gradient(180deg, #3b2f17, #201a0f); } .kpi.net .v { color: var(--brass); }
+  .kpi.rank { min-width: 62px; }
+  .kpi .v.flashup { color: var(--good); } .kpi .v.flashdn { color: var(--bad); }
+  .assets { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 5px; height: 22px; align-content: flex-start; overflow: hidden; }
+  .chip { display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 999px; background: var(--panel3); font-size: 11px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+  .chip.ghost { background: transparent; border: 1px dashed #5a6779; color: var(--dim); }
+  .chip.bad { background: #4a211d; color: #ffb3a7; } .chip.fail { text-decoration: line-through; color: var(--bad); background: #33201f; }
+  .hbtn { display: flex; gap: 6px; }
+  .hbtn button { height: 32px; padding: 0 12px; border-radius: 8px; background: #222b39; border: 1px solid #364255; font: 700 12px var(--display); letter-spacing: 1px; text-transform: uppercase; transition: transform .12s, border-color .12s, background .12s; }
+  .hbtn button:hover { border-color: var(--brass); background: #2a3446; } .hbtn button:active { transform: translateY(1px); }
 
+  /* ---------- layout ---------- */
+  main { height: calc(100vh - 56px); display: grid; grid-template-columns: 286px minmax(0, 1fr) 316px; grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: 10px; }
+  .panel { background: linear-gradient(180deg, #19202a, #131820); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-height: 0; overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04); }
+  .ttl { margin: 0 0 6px; font: 700 11px var(--display); letter-spacing: 2px; text-transform: uppercase; color: var(--brass); display: flex; align-items: center; gap: 6px; }
+  .ttl small { margin-left: auto; font: 400 10.5px -apple-system, Arial, sans-serif; letter-spacing: 0; text-transform: none; color: var(--faint); }
+  #markets { grid-row: 1 / 3; display: flex; flex-direction: column; }
+  .side { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  #rivals { flex: none; } #news { flex: 1; }
+
+  /* ---------- markets ---------- */
+  .mk { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; padding: 6px 9px 6px; margin-bottom: 6px; border-radius: 10px; background: linear-gradient(135deg, color-mix(in srgb, var(--g) 13%, #1b222d), #171c25 60%); border: 1px solid color-mix(in srgb, var(--g) 28%, #2b3545); }
+  .mk:last-child { margin-bottom: 0; }
+  .mkh { display: flex; align-items: center; gap: 6px; }
+  .mkh .gi { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; background: color-mix(in srgb, var(--g) 22%, #10141a); color: var(--g); font-size: 14px; }
+  .mkh b { font: 700 14px var(--display); letter-spacing: 1px; text-transform: uppercase; color: var(--g); }
+  .mkh .st { font: 700 9px var(--display); letter-spacing: 1px; padding: 1px 6px; border-radius: 4px; }
+  .st.short { background: #173824; color: #8be5a6; } .st.glut { background: #45201c; color: #ffac9f; } .st.even { background: #2b3443; color: var(--dim); }
+  .mkh .price { margin-left: auto; font: 700 21px/1 var(--display); }
+  .mkh .chg { font-size: 10.5px; font-weight: 700; min-width: 30px; text-align: right; }
+  .chart { flex: 1; min-height: 26px; display: grid; grid-template-columns: 22px 1fr; gap: 3px; }
+  .chart .yl { display: flex; flex-direction: column; justify-content: space-between; font-size: 8.5px; color: var(--faint); text-align: right; line-height: 1; padding: 1px 0; }
+  .chart svg { width: 100%; height: 100%; display: block; border-radius: 5px; background: rgba(0,0,0,.22); }
+  .bal { position: relative; height: 9px; border-radius: 5px; background: #0d1117; overflow: hidden; display: flex; flex: none; }
+  .bal i { height: 100%; background: var(--g); }
+  .bal i.s1 { background: repeating-linear-gradient(45deg, var(--g) 0 2px, transparent 2px 4px); opacity: .75; }
+  .bal i.s2 { background: repeating-linear-gradient(45deg, var(--g) 0 1px, transparent 1px 4px); opacity: .5; }
+  .bal u { position: absolute; top: -1px; bottom: -1px; width: 2px; background: #fff; box-shadow: 0 0 4px #fff; }
+  .balt { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--dim); flex: none; }
+  .balt b { color: var(--text); }
+  .mkm { display: flex; gap: 8px; font-size: 10.5px; font-weight: 700; flex: none; height: 14px; overflow: hidden; }
+  .mkm span { display: inline-flex; align-items: center; gap: 3px; } .mkm i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+  /* ---------- map ---------- */
+  #map { grid-column: 2; grid-row: 1; position: relative; border-radius: 14px; overflow: hidden; border: 1px solid #45543f; background: #1b2620; box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.04); min-height: 0; }
+  #map svg.board { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #map text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; pointer-events: none; }
+  #map .tn { font-size: 3.1px; font-weight: 700; fill: #f6f1e4; text-anchor: middle; }
+  #map .sp { font-size: 2.35px; fill: #c7cfbf; text-anchor: middle; }
+  #map .lt { font-size: 2.3px; font-weight: 800; fill: #0b0e13; text-anchor: middle; }
+  #map .shp { font-size: 2.3px; font-weight: 700; fill: #ffe2a0; text-anchor: middle; }
+  .town, .edge.open { cursor: pointer; }
+  .town .ring { transition: stroke .15s, r .15s; }
+  .town:hover .ring { stroke: var(--brass); stroke-width: 1; }
+  .town.full { cursor: default; }
+  .edge.open:hover .road { stroke: var(--brass); stroke-width: 1.3; stroke-dasharray: none; }
+  .smoke { fill: #dfe5ea; opacity: 0; transform-box: fill-box; transform-origin: center; animation: puff 3.2s linear infinite; }
+  .halo { animation: glow 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .sel { animation: dash 1s linear infinite; }
+  .mapcap { position: absolute; left: 12px; top: 9px; font: 700 12px var(--title); letter-spacing: 3px; color: #e9dfc4; text-transform: uppercase; text-shadow: 0 1px 3px #000; opacity: .85; pointer-events: none; }
+  .maphint { position: absolute; right: 10px; top: 9px; font-size: 10.5px; color: #dfe6da; background: rgba(8,11,15,.6); padding: 3px 9px; border-radius: 999px; pointer-events: none; }
+  .legend { position: absolute; left: 10px; top: 9px; display: flex; gap: 10px; font-size: 10.5px; color: #dfe6da; background: rgba(8,11,15,.62); padding: 4px 10px; border-radius: 999px; pointer-events: none; }
+  .legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; margin-right: 4px; vertical-align: -1px; }
+
+  /* ---------- rivals ---------- */
+  .rv { display: grid; grid-template-columns: 34px 1fr; gap: 8px; padding: 6px 8px; margin-bottom: 6px; border-radius: 10px; background: linear-gradient(100deg, color-mix(in srgb, var(--c) 16%, #1a212b), #161b24 55%); border: 1px solid color-mix(in srgb, var(--c) 30%, #2b3545); }
+  .rv:last-child { margin-bottom: 0; }
+  .rv .crest { width: 34px; height: 38px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+  .rvt { display: flex; align-items: baseline; gap: 6px; }
+  .rvt b { font: 700 14px var(--display); letter-spacing: .6px; color: var(--c); text-transform: uppercase; }
+  .badge { font: 700 9px var(--display); letter-spacing: 1px; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--c) 25%, #10141a); color: #fff; cursor: help; white-space: nowrap; }
+  .rvt .net { margin-left: auto; font: 700 15px var(--display); }
+  .bar { position: relative; height: 6px; border-radius: 3px; background: #0d1117; margin: 3px 0 4px; }
+  .bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, #000), var(--c)); transition: width .6s ease; }
+  .bar u { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--brass); box-shadow: 0 0 4px var(--brass); transition: left .6s ease; }
+  .rvc, .rvl { display: flex; gap: 4px; align-items: center; height: 19px; overflow: hidden; }
+  .rvl { margin-top: 3px; } .rvl .lab { font: 700 9px var(--display); letter-spacing: 1px; color: var(--faint); text-transform: uppercase; }
+  .rvc .chip, .rvl .chip { font-size: 10.5px; padding: 1px 6px; }
+  .rvc .cw { display: flex; flex-wrap: wrap; gap: 4px; height: 19px; min-width: 0; overflow: hidden; flex: 1; } .rvc .cash { flex: none; font-size: 10.5px; color: var(--dim); white-space: nowrap; }
+
+  /* ---------- news ---------- */
   #news ul { margin: 0; padding: 0; list-style: none; }
-  #news li { padding: 3px 0 3px 8px; border-left: 3px solid var(--line); margin-bottom: 4px; }
-  #news li.shock { border-color: var(--brass); } #news li.old { color: var(--dim); } #news li.fact { border-color: var(--good); }
+  #news li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 4px 0; border-top: 1px solid #232c39; font: 12px/1.3 Georgia, "Times New Roman", serif; }
+  #news li:first-child { border-top: 0; }
+  #news li .ni { width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--panel3); color: var(--brass); }
+  #news { display: flex; flex-direction: column; } #news ul { flex: 1; min-height: 0; overflow: hidden; } #news li > span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #news li.old { color: var(--dim); } #news li.old > span:last-child { -webkit-line-clamp: 1; }
+  #news li.fact { color: #bfe9cb; font-family: inherit; font-size: 11.5px; }
 
-  .mk { display: grid; grid-template-columns: 78px 1fr; gap: 2px 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); flex: 1; min-height: 0; }
-  .mk:first-of-type { border-top: 0; }
-  #markets { display: flex; flex-direction: column; }
-  .mk .name { font-weight: 700; } .mk .price { font-size: 17px; font-weight: 700; }
-  .mk svg { width: 100%; height: clamp(30px, 7.5vh, 70px); display: block; }
-  .mk .facts { grid-column: 1 / 3; color: var(--dim); font-size: 11.5px; }
-  .mk .facts b { color: var(--text); font-weight: 600; }
+  /* ---------- move dock ---------- */
+  #dock { grid-column: 2 / 4; grid-row: 2; display: grid; grid-template-columns: 1fr 1fr 186px; gap: 10px; }
+  .mv { position: relative; border-radius: 13px; padding: 7px 10px 8px; background: linear-gradient(170deg, #252e3d, #171c26 70%); border: 1px solid #3a4658; box-shadow: 0 8px 20px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.07); transition: transform .15s, border-color .15s, box-shadow .15s; min-width: 0; }
+  .mv.active { border-color: var(--brass); box-shadow: 0 0 0 1px var(--brass), 0 10px 26px rgba(242,185,80,.18), inset 0 1px 0 rgba(255,255,255,.07); transform: translateY(-2px); }
+  .mvh { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+  .medal { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; color: #1a1306; background: radial-gradient(circle at 35% 30%, #ffe6a8, #d39a35 60%, #8f6218); box-shadow: 0 2px 5px rgba(0,0,0,.5), inset 0 -2px 3px rgba(0,0,0,.25); flex: none; }
+  .mv.none .medal { background: radial-gradient(circle at 35% 30%, #4a5669, #2a3342); color: var(--dim); }
+  .mvh .txt { min-width: 0; flex: 1; }
+  .mvh .n { font: 700 9.5px var(--display); letter-spacing: 2px; color: var(--brass); text-transform: uppercase; }
+  .mvh .sum { font: 700 15px/1.15 var(--display); letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mvh .cost { font: 700 14px var(--display); padding: 2px 9px; border-radius: 7px; background: #10141a; border: 1px solid #323d4f; white-space: nowrap; }
+  .types { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 6px; }
+  .tb { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 0 3px; border-radius: 8px; background: #1b222e; border: 1px solid #2f3a4b; transition: transform .1s, background .12s, border-color .12s; min-width: 0; }
+  .tb .ic { font-size: 16px; } .tb span { font: 700 9.5px var(--display); letter-spacing: .6px; text-transform: uppercase; } .tb em { font: 600 8.5px -apple-system, Arial, sans-serif; font-style: normal; color: var(--brass); height: 11px; }
+  .tb:hover:not(:disabled) { background: #263042; border-color: #57657c; transform: translateY(-1px); } .tb:active:not(:disabled) { transform: translateY(1px); }
+  .tb.on { background: linear-gradient(180deg, #4a3a18, #2a2110); border-color: var(--brass); color: #ffe6a8; }
+  .tb:disabled { opacity: .32; cursor: not-allowed; }
+  .opts { display: flex; gap: 5px; align-items: center; height: 28px; min-width: 0; }
+  .opts .say { color: var(--dim); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ob { min-width: 0; flex-shrink: 1; overflow: hidden; height: 26px; padding: 0 8px; border-radius: 7px; background: #1b222e; border: 1px solid #2f3a4b; display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 600; white-space: nowrap; transition: background .12s, border-color .12s, transform .1s; }
+  .ob:hover:not(:disabled) { border-color: #6b7a92; background: #263042; } .ob:active:not(:disabled) { transform: translateY(1px); }
+  .ob.on { border-color: var(--oc, var(--brass)); background: color-mix(in srgb, var(--oc, var(--brass)) 22%, #151a22); color: #fff; }
+  .ob:disabled { opacity: .35; cursor: not-allowed; }
+  .ob .ic { font-size: 13px; color: var(--oc, currentColor); }
+  .sep { width: 1px; height: 18px; background: #3a4658; flex: none; }
+  select { font: inherit; font-size: 11.5px; color: var(--text); background: #1b222e; border: 1px solid #2f3a4b; border-radius: 7px; height: 26px; padding: 0 4px; min-width: 0; flex: 1; }
+  .endbox { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .budget { border-radius: 10px; background: #131820; border: 1px solid var(--line); padding: 5px 9px; font-size: 11px; color: var(--dim); display: flex; justify-content: space-between; align-items: baseline; }
+  .budget b { font: 700 15px var(--display); color: var(--text); } .budget.over { border-color: var(--bad); } .budget.over b { color: var(--bad); }
+  #bEnd, #bFinal { flex: 1; border: 0; border-radius: 13px; font: 800 17px/1.1 var(--display); letter-spacing: 1.5px; text-transform: uppercase; color: #231704; background: linear-gradient(180deg, #ffe3a1 0%, #f2b950 45%, #c98a2b 100%); box-shadow: 0 5px 0 #7a5316, 0 12px 24px rgba(242,185,80,.28), inset 0 1px 0 rgba(255,255,255,.6); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; transition: transform .1s, box-shadow .1s, filter .15s; margin-bottom: 5px; }
+  #bEnd small, #bFinal small { font: 700 10px var(--display); letter-spacing: 2px; opacity: .7; }
+  #bEnd:hover, #bFinal:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 0 #7a5316, 0 16px 30px rgba(242,185,80,.4), inset 0 1px 0 rgba(255,255,255,.6); }
+  #bEnd:active, #bFinal:active { transform: translateY(4px); box-shadow: 0 1px 0 #7a5316, 0 4px 10px rgba(242,185,80,.25), inset 0 1px 0 rgba(255,255,255,.6); }
+  .overbox { grid-column: 1 / 3; display: flex; align-items: center; justify-content: center; font: 700 22px var(--title); letter-spacing: 3px; color: var(--brass); border-radius: 13px; border: 1px dashed #5a4a26; min-height: 90px; }
 
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
-  .stat { background: var(--panel2); border-radius: 5px; padding: 3px 7px; }
-  .stat .k { color: var(--dim); font-size: 10.5px; } .stat .v { font-size: 15px; font-weight: 700; }
-  .row { margin-top: 2px; } .row .k { color: var(--dim); }
-  .rival { border-top: 1px solid var(--line); padding: 4px 0; }
-  .rival:first-of-type { border-top: 0; padding-top: 0; }
-  .rival .top { display: flex; justify-content: space-between; gap: 8px; }
-  .rival .nm { font-weight: 700; } .rival .habit { color: var(--dim); font-weight: 400; }
-  .rival .last { color: var(--dim); }
-  .tag { display: inline-block; padding: 0 5px; border-radius: 3px; background: var(--panel2); margin-right: 3px; }
 
-  .slot { display: flex; gap: 5px; align-items: center; margin-bottom: 5px; }
-  .slot .n { width: 14px; color: var(--brass); font-weight: 700; }
-  select { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 3px 4px; min-width: 0; max-width: 100%; }
-  .slot select.type { width: 118px; flex: none; } .slot select.p { flex: 1; }
-  .hint { color: var(--dim); font-size: 11.5px; min-height: 16px; margin-bottom: 4px; }
-  @media (max-height: 720px) { body { font-size: 11.5px; } .stat .v { font-size: 13px; } .mk .price { font-size: 15px; } .panel { padding: 5px 8px; } }
-  .go { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
-  .go .warn { color: var(--bad); flex: 1; } .go .ok { color: var(--dim); flex: 1; }
-  .go button { padding: 7px 18px; font-size: 14px; }
-
-  .veil { position: fixed; inset: 0; background: rgba(8, 10, 13, .78); display: flex; align-items: center; justify-content: center; z-index: 10; }
-  .modal { background: var(--panel); border: 1px solid var(--brass); border-radius: 9px; padding: 16px 20px; width: min(940px, 94vw); max-height: 92vh; overflow: auto; }
-  .modal h2 { font: 600 19px Georgia, serif; color: var(--brass); margin: 0 0 8px; }
-  .modal h3 { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--brass); margin: 12px 0 4px; }
+  .why { font-size: 10.5px; line-height: 1.35; color: var(--dim); margin-top: 5px; padding-top: 4px; border-top: 1px solid #2a3443; }
+  .why div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .why b { color: #d8c08a; font-weight: 600; }
+  /* ---------- tutorial ---------- */
+  #tut:empty { display: none; }
+  .tveil { position: fixed; inset: 0; z-index: 20; }
+  .thole { position: fixed; z-index: 21; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(4, 6, 9, .78), 0 0 0 2px var(--brass), 0 0 26px 4px rgba(242,185,80,.55); pointer-events: none; transition: left .3s ease, top .3s ease, width .3s ease, height .3s ease; }
+  .tbox { position: fixed; z-index: 22; background: linear-gradient(180deg, #232c3a, #171d27); border: 1px solid var(--brass); border-radius: 14px; padding: 14px 16px; box-shadow: 0 20px 50px rgba(0,0,0,.7); animation: rise .25s ease both; }
+  .tbox .tstep { font: 700 10px var(--display); letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
+  .tbox h4 { margin: 2px 0 6px; font: 700 20px var(--display); letter-spacing: .5px; color: var(--brass); }
+  .tbox p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; } .tbox p b { color: #ffe2a0; }
+  .tfoot { display: flex; gap: 8px; align-items: center; } .tfoot .btn { height: 32px; padding: 0 14px; font-size: 12px; }
+  .tarrow { position: absolute; width: 14px; height: 14px; background: #1d2430; border: 1px solid var(--brass); border-right: 0; border-top: 0; }
+  .tarrow.l { left: -8px; top: calc(50% - 7px); transform: rotate(45deg); } .tarrow.r { right: -8px; top: calc(50% - 7px); transform: rotate(225deg); }
+  .tarrow.t { top: -8px; left: calc(50% - 7px); transform: rotate(135deg); } .tarrow.b { bottom: -8px; left: calc(50% - 7px); transform: rotate(-45deg); } .tarrow.n { display: none; }
+  /* ---------- modals ---------- */
+  .veil { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, rgba(20,26,36,.82), rgba(4,6,9,.93)); display: flex; align-items: center; justify-content: center; z-index: 10; animation: fade .25s ease both; }
+  .modal { background: linear-gradient(180deg, #1c2330, #131820); border: 1px solid #8a6524; border-radius: 16px; padding: 18px 22px; width: min(960px, 94vw); max-height: 92vh; overflow: auto; box-shadow: 0 30px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(242,185,80,.15), inset 0 1px 0 rgba(255,255,255,.06); animation: rise .3s cubic-bezier(.2,.9,.3,1.2) both; }
+  .modal h2 { font: 700 24px var(--title); letter-spacing: 2px; text-transform: uppercase; color: var(--brass); margin: 0 0 6px; }
+  .modal h3 { font: 700 11px var(--display); letter-spacing: 2px; text-transform: uppercase; color: var(--brass); margin: 14px 0 5px; }
+  .modal p { margin: 4px 0; font-size: 13.5px; }
   .modal table { width: 100%; border-collapse: collapse; }
-  .modal td, .modal th { text-align: left; padding: 4px 8px 4px 0; border-top: 1px solid var(--line); vertical-align: top; }
-  .modal th { color: var(--dim); font-weight: 400; border-top: 0; }
+  .modal td, .modal th { text-align: left; padding: 5px 8px 5px 0; border-top: 1px solid #263040; vertical-align: middle; }
+  .modal th { color: var(--faint); font: 700 9.5px var(--display); letter-spacing: 1.2px; text-transform: uppercase; border-top: 0; }
   .modal td.r, .modal th.r { text-align: right; }
-  .modal .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
-  .modal ul, .modal ol { margin: 4px 0; padding-left: 20px; } .modal li { margin-bottom: 3px; }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
-  .pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
-  .pick button { padding: 10px; text-align: left; } .pick button b { display: block; font-size: 15px; }
+  .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+  .btn { height: 38px; padding: 0 18px; border-radius: 10px; background: #222b39; border: 1px solid #3a4658; font: 700 13px var(--display); letter-spacing: 1.2px; text-transform: uppercase; transition: transform .1s, filter .15s, border-color .15s; }
+  .btn:hover { border-color: var(--brass); } .btn:active { transform: translateY(2px); }
+  .btn.primary { color: #231704; border: 0; background: linear-gradient(180deg, #ffe3a1, #f2b950 50%, #c98a2b); box-shadow: 0 3px 0 #7a5316, 0 8px 18px rgba(242,185,80,.25); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .rules { margin: 0; padding: 0; list-style: none; } .rules li { padding: 3px 0 3px 16px; position: relative; font-size: 13px; }
+  .rules li::before { content: ""; position: absolute; left: 2px; top: 10px; width: 6px; height: 6px; border-radius: 50%; background: var(--brass); }
+  .mvlist td { font-size: 12.5px; padding: 4px 8px 4px 0; } .mvlist .ic { font-size: 16px; color: var(--brass); } .mvlist td.c { font: 700 13px var(--display); color: var(--brass); white-space: nowrap; }
+  .pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0 2px; }
+  .pick button { padding: 12px; text-align: left; border-radius: 12px; background: linear-gradient(160deg, color-mix(in srgb, var(--g) 22%, #1b222d), #161b24 70%); border: 1px solid color-mix(in srgb, var(--g) 40%, #2b3545); transition: transform .15s, box-shadow .15s, border-color .15s; font-size: 12px; color: var(--dim); }
+  .pick button:hover { transform: translateY(-3px); border-color: var(--g); box-shadow: 0 10px 24px color-mix(in srgb, var(--g) 25%, transparent); }
+  .pick button b { display: flex; align-items: center; gap: 7px; font: 700 19px var(--display); letter-spacing: 1px; text-transform: uppercase; color: var(--g); margin-bottom: 4px; }
+  .pick button b .ic { font-size: 22px; }
   .fail { color: var(--bad); }
-  .lesson { background: var(--panel2); border-left: 3px solid var(--brass); padding: 7px 10px; margin: 6px 0; border-radius: 0 5px 5px 0; }
+  .banner { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: linear-gradient(90deg, #3a2d14, #1d2430); border: 1px solid #6b5020; font-size: 14px; }
+  .banner .ic { font-size: 20px; color: var(--brass); } .banner.calm { background: #1d2430; border-color: #323d4f; } .banner.calm .ic { color: var(--dim); }
+  .tag { font: 700 9.5px var(--display); letter-spacing: 1px; padding: 2px 7px; border-radius: 4px; margin-right: 6px; white-space: nowrap; }
+  .tag.t { background: #173824; color: #8be5a6; } .tag.f { background: #45201c; color: #ffac9f; } .tag.n { background: #2b3443; color: var(--dim); }
+  .heads { list-style: none; margin: 0; padding: 0; } .heads li { padding: 5px 0; border-top: 1px solid #263040; font: 12.5px/1.3 Georgia, serif; display: flex; align-items: baseline; } .heads li:first-child { border-top: 0; }
+  .cochips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .pbar { position: relative; height: 7px; width: 110px; border-radius: 4px; background: #0d1117; display: inline-block; vertical-align: middle; overflow: hidden; }
+  .pbar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--g); } .pbar u { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; }
+  .lesson { background: linear-gradient(90deg, #2a2415, #1d2430); border-left: 3px solid var(--brass); padding: 9px 12px; margin: 7px 0; border-radius: 0 10px 10px 0; font-size: 13.5px; }
+  .lesson .dim { font-size: 12.5px; }
+  .podium td { font-size: 15px; } .podium .pos { font: 800 22px var(--display); color: var(--faint); width: 44px; } .podium tr.me td { background: rgba(242,185,80,.07); } .podium tr:first-child .pos { color: var(--brass); }
+  .podium .crest { width: 28px; height: 32px; vertical-align: middle; margin-right: 8px; }
+  .wbar { height: 8px; border-radius: 4px; background: #0d1117; width: 220px; } .wbar i { display: block; height: 100%; border-radius: 4px; background: var(--c); }
+
+  /* reveal */
+  .reveal { text-align: center; } .reveal h2 { font-size: 28px; } .reveal .sub { color: var(--dim); letter-spacing: 3px; font: 700 11px var(--display); text-transform: uppercase; margin-bottom: 14px; }
+  .rcards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; perspective: 900px; }
+  .rcard { text-align: left; border-radius: 14px; padding: 12px; min-height: 172px; background: linear-gradient(165deg, color-mix(in srgb, var(--c) 26%, #1b222d), #151a22 65%); border: 1px solid color-mix(in srgb, var(--c) 55%, #2b3545); box-shadow: 0 12px 28px rgba(0,0,0,.5); animation: flip .55s cubic-bezier(.2,.8,.3,1.1) both; animation-delay: var(--d); transform-origin: center; backface-visibility: hidden; }
+  .rcard .who { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .rcard .crest { width: 30px; height: 34px; }
+  .rcard .who b { font: 700 15px var(--display); letter-spacing: .8px; text-transform: uppercase; color: var(--c); display: block; } .rcard .who small { font: 700 9px var(--display); letter-spacing: 1px; color: var(--dim); text-transform: uppercase; }
+  .rmove { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; background: rgba(8,11,15,.5); margin-bottom: 5px; font-size: 12.5px; font-weight: 600; line-height: 1.2; }
+  .rmove .ic { font-size: 17px; color: var(--c); } .rmove.failed { color: var(--bad); } .rmove.failed .ic { color: var(--bad); } .rmove small { display: block; font-weight: 400; font-size: 10.5px; }
+  .rcard .res { display: flex; justify-content: space-between; margin-top: 8px; font: 700 14px var(--display); animation: fade .4s ease both; animation-delay: calc(var(--d) + .5s); }
+  .rcard .res span { color: var(--dim); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; align-self: center; }
+  .reveal .banner { margin-top: 14px; text-align: left; animation: rise .4s ease both; animation-delay: 2.3s; } .reveal .foot { animation: fade .3s ease both; animation-delay: 2.6s; justify-content: center; }
+
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+  @keyframes flip { from { opacity: 0; transform: rotateY(-95deg) translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+  @keyframes glow { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .95; transform: scale(1.18); } }
+  @keyframes puff { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 15% { opacity: .55; } 100% { opacity: 0; transform: translate(1.6px, -6px) scale(2.1); } }
+  @keyframes dash { to { stroke-dashoffset: -4; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .smoke { display: none; } }
+  @media (max-height: 730px) {
+    main { gap: 8px; padding: 8px; } .panel { padding: 6px 9px; } .mk { padding: 4px 8px; margin-bottom: 5px; gap: 2px; } .mkh .price { font-size: 18px; }
+    .why { font-size: 10px; margin-top: 3px; padding-top: 3px; } .rv { padding: 4px 8px; margin-bottom: 5px; } .mv { padding: 5px 9px 6px; } .mvh { margin-bottom: 4px; } .medal { width: 30px; height: 30px; font-size: 16px; }
+    #news li { padding: 3px 0; font-size: 11.5px; } .types { margin-bottom: 4px; }
+  }
+  @media (max-width: 1340px) { .kpi { min-width: 84px; padding: 4px 9px 5px; } .kpi .v { font-size: 17px; } header { gap: 12px; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Ironvale</h1>
-  <span class="round" id="hRound"></span>
-  <span class="cond" id="hCond"></span>
-  <button id="bHelp">How to play</button>
-  <button id="bNew">New game</button>
+  <div class="brand">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 2.5l2 3.3 3.7-1 .6 3.8 3.8.6-1 3.7 3.4 2.1-2.5 2.9 1.7 3.5-3.6 1.4-.2 3.9-3.8-.5-2.1 3.3-3-2.4-3.5 1.8-1.5-3.6-3.9-.1.4-3.9-3.3-2 2.3-3.100-1.900-3.400 3.5-1.5.1-3.9 3.900.4z"/><circle cx="16" cy="16" r="5" fill="#121720"/></svg>
+    <h1>Ironvale</h1>
+  </div>
+  <div class="track" id="hTrack"></div>
+  <div class="kpis" id="hKpis"></div>
+  <div class="assets" id="hAssets"></div>
+  <div class="hbtn"><button id="bTut">Tutorial</button><button id="bHelp">Rules</button><button id="bNew">New</button></div>
 </header>
 <main>
-  <div class="col">
-    <div class="panel grow" id="map"></div>
-    <div class="panel" id="news"></div>
-  </div>
-  <div class="col">
-    <div class="panel grow" id="markets"></div>
-  </div>
-  <div class="col">
-    <div class="panel" id="me"></div>
-    <div class="panel grow" id="rivals"></div>
-    <div class="panel" id="picker"></div>
-  </div>
+  <section class="panel" id="markets"></section>
+  <section id="map"></section>
+  <aside class="side"><div class="panel" id="rivals"></div><div class="panel" id="news"></div></aside>
+  <section id="dock"></section>
 </main>
 <div id="modal"></div>
+<div id="tut"></div>
 <script id="engine">
 /* =====================================================================
    IRONVALE rules engine. Pure functions only: no DOM, no storage, no clock.
@@ -896,189 +1046,355 @@
 /* Screen code. It only reads the engine's state and calls Engine.step. */
 (function () {
   'use strict';
-  const E = Engine, C = E.CFG, KEY = 'ironvale-save-v1';
+  const E = Engine, C = E.CFG, KEY = 'ironvale-save-v1', TKEY = 'ironvale-tutorial-v1';
   const $ = (id) => document.getElementById(id);
+  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const money = (x) => (x < 0 ? '-$' : '$') + Math.abs(Math.round(x)).toLocaleString('en-US') + 'k';
+  const k1 = (x) => '$' + (Math.round(x * 10) / 10).toString() + 'k';
+  const pct = (x) => Math.round(x * 100) + '%';
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const gcol = (g) => 'var(--' + g + ')';
   const coName = (id) => (id === 0 ? 'You' : E.CO[id].short);
   const PASS = () => ({ t: 'pass' });
-  let G = null;
+  const START_TOWN = { coal: 'sootholm', steel: 'anvilton', cloth: 'loomstead', glass: 'glazebrook' };
+  const LETTER = { coal: 'Co', steel: 'St', cloth: 'Cl', glass: 'Gl' };
+  const ORD = ['', '1st', '2nd', '3rd', '4th'];
+  let G = null, T = null;
 
+  // ---------- icons (inline SVG, no files) ----------
+  const S = (d) => '<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + d + '</g>';
+  const F = (d) => '<g fill="currentColor">' + d + '</g>';
+  const ICON = {
+    pass: S('<circle cx="8" cy="8" r="5.5"/><path d="M4.2 11.8 11.8 4.2"/>'),
+    build: S('<path d="M2 14V7.5l4 2.500V7.5l4 2.500V3h3v11z"/><path d="M5 12h1M9 12h1"/>'),
+    line: S('<path d="M4.500 2v12M11.500 2v12M4.500 4.500h7M4.500 8h7M4.500 11.500h7"/>'),
+    price: S('<path d="M2.500 2.500h5l6 6-5 5-6-6z"/><circle cx="5.500" cy="5.500" r=".9"/>'),
+    ads: S('<path d="M2.500 6.500v3H5l5 3v-9l-5 3zM12.300 6.300c.9.9.9 2.500 0 3.400"/>'),
+    loan: S('<circle cx="8" cy="8" r="5.700"/><path d="M8 4.600v6.800M9.900 6.400c-.4-.6-1.100-.9-1.900-.9-1.100 0-1.900.5-1.900 1.300 0 1.900 3.800.8 3.800 2.600 0 .8-.8 1.300-1.900 1.300-.9 0-1.700-.3-2.100-.9"/>'),
+    poach: S('<circle cx="6" cy="5" r="2.300"/><path d="M2 13.500c0-2.500 1.800-4 4-4s4 1.500 4 4M11 6h3.500M12.800 4.300 14.500 6l-1.700 1.700"/>'),
+    shares: S('<path d="M2.500 13.500h11M4.500 11.500v-3M8 11.500v-5M11.500 11.500v-8"/>'),
+    coal: F('<path d="M2.500 10.500 4.500 5l4-2.500L13 5.500l.5 5-4.500 3.500-4.500-1z"/>'),
+    steel: F('<path d="M3 2.500h10V5H9.500v6H13v2.500H3V11h3.500V5H3z"/>'),
+    cloth: S('<path d="M2 4.500c2-2 4 2 6 0s4-2 6 0M2 8c2-2 4 2 6 0s4-2 6 0M2 11.500c2-2 4 2 6 0s4-2 6 0"/>'),
+    glass: F('<path d="M6.300 1.500h3.400v3.200l2.300 3.300v6.500H4V8l2.300-3.300z"/>'),
+    bolt: F('<path d="M9.500 1 3 9.500h4L6 15l7-9H9z"/>'),
+    news: S('<path d="M2.500 3h9v10h-9zM11.500 6h2v5.500a1.500 1.500 0 0 1-3 0M4.500 5.500h5M4.500 8h5M4.500 10.500h3"/>'),
+    clock: S('<circle cx="8" cy="8" r="5.700"/><path d="M8 4.800V8l2.200 1.500"/>'),
+    cash: S('<rect x="1.500" y="4" width="13" height="8" rx="1.500"/><circle cx="8" cy="8" r="2"/>'),
+    flag: S('<path d="M3.500 14V2.500M3.500 3h8l-1.800 2.800L11.500 8.500h-8"/>'),
+    star: F('<path d="M8 1.500l1.900 4.200 4.600.4-3.500 3 1.100 4.500L8 11.200l-4.100 2.400L5 9.100l-3.500-3 4.600-.4z"/>'),
+  };
+  const ic = (n, cls) => '<svg class="ic ' + (cls || '') + '" viewBox="0 0 16 16" aria-hidden="true">' + ICON[n] + '</svg>';
+  const EMBLEM = [
+    '<path fill="#1a1306" d="M16 8.500l2.300 5.300 5.800.5-4.400 3.800 1.400 5.700-5.100-3.100-5.100 3.100 1.400-5.700-4.400-3.800 5.800-.5z"/>',
+    '<g fill="none" stroke="#1a1306" stroke-width="2.200" stroke-linecap="round"><path d="M10.500 9 21 21.500M21.500 9 11 21.500"/><circle cx="10" cy="24" r="2.300"/><circle cx="22" cy="24" r="2.300"/></g>',
+    '<rect x="8.500" y="9" width="10" height="10" rx="1.500" fill="none" stroke="#1a1306" stroke-width="2"/><rect x="13.500" y="14" width="10" height="10" rx="1.500" fill="#1a1306"/>',
+    '<path fill="#1a1306" d="M18.500 7 10 19h4.500L12.500 28 22 15.500h-4.500z"/>',
+  ];
+  const crest = (id) => '<svg class="crest" viewBox="0 0 32 36" aria-hidden="true"><path d="M16 1 30 5v13c0 9-6 14-14 17C8 32 2 27 2 18V5z" fill="' + E.CO[id].color + '" stroke="#0b0e13" stroke-width="1"/><path d="M16 1 2 5v13c0 9 6 14 14 17z" fill="#fff" opacity=".16"/>' + EMBLEM[id] + '</svg>';
+  const HABIT = [
+    '',
+    'Cuts its price in any good where it has company. It cuts hardest when you are in that good.',
+    'Builds whatever made the most profit last quarter. It often arrives late and floods that market.',
+    'Saves cash early. From quarter ' + C.raidRound + ' it poaches staff from the leader and buys their shares.',
+  ];
+
+  // ---------- plain-word move guide (all numbers come from the rules) ----------
+  const TYPES = [['build', 'Build'], ['line', 'Line'], ['price', 'Price'], ['ads', 'Ads'], ['loan', 'Loan'], ['poach', 'Poach'], ['shares', 'Shares'], ['pass', 'Skip']];
+  const NAME = { build: 'Build a works', line: 'Lay a line', price: 'Set price', ads: 'Buy ads', loan: 'Loan', poach: 'Poach staff', shares: 'Buy shares', pass: 'Do nothing' };
+  const hiP = Math.round((C.tier.high.p - 1) * 100), loP = Math.round((1 - C.tier.low.p) * 100);
+  const INFO = {
+    build: { cost: money(C.worksCost), does: 'A works (factory) makes ' + C.output + ' units a quarter to sell.', when: 'Early, in a good with few sellers. Opens in ' + C.buildDelay + ' quarters.' },
+    line: { cost: money(C.lineCost), does: 'Your goods ride free. Rivals pay you ' + k1(C.toll) + ' a unit.', when: 'When your works is far from an Exchange.' },
+    price: { cost: 'Free', does: 'High: +' + hiP + '% a unit, sells last. Low: −' + loP + '%, sells first.', when: 'High when goods are short. Low when there are too many.' },
+    ads: { cost: money(C.adsCost), does: 'Sell up to ' + Math.round((C.adsMult[2] - 1) * 100) + '% more now and ' + Math.round((C.adsMult[1] - 1) * 100) + '% more next quarter.', when: 'Only when there are more goods than buyers.' },
+    loan: { cost: '±' + money(C.loanStep), does: 'Borrow or repay ' + money(C.loanStep) + '. Debt costs interest each quarter.', when: 'Borrow early to build. Repay before the end.' },
+    poach: { cost: money(C.poachCost), does: 'That rival makes ' + pct(C.poachCut) + ' less next quarter. You make ' + pct(C.poachBoost) + ' more.', when: 'On the leader, when the race is close.' },
+    shares: { cost: '5% stake', does: 'Own 5% of a rival: worth 5% of their value at the end.', when: 'Late, when a new works would not pay back in time.' },
+    pass: { cost: '', does: 'Skip this move and keep your cash.', when: 'When nothing is worth buying.' },
+  };
+
+  // ---------- save / load ----------
   function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { /* storage full or off */ } }
   function load() {
     try { const g = JSON.parse(localStorage.getItem(KEY)); if (g && g.view && (g.view === 'start' || (g.state && g.state.v === 1))) return g; } catch (e) { /* ignore */ }
     return null;
   }
+  const tutDone = () => { try { return localStorage.getItem(TKEY) === 'done'; } catch (e) { return true; } };
+  const tutMark = () => { try { localStorage.setItem(TKEY, 'done'); } catch (e) { /* ignore */ } };
   function startGame(good) {
     const seed = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-    G = { view: 'play', state: E.newGame(seed, { playerGood: good }), snaps: [], actual: [], picks: [PASS(), PASS()], debrief: null, help: false };
+    G = { view: 'play', state: E.newGame(seed, { playerGood: good }), snaps: [], actual: [], picks: [PASS(), PASS()], active: 0, debrief: null, help: false };
     save(); render();
+    if (!tutDone()) tutStart();
   }
 
-  // ---------- header ----------
-  function conditionNotes(s) {
-    const r = s.round, notes = [];
-    for (const sh of s.shocks) {
-      if (sh.round + 1 === r && sh.type === 'boom') notes.push(E.GOOD[sh.good].name + ' boom, last quarter');
-      if (sh.round + 1 === r && sh.type === 'slump') notes.push('Slump, last quarter');
-    }
-    notes.push('Loan rate ' + Math.round(E.knownConditions(s, r).rate * 100) + '% a quarter');
-    return notes;
+  // ---------- top bar ----------
+  const shown = {};
+  function setNum(id, val, fmt) {
+    const el = $(id); if (!el) return;
+    const from = shown[id]; shown[id] = val;
+    if (REDUCED || from === undefined || from === val) { el.textContent = fmt(val); return; }
+    const t0 = performance.now(), cls = val > from ? 'flashup' : 'flashdn', run = (el._run = (el._run || 0) + 1);
+    el.classList.remove('flashup', 'flashdn'); el.classList.add(cls);
+    const f = (t) => {
+      if (el._run !== run) return;
+      const k = Math.min(1, (t - t0) / 800), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(from + (val - from) * e);
+      if (k < 1) requestAnimationFrame(f); else setTimeout(() => { if (el._run === run) el.classList.remove('flashup', 'flashdn'); }, 500);
+    };
+    requestAnimationFrame(f);
   }
   function renderHeader() {
     const s = G.state;
-    if (!s) { $('hRound').textContent = ''; $('hCond').textContent = ''; return; }
-    $('hRound').textContent = s.over ? 'Game over' : 'Quarter ' + s.round + ' of ' + C.rounds;
-    $('hCond').textContent = s.over ? '' : conditionNotes(s).join('  ·  ');
+    if (!s) { $('hTrack').innerHTML = ''; $('hKpis').innerHTML = ''; $('hAssets').innerHTML = ''; return; }
+    let pips = '';
+    for (let i = 1; i <= C.rounds; i++) pips += '<i class="' + (i < s.round ? 'done' : i === s.round && !s.over ? 'now' : '') + '" title="Quarter ' + i + '"></i>';
+    $('hTrack').innerHTML = '<div class="lab">' + (s.over ? '<b>Game over</b>' : 'Quarter <b>' + s.round + '</b> of ' + C.rounds) + '</div><div class="pips">' + pips + '</div>';
+    if (!$('kCash')) {
+      $('hKpis').innerHTML = '<div class="kpi" title="Money you can spend right now"><div class="k">' + ic('cash') + 'Cash</div><div class="v num" id="kCash"></div></div>'
+        + '<div class="kpi" id="kDebtBox"><div class="k">' + ic('loan') + 'Debt</div><div class="v num" id="kDebt"></div></div>'
+        + '<div class="kpi" title="What you earned last quarter"><div class="k">' + ic('shares') + 'Profit</div><div class="v num" id="kProfit"></div></div>'
+        + '<div class="kpi net" title="Cash + works + lines + shares − debt. Highest after quarter ' + C.rounds + ' wins."><div class="k">' + ic('star') + 'Net worth</div><div class="v num" id="kNet"></div></div>'
+        + '<div class="kpi rank"><div class="k">' + ic('flag') + 'Rank</div><div class="v" id="kRank"></div></div>';
+    }
+    const c = s.companies[0], hidden = G.view === 'reveal' || G.view === 'report';
+    if (!hidden || shown.kCash === undefined) {
+      const last = s.log.length && s.log[s.log.length - 1].cos[0] ? s.log[s.log.length - 1].cos[0].profit : 0;
+      setNum('kCash', Math.round(c.cash), money); setNum('kDebt', c.debt, money); setNum('kProfit', last, money); setNum('kNet', E.netWorth(s, 0), money);
+      $('kRank').textContent = ORD[E.ranking(s).findIndex((x) => x.id === 0) + 1];
+      $('kDebtBox').title = 'Loan interest is ' + pct(E.knownConditions(s, Math.min(s.round, C.rounds)).rate) + ' of your debt every quarter. Limit ' + money(C.maxDebt) + '.';
+    }
+    // my assets
+    let a = '';
+    const run = {}, bld = [];
+    for (const w of c.works) { if (w.ready <= s.round) run[w.good] = (run[w.good] || 0) + 1; else bld.push(w); }
+    for (const g of E.GOODS) if (run[g]) a += '<span class="chip" style="color:' + gcol(g) + '" title="' + run[g] + ' ' + E.GOOD[g].name + ' works running, price ' + c.price[g] + '">' + ic(g) + '×' + run[g] + (c.price[g] === 'high' ? ' ▲' : c.price[g] === 'low' ? ' ▼' : '') + '</span>';
+    for (const w of bld) a += '<span class="chip ghost" title="' + E.GOOD[w.good].name + ' works in ' + E.TOWN[w.town].name + ', opens quarter ' + w.ready + '">' + ic(w.good) + 'Q' + w.ready + '</span>';
+    let lines = 0; for (const e in s.lines) if (s.lines[e] === 0) lines++;
+    if (lines) a += '<span class="chip" title="Lines you own">' + ic('line') + '×' + lines + '</span>';
+    const sh = Object.keys(c.shares);
+    if (sh.length) a += '<span class="chip" title="' + sh.map((t) => pct(c.shares[t]) + ' of ' + coName(+t)).join(', ') + '">' + ic('shares') + sh.map((t) => pct(c.shares[t])).join(' ') + '</span>';
+    if (c.poached) a = '<span class="chip bad" title="A rival poached your staff. You make less this quarter.">' + ic('poach') + '−' + pct(c.poached) + '</span>' + a;
+    $('hAssets').innerHTML = a;
   }
 
   // ---------- map ----------
-  const mx = (t) => 11 + t.x * 1.16, my = (t) => 6 + t.y * 0.86;
+  const mx = (t) => 14 + t.x * 1.02, my = (t) => 9 + t.y;
+  const TREES = [[8, 40], [12, 76], [16, 104], [44, 34], [48, 72], [80, 38], [84, 72], [110, 40], [114, 12], [70, 6], [34, 8], [6, 12], [118, 62], [52, 106], [88, 106], [30, 44], [74, 70]];
+  function scenery() {
+    let h = '<defs>'
+      + '<linearGradient id="land" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#31442f"/><stop offset=".55" stop-color="#233326"/><stop offset="1" stop-color="#17231c"/></linearGradient>'
+      + '<linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4a66"/><stop offset="1" stop-color="#0c2233"/></linearGradient>'
+      + '<radialGradient id="sun" cx=".25" cy=".1" r=".9"><stop offset="0" stop-color="#ffe9b0" stop-opacity=".16"/><stop offset=".6" stop-color="#ffe9b0" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></radialGradient>'
+      + '<radialGradient id="gold"><stop offset="0" stop-color="#ffd36b" stop-opacity=".9"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b6444"/><stop offset="1" stop-color="#2a3d2c"/></linearGradient>'
+      + '<filter id="sh" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="0" dy=".5" stdDeviation=".6" flood-color="#000" flood-opacity=".7"/></filter>'
+      + '</defs>';
+    h += '<rect x="-300" y="-300" width="800" height="800" fill="url(#land)"/>';
+    for (const p of [[20, 44, 15, 6], [76, 36, 18, 7], [110, 52, 12, 5], [42, 76, 14, 5], [96, 4, 20, 7], [10, 2, 18, 6], [-6, 84, 14, 6]])
+      h += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + p[3] + '" fill="url(#hill)" opacity=".5"/><path d="M' + (p[0] - p[2] * 0.8) + ' ' + (p[1] - p[3] * 0.45) + 'q' + p[2] * 0.8 + ' ' + (-p[3] * 0.9) + ' ' + p[2] * 1.6 + ' 0" fill="none" stroke="#7a9a6a" stroke-width=".3" opacity=".45"/>';
+    h += '<path d="M84 400V140c4-22 14-34 24-39 10-5 12-20 40-28h400v327z" fill="url(#sea)"/>'
+      + '<path d="M84 140c4-22 14-34 24-39 10-5 12-20 40-28" fill="none" stroke="#d9cfa3" stroke-width=".9" opacity=".5"/>'
+      + '<path d="M112 108q3-2 6 0t6 0M116 114q3-2 6 0t6 0M104 118q3-2 6 0t6 0" fill="none" stroke="#7fb6d6" stroke-width=".35" opacity=".5"/>';
+    h += '<path d="M44-40C40 6 50 28 47 42s14 26 13 38 22 18 34 27" fill="none" stroke="#1e516f" stroke-width="2.600" stroke-linecap="round" opacity=".85"/>'
+      + '<path d="M44-40C40 6 50 28 47 42s14 26 13 38 22 18 34 27" fill="none" stroke="#6fb6d9" stroke-width=".5" stroke-linecap="round" opacity=".5"/>';
+    for (const t of TREES) h += '<path d="M' + t[0] + ' ' + t[1] + 'l1.300-2.800 1.300 2.800zM' + (t[0] + 2) + ' ' + (t[1] + 0.8) + 'l1.100-2.300 1.100 2.300z" fill="#3f5f3d" opacity=".8"/>';
+    h += '<rect x="-300" y="-300" width="800" height="800" fill="url(#sun)"/>';
+    return h;
+  }
   function renderMap() {
-    const s = G.state;
-    let h = '<h2>The valley <span>sell at an Exchange · roads cost $' + C.cart + 'k a unit per hop</span></h2><svg viewBox="0 0 134 92" preserveAspectRatio="xMidYMid meet">';
+    const s = G.state, r = Math.min(s.round, C.rounds), cart = C.cart;
+    let h = '<svg class="board" viewBox="0 -3 124 115" preserveAspectRatio="xMidYMid meet">' + scenery();
+    const pickEdges = {}, pickTowns = {};
+    if (!s.over) G.picks.forEach((m) => { if (m.t === 'line') pickEdges[m.edge] = 1; if (m.t === 'build') pickTowns[m.town] = m.good; });
     E.EDGES.forEach((e, i) => {
-      const a = E.TOWN[e[0]], b = E.TOWN[e[1]], o = s.lines[i];
-      const tip = a.name + '–' + b.name + ': ' + (o === undefined ? 'cart road' : o === -1 ? 'public line, free' : coName(o) + (o === 0 ? 'r line, free for you' : "'s line, toll $" + C.toll + 'k a unit'));
-      h += '<line x1="' + mx(a) + '" y1="' + my(a) + '" x2="' + mx(b) + '" y2="' + my(b) + '" stroke="' + (o === undefined ? '#4a5563' : o === -1 ? '#ddd' : E.CO[o].color)
-        + '" stroke-width="' + (o === undefined ? 0.6 : 1.7) + '"' + (o === undefined ? ' stroke-dasharray="1.6 1.4"' : '') + '><title>' + esc(tip) + '</title></line>';
-    });
-    for (const t of E.TOWNS) {
-      const x = mx(t), y = my(t);
-      h += t.exchange ? '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="6" height="6" fill="#e8b04a" stroke="#12151a" stroke-width=".5" transform="rotate(45 ' + x + ' ' + y + ')"/>'
-        : '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#232a33" stroke="#98a1ad" stroke-width=".6"/>';
-      h += '<text class="tn" x="' + x + '" y="' + (y - 4.6) + '" text-anchor="middle">' + t.name + '</text>';
-      const sites = [];
-      for (const c of s.companies) if (!c.bankrupt) for (const w of c.works) if (w.town === t.id) sites.push({ c: c.id, w });
-      const x0 = x - (t.slots * 5.4) / 2 + 0.4;
-      for (let i = 0; i < t.slots; i++) {
-        const k = sites[i], bx = x0 + i * 5.4, by = y + 4.2;
-        if (!k) { h += '<rect x="' + bx + '" y="' + by + '" width="4.6" height="4.6" rx=".7" fill="none" stroke="#4a5563" stroke-width=".4"><title>Free site</title></rect>'; continue; }
-        const building = k.w.ready > s.round;
-        h += '<rect x="' + bx + '" y="' + by + '" width="4.6" height="4.6" rx=".7" fill="' + E.CO[k.c].color + '" opacity="' + (building ? 0.4 : 1) + '"' + (building ? ' stroke="' + E.CO[k.c].color + '" stroke-dasharray="1 .7" stroke-width=".5"' : '')
-          + '><title>' + esc(coName(k.c) + ': ' + E.GOOD[k.w.good].name + ' works' + (building ? ', opens quarter ' + k.w.ready : '')) + '</title></rect>'
-          + '<text class="lt" x="' + (bx + 2.3) + '" y="' + (by + 3.2) + '" opacity="' + (building ? 0.75 : 1) + '">' + E.GOOD[k.w.good].name.slice(0, 2) + '</text>';
+      const a = E.TOWN[e[0]], b = E.TOWN[e[1]], o = s.lines[i], x1 = mx(a), y1 = my(a), x2 = mx(b), y2 = my(b);
+      const L = 'x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"';
+      const tip = a.name + ' – ' + b.name + ': ' + (o === undefined ? 'road, ' + k1(cart) + ' a unit. Click to lay a line (' + money(C.lineCost) + ').' : o === -1 ? 'public line, free for all' : o === 0 ? 'your line, free for you' : E.CO[o].short + "'s line, toll " + k1(C.toll) + ' a unit');
+      h += '<g class="edge ' + (o === undefined ? 'open' : 'built') + '" data-edge="' + i + '"><title>' + esc(tip) + '</title>';
+      if (o === undefined) {
+        h += '<line ' + L + ' stroke="#0d120f" stroke-width="1.500" opacity=".45"/><line class="road" ' + L + ' stroke="#cdb98a" stroke-width=".7" stroke-dasharray="1.500 1.300" stroke-linecap="round"/>';
+        if (pickEdges[i]) h += '<line class="sel" ' + L + ' stroke="#f2b950" stroke-width="1.800" stroke-dasharray="2 2" opacity=".95"/>';
+      } else {
+        const col = o === -1 ? '#e8e8e8' : E.CO[o].color;
+        h += '<line ' + L + ' stroke="#07090c" stroke-width="3.200" stroke-linecap="round" opacity=".8"/><line ' + L + ' stroke="' + col + '" stroke-width="2" stroke-linecap="round"/><line ' + L + ' stroke="#07090c" stroke-width="2" stroke-dasharray=".45 1.500" opacity=".55"/>';
       }
-      h += '<text class="sp" x="' + x + '" y="' + (y + 12.4) + '" text-anchor="middle">' + (t.exchange ? 'Exchange' : '') + (t.exchange && t.spec ? ' · ' : '') + (t.spec ? 'cheap ' + t.spec : '') + '</text>';
+      h += '<line ' + L + ' stroke="transparent" stroke-width="5"/></g>';
+    });
+    let puff = 0;
+    for (const t of E.TOWNS) {
+      const x = mx(t), y = my(t), free = E.freeSlots(s, t.id), ship = E.route(s, 0, t.id, 1).cost;
+      h += '<g class="town' + (free > 0 ? '' : ' full') + '" data-town="' + t.id + '"><title>' + esc(t.name + (t.exchange ? ' (Exchange: goods are sold here)' : '') + '. ' + (free > 0 ? free + ' free site' + (free > 1 ? 's' : '') + '. Click to build here.' : 'No free sites.') + ' Your shipping from here: ' + k1(ship) + ' a unit.' + (t.spec ? ' ' + E.GOOD[t.spec].name + ' is ' + pct(C.specDiscount) + ' cheaper to make here.' : '')) + '</title>';
+      h += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="transparent"/>';
+      if (t.exchange) h += '<circle class="halo" cx="' + x + '" cy="' + y + '" r="8" fill="url(#gold)"/><rect class="ring" x="' + (x - 3.2) + '" y="' + (y - 3.2) + '" width="6.400" height="6.400" rx=".8" fill="#f2b950" stroke="#4a3208" stroke-width=".6" transform="rotate(45 ' + x + ' ' + y + ')" filter="url(#sh)"/><circle cx="' + x + '" cy="' + y + '" r="1.300" fill="#4a3208"/>';
+      else h += '<circle class="ring" cx="' + x + '" cy="' + y + '" r="3.100" fill="#12161c" stroke="#efe7d2" stroke-width=".7" filter="url(#sh)"/><circle cx="' + x + '" cy="' + y + '" r="1.200" fill="#efe7d2"/>';
+      if (pickTowns[t.id]) h += '<circle class="sel" cx="' + x + '" cy="' + y + '" r="5.400" fill="none" stroke="#f2b950" stroke-width=".8" stroke-dasharray="2 2"/>';
+      const w = t.name.length * 1.85 + 3.5;
+      h += '<rect x="' + (x - w / 2) + '" y="' + (y - 10.2) + '" width="' + w + '" height="4.600" rx="1.200" fill="#0a0d12" opacity=".78"/><text class="tn" x="' + x + '" y="' + (y - 6.9) + '">' + t.name + '</text>';
+      h += '<rect x="' + (x + 4.4) + '" y="' + (y - 2) + '" width="8.200" height="3.800" rx="1.900" fill="#0a0d12" opacity=".8" stroke="#8a6524" stroke-width=".25"/><text class="shp" x="' + (x + 8.5) + '" y="' + (y + 0.75) + '">' + (ship < 0.05 ? '$0' : '$' + (Math.round(ship * 10) / 10)) + 'k</text>';
+      const sites = [];
+      for (const c of s.companies) if (!c.bankrupt) for (const wk of c.works) if (wk.town === t.id) sites.push({ c: c.id, w: wk });
+      const sz = 5.2, gap = 0.7, x0 = x - (t.slots * (sz + gap) - gap) / 2, by = y + 4.8;
+      for (let i = 0; i < t.slots; i++) {
+        const k = sites[i], bx = x0 + i * (sz + gap);
+        if (!k) {
+          const ghost = pickTowns[t.id] && i === sites.length;
+          h += '<rect x="' + bx + '" y="' + by + '" width="' + sz + '" height="' + sz + '" rx="1" fill="' + (ghost ? 'rgba(242,185,80,.25)' : 'rgba(8,11,15,.55)') + '" stroke="' + (ghost ? '#f2b950' : '#9aa593') + '" stroke-width=".3" stroke-dasharray=".9 .7"/>';
+          if (ghost) h += '<text class="lt" style="fill:#f2b950" x="' + (bx + sz / 2) + '" y="' + (by + 3.4) + '">' + LETTER[pickTowns[t.id]] + '</text>';
+          continue;
+        }
+        const building = k.w.ready > r, col = E.CO[k.c].color;
+        h += '<g opacity="' + (building ? 0.5 : 1) + '"' + (building ? '' : ' filter="url(#sh)"') + '><title>' + esc(coName(k.c) + ': ' + E.GOOD[k.w.good].name + ' works' + (building ? ', opens quarter ' + k.w.ready : ', running')) + '</title>'
+          + '<rect x="' + bx + '" y="' + by + '" width="' + sz + '" height="' + sz + '" rx="1" fill="' + col + '" stroke="#07090c" stroke-width=".35"' + (building ? ' stroke-dasharray=".8 .6"' : '') + '/>'
+          + '<rect x="' + (bx + 0.35) + '" y="' + (by + sz - 1.6) + '" width="' + (sz - 0.7) + '" height="1.250" rx=".5" fill="' + gcol(k.w.good) + '" stroke="#07090c" stroke-width=".2"/>'
+          + '<text class="lt" x="' + (bx + sz / 2) + '" y="' + (by + 2.9) + '">' + LETTER[k.w.good] + '</text></g>';
+        if (!building && !s.over) { h += '<circle class="smoke" cx="' + (bx + sz / 2) + '" cy="' + (by - 0.3) + '" r=".8" style="animation-delay:-' + ((puff * 0.73) % 3.2).toFixed(2) + 's"/>'; puff++; }
+      }
+      const lab = (t.exchange ? 'EXCHANGE' : '') + (t.exchange && t.spec ? ' · ' : '') + (t.spec ? 'cheap ' + t.spec : ''), lw = lab.length * 1.28 + 2.4;
+      h += '<rect x="' + (x - lw / 2) + '" y="' + (by + sz + 0.8) + '" width="' + lw + '" height="3.300" rx="1.600" fill="#0a0d12" opacity=".62"/><text class="sp" x="' + x + '" y="' + (by + sz + 3.2) + '">' + lab + '</text></g>';
     }
-    h += '</svg><div class="legend">' + E.CO.map((c) => '<span><i class="dot" style="background:' + c.color + '"></i>' + (c.id === 0 ? 'You' : c.short) + '</span>').join('')
-      + '<span>Co coal · St steel · Cl cloth · Gl glass</span><span>empty box = free site</span><span>faded = still building</span><span>thick = rail line</span></div>';
+    h += '<rect x="-300" y="-300" width="800" height="800" fill="url(#vig)" pointer-events="none"/></svg>'
+      + (s.over ? '' : '<div class="maphint">Click a town to build · a road to lay a line</div>')
+      + '<div class="legend">' + E.CO.map((c) => '<span><i style="background:' + c.color + '"></i>' + (c.id === 0 ? 'You' : c.short) + '</span>').join('') + '<span>$ tag = your shipping a unit</span></div>';
     $('map').innerHTML = h;
+  }
+  $('map').addEventListener('click', (ev) => {
+    const s = G.state; if (!s || s.over || G.view !== 'play') return;
+    const tg = ev.target.closest('[data-town]'), eg = ev.target.closest('[data-edge]');
+    const i = G.active || 0, cur = G.picks[i];
+    if (tg && E.freeSlots(s, tg.dataset.town) > 0) {
+      const good = cur.t === 'build' ? cur.good : s.companies[0].works[0] ? s.companies[0].works[0].good : 'coal';
+      G.picks[i] = { t: 'build', good, town: tg.dataset.town };
+    } else if (eg && s.lines[+eg.dataset.edge] === undefined) G.picks[i] = { t: 'line', edge: +eg.dataset.edge };
+    else return;
+    if (G.picks[1 - i].t === 'pass') G.active = 1 - i;
+    save(); renderDock(); renderMap();
+  });
+
+  // ---------- markets ----------
+  function spark(g, hist) {
+    const W = 200, H = 60, base = E.GOOD[g].base, lo = base * C.priceLo, hi = base * C.priceHi;
+    const X = (i) => 3 + (i / C.rounds) * (W - 6), Y = (p) => H - 4 - ((p - lo) / (hi - lo)) * (H - 8);
+    const pts = hist.map((p, i) => X(i).toFixed(1) + ',' + Y(p).toFixed(1));
+    let grid = '';
+    for (let i = 1; i < C.rounds; i++) grid += '<line x1="' + X(i) + '" x2="' + X(i) + '" y1="' + (i % 4 === 0 ? 0 : H - 5) + '" y2="' + H + '" stroke="#fff" opacity="' + (i % 4 === 0 ? 0.07 : 0.16) + '" vector-effect="non-scaling-stroke"/>';
+    const lx = X(hist.length - 1), ly = Y(hist[hist.length - 1]);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><title>Price each quarter. Dashed line = normal price ' + k1(base) + '.</title>' + grid
+      + '<line x1="0" x2="' + W + '" y1="' + Y(base) + '" y2="' + Y(base) + '" stroke="#fff" opacity=".28" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>'
+      + '<polygon points="' + X(0) + ',' + H + ' ' + pts.join(' ') + ' ' + lx.toFixed(1) + ',' + H + '" fill="' + gcol(g) + '" opacity=".16"/>'
+      + '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + gcol(g) + '" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>'
+      + '<ellipse cx="' + lx + '" cy="' + ly + '" rx="2.600" ry="4" fill="#fff"/></svg>';
+  }
+  function balance(g, D, S1, soon1, soon2) {
+    const max = Math.max(D, S1 + soon1 + soon2, 1) * 1.1, w = (x) => (100 * x / max).toFixed(1) + '%';
+    return '<div class="bal" title="Bar = units for sale. White line = buyers. Striped = works that open soon."><i style="width:' + w(S1) + '"></i><i class="s1" style="width:' + w(soon1) + '"></i><i class="s2" style="width:' + w(soon2) + '"></i><u style="left:' + w(D) + '"></u></div>';
+  }
+  function renderMarkets() {
+    const s = G.state, r = Math.min(s.round, C.rounds);
+    const now = E.marketCalc(s, r, { cond: E.knownConditions(s, r) });
+    let h = '<div class="ttl">' + ic('shares') + 'Markets<small>bar = for sale · white line = buyers</small></div>';
+    for (const g of E.GOODS) {
+      const hist = s.priceHist[g], p = hist[hist.length - 1], prev = hist.length > 1 ? hist[hist.length - 2] : p, d = p - prev;
+      let soon1 = 0, soon2 = 0, mk = '';
+      for (const c of s.companies) {
+        if (c.bankrupt) continue;
+        let n = 0;
+        for (const w of c.works) if (w.good === g) { if (w.ready <= r) n++; else if (w.ready === r + 1) soon1 += C.output; else soon2 += C.output; }
+        if (n) mk += '<span style="color:' + E.CO[c.id].color + '" title="' + coName(c.id) + ': ' + n + ' works, price ' + c.price[g] + '"><i style="background:' + E.CO[c.id].color + '"></i>' + n + (c.price[g] === 'high' ? '▲' : c.price[g] === 'low' ? '▼' : '') + '</span>';
+      }
+      const D = now[g].D, S1 = now[g].S, ratio = S1 / Math.max(D, 1);
+      const st = ratio < 0.92 ? ['short', 'SHORT'] : ratio > 1.08 ? ['glut', 'GLUT'] : ['even', 'EVEN'];
+      const base = E.GOOD[g].base;
+      h += '<div class="mk" style="--g:' + gcol(g) + '"><div class="mkh"><span class="gi">' + ic(g) + '</span><b>' + E.GOOD[g].name + '</b><span class="st ' + st[0] + '" title="' + (st[0] === 'short' ? 'More buyers than goods. Prices run high.' : st[0] === 'glut' ? 'More goods than buyers. Prices fall and some goods go unsold.' : 'Buyers and goods are about even.') + '">' + st[1] + '</span>'
+        + '<span class="price num">' + k1(p) + '</span><span class="chg ' + (d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'dim') + '">' + (d > 0.05 ? '▲' : d < -0.05 ? '▼' : '') + (Math.abs(d) > 0.05 ? Math.abs(d).toFixed(1) : '–') + '</span></div>'
+        + '<div class="chart"><div class="yl"><span>' + Math.round(base * C.priceHi) + '</span><span>' + base + '</span><span>' + Math.round(base * C.priceLo) + '</span></div>' + spark(g, hist) + '</div>'
+        + balance(g, D, S1, soon1, soon2)
+        + '<div class="balt"><span><b>' + Math.round(D) + '</b> buyers</span><span><b>' + Math.round(S1) + '</b> for sale' + (soon1 || soon2 ? ' <span class="down" title="New works: +' + soon1 + ' next quarter, +' + soon2 + ' the quarter after">+' + soon1 + ' +' + soon2 + ' soon</span>' : '') + '</span></div>'
+        + '<div class="mkm" title="Who makes it. ▲ high price, ▼ low price. Costs ' + k1(E.GOOD[g].cost) + ' a unit to make.">' + (mk || '<span class="dim">nobody makes this</span>') + '</div></div>';
+    }
+    $('markets').innerHTML = h;
+  }
+
+  // ---------- rivals ----------
+  function shortMove(m) {
+    if (!m || m.t === 'pass') return 'Nothing';
+    if (m.t === 'build') return E.GOOD[m.good].name + ' · ' + E.TOWN[m.town].name;
+    if (m.t === 'line') return E.TOWN[E.EDGES[m.edge][0]].name.slice(0, 5) + '–' + E.TOWN[E.EDGES[m.edge][1]].name.slice(0, 5);
+    if (m.t === 'price') return E.GOOD[m.good].name + ' ' + m.level;
+    if (m.t === 'ads') return E.GOOD[m.good].name;
+    if (m.t === 'loan') return m.dir === 'take' ? 'Borrow' : 'Repay';
+    return coName(m.target);
+  }
+  const moveChip = (x) => '<span class="chip' + (x.ok ? '' : ' fail') + '" title="' + esc(E.describeMove(x.m) + (x.ok ? '' : ' (failed: ' + x.why + ')')) + '">' + ic(x.m.t) + esc(shortMove(x.m)) + '</span>';
+  function renderRivals() {
+    const s = G.state, mine = E.netWorth(s, 0);
+    const max = Math.max.apply(null, s.companies.map((c) => E.netWorth(s, c.id)).concat([1]));
+    let h = '<div class="ttl">' + ic('flag') + 'Rivals<small>gold line = you</small></div>';
+    for (const c of s.companies.slice(1)) {
+      const m = E.CO[c.id];
+      if (c.bankrupt) { h += '<div class="rv" style="--c:' + m.color + ';opacity:.6">' + crest(c.id) + '<div><div class="rvt"><b>' + m.short + '</b><span class="badge">' + m.habit + '</span></div><div class="fail" style="margin-top:6px">Bankrupt in quarter ' + c.bankruptRound + '</div></div></div>'; continue; }
+      const run = {}; let bld = 0, lines = 0;
+      for (const w of c.works) { if (w.ready <= s.round) run[w.good] = (run[w.good] || 0) + 1; else bld++; }
+      for (const e in s.lines) if (s.lines[e] === c.id) lines++;
+      const sh = Object.keys(c.shares).map((t) => pct(c.shares[t]) + ' of ' + (+t === 0 ? 'you' : coName(+t)));
+      let chips = E.GOODS.filter((g) => run[g]).map((g) => '<span class="chip" style="color:' + gcol(g) + '" title="' + run[g] + ' ' + E.GOOD[g].name + ' works, price ' + c.price[g] + '">' + ic(g) + '×' + run[g] + (c.price[g] === 'high' ? '▲' : c.price[g] === 'low' ? '▼' : '') + '</span>').join('');
+      if (bld) chips += '<span class="chip ghost" title="' + esc(c.works.filter((w) => w.ready > s.round).map((w) => E.GOOD[w.good].name + ' in ' + E.TOWN[w.town].name + ', opens Q' + w.ready).join('; ')) + '">' + ic('build') + '+' + bld + '</span>';
+      if (lines) chips += '<span class="chip" title="Lines owned">' + ic('line') + lines + '</span>';
+      if (sh.length) chips += '<span class="chip" title="Holds ' + sh.join(', ') + '">' + ic('shares') + sh.length + '</span>';
+      const net = E.netWorth(s, c.id);
+      h += '<div class="rv" style="--c:' + m.color + '">' + crest(c.id) + '<div style="min-width:0"><div class="rvt"><b>' + m.short + '</b><span class="badge" title="' + esc(HABIT[c.id]) + '">' + m.habit + '</span><span class="net num">' + money(net) + '</span></div>'
+        + '<div class="bar" title="Net worth compared with the richest company"><i style="width:' + (100 * net / max).toFixed(1) + '%"></i><u style="left:' + (100 * mine / max).toFixed(1) + '%"></u></div>'
+        + '<div class="rvc"><span class="cw">' + chips + '</span><span class="cash num" title="Cash ' + money(c.cash) + ', debt ' + money(c.debt) + '">' + ic('cash') + ' ' + money(c.cash) + '</span></div>'
+        + '<div class="rvl"><span class="lab">Last</span>' + (c.lastMoves.length ? c.lastMoves.map(moveChip).join('') : '<span class="dim" style="font-size:10.5px">no moves yet</span>') + '</div></div></div>';
+    }
+    $('rivals').innerHTML = h;
   }
 
   // ---------- news ----------
   function renderNews() {
     const s = G.state;
-    let h = '<h2>News <span>about 7 in 10 headlines are true</span></h2><ul>';
-    const last = s.log[s.log.length - 1];
-    const old = last && last.news.find((n) => n.kind === 'shock');
-    if (old && !s.over) h += '<li class="old">Last quarter\'s rumour, due now: ' + esc(old.text) + '</li>';
-    if (s.pending) for (const n of s.pending.news) h += '<li class="' + (n.kind === 'shock' ? 'shock' : '') + '">' + esc(n.text) + '</li>';
-    h += '</ul>';
-    $('news').innerHTML = h;
-  }
-
-  // ---------- markets ----------
-  function spark(g, hist) {
-    const W = 200, H = 60, lo = E.GOOD[g].base * C.priceLo, hi = E.GOOD[g].base * C.priceHi;
-    const X = (i) => 4 + (i / C.rounds) * (W - 8), Y = (p) => H - 5 - ((p - lo) / (hi - lo)) * (H - 10);
-    const pts = hist.map((p, i) => X(i).toFixed(1) + ',' + Y(p).toFixed(1)).join(' ');
-    const lx = X(hist.length - 1), ly = Y(hist[hist.length - 1]);
-    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><line x1="0" x2="' + W + '" y1="' + Y(E.GOOD[g].base) + '" y2="' + Y(E.GOOD[g].base) + '" stroke="#4a5563" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"><title>Normal price $' + E.GOOD[g].base + 'k</title></line>'
-      + '<polyline points="' + pts + '" fill="none" stroke="' + gcol(g) + '" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="' + lx + '" cy="' + ly + '" r="2.5" fill="' + gcol(g) + '"/></svg>';
-  }
-  function renderMarkets() {
-    const s = G.state, r = Math.min(s.round, C.rounds);
-    const now = E.marketCalc(s, r, { cond: E.knownConditions(s, r) });
-    let h = '<h2>Markets <span>price per unit · dashed = normal price</span></h2>';
-    for (const g of E.GOODS) {
-      const hist = s.priceHist[g], p = hist[hist.length - 1], prev = hist.length > 1 ? hist[hist.length - 2] : p;
-      let soon1 = 0, soon2 = 0; const makers = [];
-      for (const c of s.companies) {
-        if (c.bankrupt) continue;
-        let n = 0;
-        for (const w of c.works) if (w.good === g) { if (w.ready <= r) n++; else if (w.ready === r + 1) soon1++; else soon2++; }
-        if (n) makers.push('<span style="color:' + E.CO[c.id].color + '">' + coName(c.id) + ' ' + n + (c.price[g] !== 'med' ? ' ' + c.price[g] : '') + '</span>');
+    let h = '<div class="ttl">' + ic('news') + 'The Gazette<small>about ' + Math.round(C.newsTruth * 10) + ' in 10 are true</small></div><ul>';
+    if (!s.over) {
+      for (const sh of s.shocks) {
+        if (sh.round + 1 === s.round && sh.type === 'boom') h += '<li class="fact"><span class="ni">' + ic('bolt') + '</span><span>Fact: the ' + E.GOOD[sh.good].name.toLowerCase() + ' boom lasts one more quarter.</span></li>';
+        if (sh.round + 1 === s.round && sh.type === 'slump') h += '<li class="fact"><span class="ni">' + ic('bolt') + '</span><span>Fact: the slump lasts one more quarter.</span></li>';
       }
-      const arrow = p > prev + 0.05 ? '<span class="up">▲</span>' : p < prev - 0.05 ? '<span class="down">▼</span>' : '';
-      h += '<div class="mk"><div><div class="name" style="color:' + gcol(g) + '">' + E.GOOD[g].name + '</div><div class="price num">$' + p.toFixed(1) + 'k ' + arrow + '</div></div>' + spark(g, hist)
-        + '<div class="facts">Buyers <b>' + Math.round(now[g].D) + '</b> · for sale <b>' + Math.round(now[g].S) + '</b>'
-        + (soon1 || soon2 ? ' · coming <b>+' + soon1 * C.output + '</b> next qtr, <b>+' + soon2 * C.output + '</b> after' : ' · nothing being built')
-        + ' · costs $' + E.GOOD[g].cost + 'k to make<br>Works: ' + (makers.join(', ') || 'nobody') + '</div></div>';
-    }
-    $('markets').innerHTML = h;
+      const last = s.log[s.log.length - 1], old = last && last.news.find((n) => n.kind === 'shock');
+      if (old) h += '<li class="old" title="' + esc(old.text) + '"><span class="ni">' + ic('clock') + '</span><span>Due now: ' + esc(old.text) + '</span></li>';
+      if (s.pending) for (const n of s.pending.news) h += '<li><span class="ni"' + (n.kind === 'plan' ? ' style="color:' + E.CO[n.who].color + '"' : '') + '>' + ic(n.kind === 'shock' ? 'bolt' : 'news') + '</span><span>' + esc(n.text) + '</span></li>';
+    } else h += '<li class="old"><span class="ni">' + ic('flag') + '</span><span>The presses have stopped. The game is over.</span></li>';
+    $('news').innerHTML = h + '</ul>';
   }
 
-  // ---------- my company and rivals ----------
-  function worksText(s, c) {
-    const run = {}, bld = [];
-    for (const w of c.works) { if (w.ready <= s.round) run[w.good] = (run[w.good] || 0) + 1; else bld.push(E.GOOD[w.good].name + ' in ' + E.TOWN[w.town].name + ' (opens Q' + w.ready + ')'); }
-    const a = E.GOODS.filter((g) => run[g]).map((g) => '<span class="tag" style="color:' + gcol(g) + '">' + E.GOOD[g].name + ' ×' + run[g] + (c.price[g] !== 'med' ? ' · ' + c.price[g] : '') + '</span>').join('');
-    return { run: a || '<span class="dim">none</span>', bld };
-  }
-  function holdings(s, c) {
-    const a = Object.keys(c.shares).map((t) => Math.round(c.shares[t] * 100) + '% of ' + (+t === 0 ? 'you' : coName(+t)));
-    let lines = 0; for (const e in s.lines) if (s.lines[e] === c.id) lines++;
-    return { shares: a.join(', '), lines };
-  }
-  function renderMe() {
-    const s = G.state, c = s.companies[0], w = worksText(s, c), hd = holdings(s, c);
-    const rank = E.ranking(s).findIndex((x) => x.id === 0) + 1;
-    let h = '<h2>Your company <span>rank ' + rank + ' of 4</span></h2><div class="stats">'
-      + '<div class="stat"><div class="k">Cash</div><div class="v num">' + money(c.cash) + '</div></div>'
-      + '<div class="stat"><div class="k">Debt</div><div class="v num">' + money(c.debt) + '</div></div>'
-      + '<div class="stat"><div class="k">Net worth</div><div class="v num" style="color:var(--brass)">' + money(E.netWorth(s, 0)) + '</div></div>'
-      + '<div class="stat"><div class="k">Last profit</div><div class="v num">' + (s.log.length && s.log[s.log.length - 1].cos[0] ? money(s.log[s.log.length - 1].cos[0].profit) : '–') + '</div></div></div>'
-      + '<div class="row"><span class="k">Works running:</span> ' + w.run + '</div>'
-      + '<div class="row"><span class="k">Being built:</span> ' + (w.bld.join(', ') || '<span class="dim">nothing</span>') + '</div>'
-      + '<div class="row"><span class="k">Lines:</span> ' + hd.lines + ' &nbsp; <span class="k">Shares:</span> ' + (hd.shares || 'none')
-      + (c.poached ? ' &nbsp; <span class="down">Staff poached: output −' + Math.round(c.poached * 100) + '% this quarter</span>' : '') + '</div>';
-    $('me').innerHTML = h;
-  }
-  function renderRivals() {
-    const s = G.state;
-    let h = '<h2>Rivals <span>last moves shown after each quarter</span></h2>';
-    for (const c of s.companies.slice(1)) {
-      const m = E.CO[c.id];
-      if (c.bankrupt) { h += '<div class="rival"><span class="nm" style="color:' + m.color + '">' + m.name + '</span> <span class="down">bankrupt in quarter ' + c.bankruptRound + '</span></div>'; continue; }
-      const w = worksText(s, c), hd = holdings(s, c);
-      h += '<div class="rival"><div class="top"><span class="nm" style="color:' + m.color + '">' + m.name + ' <span class="habit">' + m.habit + '</span></span>'
-        + '<span class="num">Net <b>' + money(E.netWorth(s, c.id)) + '</b> · cash ' + money(c.cash) + ' · debt ' + money(c.debt) + '</span></div>'
-        + '<div>' + w.run + '<span class="dim">' + hd.lines + ' line' + (hd.lines === 1 ? '' : 's') + (hd.shares ? ' · holds ' + hd.shares : '') + '</span></div>'
-        + (w.bld.length ? '<div class="dim">Building: ' + w.bld.join(', ') + '</div>' : '')
-        + '<div class="last">Last: ' + (c.lastMoves.length ? c.lastMoves.map((x) => (x.ok ? '' : '<span class="fail">failed: </span>') + esc(E.describeMove(x.m))).join(' + ') : 'no moves yet') + '</div></div>';
-    }
-    $('rivals').innerHTML = h;
-  }
-
-  // ---------- move picker ----------
-  const TYPES = [['pass', 'Do nothing'], ['build', 'Build works'], ['line', 'Lay a line'], ['price', 'Set price'], ['ads', 'Buy ads'], ['loan', 'Loan'], ['poach', 'Poach staff'], ['shares', 'Buy shares']];
+  // ---------- move dock ----------
   function options(s, type) {
     const c = s.companies[0], rivals = s.companies.filter((o) => o.id !== 0 && !o.bankrupt);
     const myGoods = E.GOODS.filter((g) => c.works.some((w) => w.good === g));
-    if (type === 'build') return {
-      a: E.GOODS.map((g) => [g, E.GOOD[g].name]),
-      b: E.TOWNS.filter((t) => E.freeSlots(s, t.id) > 0).map((t) => [t.id, t.name + ' · ' + E.freeSlots(s, t.id) + ' free']),
-    };
-    if (type === 'line') return { a: E.EDGES.map((e, i) => [i, E.TOWN[e[0]].name + ' – ' + E.TOWN[e[1]].name]).filter((x) => s.lines[x[0]] === undefined) };
-    if (type === 'price') return { a: (myGoods.length ? myGoods : E.GOODS).map((g) => [g, E.GOOD[g].name + ' (now ' + c.price[g] + ')']), b: [['low', 'Low: 15% under, sells first'], ['med', 'Medium: market price'], ['high', 'High: 15% over, sells last']] };
-    if (type === 'ads') return { a: myGoods.map((g) => [g, E.GOOD[g].name]) };
-    if (type === 'loan') return { a: [['take', 'Borrow $' + C.loanStep + 'k'], ['repay', 'Repay $' + C.loanStep + 'k']] };
-    if (type === 'poach') return { a: rivals.map((o) => [o.id, E.CO[o.id].short]) };
-    if (type === 'shares') return { a: rivals.map((o) => [o.id, E.CO[o.id].short + ' · ' + money(E.sharePrice(s, o.id)) + ' · you hold ' + Math.round((c.shares[o.id] || 0) * 100) + '%']) };
+    if (type === 'build') return { a: E.GOODS.map((g) => [g]), b: E.TOWNS.filter((t) => E.freeSlots(s, t.id) > 0).map((t) => [t.id]) };
+    if (type === 'line') return { a: E.EDGES.map((e, i) => [i]).filter((x) => s.lines[x[0]] === undefined) };
+    if (type === 'price') return { a: (myGoods.length ? myGoods : E.GOODS).map((g) => [g]), b: [['low'], ['med'], ['high']] };
+    if (type === 'ads') return { a: myGoods.map((g) => [g]) };
+    if (type === 'loan') return { a: [['take'], ['repay']] };
+    if (type === 'poach' || type === 'shares') return { a: rivals.map((o) => [o.id]) };
     return {};
   }
   function makeMove(s, type, a, b) {
     const o = options(s, type);
-    const va = o.a && o.a.length ? (o.a.some((x) => String(x[0]) === String(a)) ? a : o.a[0][0]) : undefined;
-    const vb = o.b && o.b.length ? (o.b.some((x) => String(x[0]) === String(b)) ? b : o.b[0][0]) : undefined;
     if (type !== 'pass' && o.a && !o.a.length) return PASS();
-    if (type === 'build') return vb === undefined ? PASS() : { t: 'build', good: va, town: vb };
+    const has = (list, v) => list.some((x) => String(x[0]) === String(v));
+    let va = o.a ? (has(o.a, a) ? a : o.a[0][0]) : undefined;
+    if (type === 'build') {
+      if (!o.b.length) return PASS();
+      let vb = b;
+      if (!has(o.b, b)) { const bt = E.bestTown(s, 0, va, 1); vb = bt ? bt.town : o.b[0][0]; }
+      return { t: 'build', good: va, town: vb };
+    }
     if (type === 'line') return { t: 'line', edge: +va };
-    if (type === 'price') return { t: 'price', good: va, level: vb };
+    if (type === 'price') { if (a === undefined) va = (o.a.find((x) => s.companies[0].works.some((w) => w.good === x[0] && w.ready <= s.round)) || o.a[0])[0]; return { t: 'price', good: va, level: has(o.b, b) ? b : (s.companies[0].price[va] === 'high' ? 'med' : 'high') }; }
     if (type === 'ads') return { t: 'ads', good: va };
-    if (type === 'loan') return { t: 'loan', dir: va };
+    if (type === 'loan') return { t: 'loan', dir: a === undefined && s.companies[0].debt + C.loanStep > C.maxDebt ? 'repay' : va };
     if (type === 'poach') return { t: 'poach', target: +va };
     if (type === 'shares') return { t: 'shares', target: +va };
     return PASS();
@@ -1091,135 +1407,165 @@
     if (m.t === 'loan') return m.dir === 'take' ? -C.loanStep : C.loanStep;
     return 0;
   }
-  function moveHint(s, m) {
-    if (m.t === 'build') {
-      const ship = E.route(s, 0, m.town, 1).cost, make = E.prodCost(m.good, m.town);
-      return 'Costs ' + money(C.worksCost) + '. Opens in quarter ' + (s.round + C.buildDelay) + ' and makes ' + C.output + ' units a quarter. Making costs $' + make.toFixed(1) + 'k a unit here, shipping $' + ship.toFixed(1) + 'k.';
-    }
-    if (m.t === 'line') return 'Costs ' + money(C.lineCost) + '. Works at once. You ship free on it; rivals pay you $' + C.toll + 'k a unit.';
-    if (m.t === 'price') return 'Free. Stays until you change it. High earns more when goods are short. Low keeps you selling in a glut.';
-    if (m.t === 'ads') return 'Costs ' + money(C.adsCost) + '. You sell up to 50% more this quarter and 25% more next. Only helps when there are more goods than buyers.';
-    if (m.t === 'loan') return 'Limit ' + money(C.maxDebt) + '. Interest is ' + Math.round(E.knownConditions(s, s.round).rate * 100) + '% of your debt every quarter.';
-    if (m.t === 'poach') return 'Costs ' + money(C.poachCost) + '. That rival makes 30% less next quarter. You make 10% more.';
-    if (m.t === 'shares') return 'Buys 5% of that rival. It is worth 5% of whatever they are worth at the end. Limit 20% each.';
-    return 'Skip this move.';
+  function typeOff(s, type, avail) {
+    const c = s.companies[0], o = options(s, type);
+    if (type === 'pass' || type === 'price') return false;
+    if (o.a && !o.a.length) return true;
+    if (type === 'build') return avail < C.worksCost || !o.b.length;
+    if (type === 'line') return avail < C.lineCost;
+    if (type === 'ads') return avail < C.adsCost;
+    if (type === 'poach') return avail < C.poachCost;
+    if (type === 'loan') return c.debt + C.loanStep > C.maxDebt && !(c.debt >= C.loanStep && avail >= C.loanStep);
+    if (type === 'shares') return !o.a.some((x) => (c.shares[x[0]] || 0) + C.shareBlock <= C.maxShare + 1e-9 && avail >= E.sharePrice(s, x[0]));
+    return false;
   }
-  function renderPicker() {
+  function summary(m) {
+    if (m.t === 'pass') return 'Pick a move';
+    if (m.t === 'build') return E.GOOD[m.good].name + ' works in ' + E.TOWN[m.town].name;
+    return E.describeMove(m);
+  }
+  function optsHtml(s, m, avail) {
+    const c = s.companies[0], o = options(s, m.t);
+    const gb = (list, cur, tight) => list.map((x) => '<button class="ob' + (x[0] === cur ? ' on' : '') + '" data-a="' + x[0] + '" style="--oc:' + gcol(x[0]) + '" title="' + E.GOOD[x[0]].name + ': sells near ' + k1(E.GOOD[x[0]].base) + ', costs ' + k1(E.GOOD[x[0]].cost) + ' to make">' + ic(x[0]) + (x[0] === cur || !tight ? E.GOOD[x[0]].name : LETTER[x[0]]) + '</button>').join('');
+    if (m.t === 'build') return gb(o.a, m.good, true) + '<span class="sep"></span><select data-k="b" title="Where to build. You can also click a town on the map.">' + o.b.map((x) => { const t = E.TOWN[x[0]]; return '<option value="' + t.id + '"' + (t.id === m.town ? ' selected' : '') + '>' + t.name + ' · make ' + k1(E.prodCost(m.good, t.id)) + ' · ship ' + k1(E.route(s, 0, t.id, 1).cost) + '</option>'; }).join('') + '</select>';
+    if (m.t === 'line') return '<select data-k="a" title="Which road. You can also click a road on the map.">' + o.a.map((x) => '<option value="' + x[0] + '"' + (x[0] === m.edge ? ' selected' : '') + '>' + E.TOWN[E.EDGES[x[0]][0]].name + ' – ' + E.TOWN[E.EDGES[x[0]][1]].name + '</option>').join('') + '</select>';
+    if (m.t === 'price') return gb(o.a, m.good, true) + '<span class="sep"></span>' + [['low', 'Low'], ['med', 'Mid'], ['high', 'High']].map((x) => '<button class="ob' + (x[0] === m.level ? ' on' : '') + '" data-b="' + x[0] + '"' + ' title="' + (x[0] === 'low' ? loP + '% under the market price. You sell first.' : x[0] === 'high' ? hiP + '% over the market price. You sell last.' : 'The market price.') + (c.price[m.good] === x[0] ? ' This is your price now.' : '') + '">' + x[1] + (c.price[m.good] === x[0] ? ' ✓' : '') + '</button>').join('');
+    if (m.t === 'ads') return gb(o.a, m.good);
+    if (m.t === 'loan') return '<button class="ob' + (m.dir === 'take' ? ' on' : '') + '" data-a="take"' + (c.debt + C.loanStep > C.maxDebt ? ' disabled' : '') + '>Borrow ' + money(C.loanStep) + '</button><button class="ob' + (m.dir === 'repay' ? ' on' : '') + '" data-a="repay"' + (c.debt < C.loanStep ? ' disabled' : '') + '>Repay ' + money(C.loanStep) + '</button><span class="say">Debt ' + money(c.debt) + ' of ' + money(C.maxDebt) + ' · ' + pct(E.knownConditions(s, s.round).rate) + ' a quarter</span>';
+    if (m.t === 'poach') return o.a.map((x) => '<button class="ob' + (x[0] === m.target ? ' on' : '') + '" data-a="' + x[0] + '" style="--oc:' + E.CO[x[0]].color + '">' + ic('poach') + E.CO[x[0]].short + '</button>').join('');
+    if (m.t === 'shares') return o.a.map((x) => { const maxed = (c.shares[x[0]] || 0) + C.shareBlock > C.maxShare + 1e-9; return '<button class="ob' + (x[0] === m.target ? ' on' : '') + '" data-a="' + x[0] + '" style="--oc:' + E.CO[x[0]].color + '"' + (maxed ? ' disabled' : '') + ' title="You hold ' + pct(c.shares[x[0]] || 0) + '. Limit ' + pct(C.maxShare) + '.">' + E.CO[x[0]].short + '&nbsp;<b class="num">' + money(E.sharePrice(s, x[0])) + '</b></button>'; }).join('');
+    return '<span class="say">Choose one of the 8 buttons above, or click the map.</span>';
+  }
+  function renderDock() {
     const s = G.state;
-    let h = '<h2>Your 2 secret moves <span>rivals have already locked theirs</span></h2>';
-    let spend = 0;
+    if (s.over) { $('dock').innerHTML = '<div class="overbox">Game over</div><div class="endbox"><button id="bFinal">Final<br>rankings</button></div>'; return; }
+    const cash = s.companies[0].cash, costs = G.picks.map((m) => moveCost(s, m));
+    let h = '';
     G.picks.forEach((m, i) => {
-      const o = options(s, m.t);
-      h += '<div class="slot"><span class="n">' + (i + 1) + '</span><select class="type" data-i="' + i + '" data-k="t">'
-        + TYPES.map((t) => '<option value="' + t[0] + '"' + (t[0] === m.t ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select>';
-      for (const k of ['a', 'b']) if (o[k]) {
-        const cur = k === 'a' ? partA(m) : partB(m);
-        h += '<select class="p" data-i="' + i + '" data-k="' + k + '">' + o[k].map((x) => '<option value="' + x[0] + '"' + (String(x[0]) === String(cur) ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>';
-      }
-      h += '</div><div class="hint">' + moveHint(s, m) + '</div>';
-      spend += moveCost(s, m);
+      const avail = cash - costs[1 - i], inf = INFO[m.t];
+      h += '<div class="mv' + ((G.active || 0) === i ? ' active' : '') + (m.t === 'pass' ? ' none' : '') + '" data-slot="' + i + '"><div class="mvh"><span class="medal">' + ic(m.t) + '</span><div class="txt"><div class="n">Secret move ' + (i + 1) + '</div><div class="sum">' + esc(summary(m)) + '</div></div>'
+        + (m.t === 'pass' ? '' : '<span class="cost num ' + (costs[i] > 0 ? '' : 'up') + '">' + (costs[i] > 0 ? '−' + money(costs[i]) : costs[i] < 0 ? '+' + money(-costs[i]) : 'Free') + '</span>') + '</div><div class="types">'
+        + TYPES.map((t) => '<button class="tb' + (t[0] === m.t ? ' on' : '') + '" data-type="' + t[0] + '"' + (t[0] !== m.t && typeOff(s, t[0], avail) ? ' disabled' : '') + ' title="' + esc(NAME[t[0]] + '. ' + INFO[t[0]].does + ' ' + INFO[t[0]].when) + '">' + ic(t[0]) + '<span>' + t[1] + '</span><em>' + (t[0] === 'shares' ? '5%' : t[0] === 'loan' ? '±' + C.loanStep + 'k' : t[0] === 'price' ? 'free' : t[0] === 'pass' ? '' : INFO[t[0]].cost) + '</em></button>').join('')
+        + '</div><div class="opts">' + optsHtml(s, m, avail) + '</div><div class="why"><div title="' + esc(inf.does) + '"><b>What it does:</b> ' + inf.does + '</div><div title="' + esc(inf.when) + '"><b>When to use it:</b> ' + inf.when + '</div></div></div>';
     });
-    const cash = s.companies[0].cash;
-    h += '<div class="go">' + (spend > cash ? '<span class="warn">These moves cost ' + money(spend) + ' and you have ' + money(cash) + '. A move you cannot pay for fails.</span>'
-      : '<span class="ok">Moves cost ' + money(Math.max(0, spend)) + ' of your ' + money(cash) + '.</span>') + '<button class="primary" id="bEnd">End quarter ' + s.round + '</button></div>';
-    $('picker').innerHTML = h;
+    const spend = costs[0] + costs[1], over = spend > cash;
+    h += '<div class="endbox"><div class="budget' + (over ? ' over' : '') + '" title="' + (over ? 'You cannot pay for both. A move you cannot pay for fails.' : 'What your two moves cost, and the cash you have.') + '"><span>' + (over ? 'Too dear!' : spend < 0 ? 'Gain' : 'Spend') + '</span><b class="num">' + money(Math.abs(spend)) + '</b><span>of ' + money(cash) + '</span></div>'
+      + '<button id="bEnd" title="Lock in your 2 moves. Everyone\'s moves are then shown at once.">End quarter<small>' + s.round + ' of ' + C.rounds + ' ▶</small></button></div>';
+    $('dock').innerHTML = h;
   }
-  $('picker').addEventListener('change', (ev) => {
-    const el = ev.target, i = +el.dataset.i, k = el.dataset.k, m = G.picks[i], s = G.state;
-    if (k === 't') G.picks[i] = makeMove(s, el.value);
-    if (k === 'a') G.picks[i] = makeMove(s, m.t, el.value, partB(m));
-    if (k === 'b') G.picks[i] = makeMove(s, m.t, partA(m), el.value);
-    save(); renderPicker();
+  function setPick(i, m) { G.picks[i] = m; G.active = i; save(); renderDock(); renderMap(); }
+  $('dock').addEventListener('click', (ev) => {
+    const s = G.state;
+    if (ev.target.closest('#bFinal')) { G.view = 'final'; runDebrief(); render(); return; }
+    if (ev.target.closest('#bEnd')) {
+      G.snaps.push(G.state); G.actual.push(G.picks);
+      G.state = E.step(G.state, G.picks);
+      G.picks = [PASS(), PASS()]; G.active = 0; G.view = 'reveal';
+      save(); render(); return;
+    }
+    const card = ev.target.closest('.mv'); if (!card) return;
+    const i = +card.dataset.slot, m = G.picks[i], b = ev.target.closest('button');
+    if (b && b.dataset.type) return setPick(i, makeMove(s, b.dataset.type));
+    if (b && b.dataset.a !== undefined) return setPick(i, makeMove(s, m.t, b.dataset.a, partB(m)));
+    if (b && b.dataset.b !== undefined) return setPick(i, makeMove(s, m.t, partA(m), b.dataset.b));
+    if (ev.target.closest('select')) { G.active = i; return; }
+    if ((G.active || 0) !== i) { G.active = i; save(); renderDock(); }
   });
-  $('picker').addEventListener('click', (ev) => {
-    if (ev.target.id !== 'bEnd') return;
-    G.snaps.push(G.state); G.actual.push(G.picks);
-    G.state = E.step(G.state, G.picks);
-    G.picks = [PASS(), PASS()]; G.view = 'report';
-    save(); render();
+  $('dock').addEventListener('change', (ev) => {
+    const el = ev.target, card = el.closest('.mv'); if (!card || !el.dataset.k) return;
+    const i = +card.dataset.slot, m = G.picks[i];
+    setPick(i, el.dataset.k === 'a' ? makeMove(G.state, m.t, el.value, partB(m)) : makeMove(G.state, m.t, partA(m), el.value));
   });
 
-  // ---------- modals ----------
+  // ---------- start / help ----------
+  function movesTable() {
+    return '<table class="mvlist">' + TYPES.filter((t) => t[0] !== 'pass').map((t) => '<tr><td>' + ic(t[0]) + '</td><td><b>' + NAME[t[0]] + '</b></td><td class="c">' + INFO[t[0]].cost + '</td><td>' + INFO[t[0]].does + ' <span class="dim">' + INFO[t[0]].when + '</span></td></tr>').join('') + '</table>';
+  }
   function helpHtml() {
-    return '<div class="two"><div><h3>The goal</h3><ul><li>Have the highest net worth after 12 quarters.</li><li>Net worth = cash + works ($' + C.worksValue + 'k each) + lines ($' + C.lineValue + 'k each) + shares − debt.</li></ul>'
-      + '<h3>Each quarter</h3><ul><li>Read the markets, the map and the news.</li><li>Pick 2 secret moves. The rivals have already picked theirs.</li><li>Everything is revealed at once, then goods are sold.</li></ul>'
-      + '<h3>Markets</h3><ul><li>Each works makes ' + C.output + ' units a quarter.</li><li>More units for sale than buyers pushes the price down. Fewer pushes it up.</li><li>A new works takes 2 quarters to open, so watch what is being built.</li><li>Steel, cloth and glass works burn coal, so they push the coal price up.</li><li>Goods must travel to an Exchange (gold diamond). Roads cost money. Lines are free for the owner.</li></ul></div>'
-      + '<div><h3>Money</h3><ul><li>You pay $' + C.overhead + 'k overhead and $' + C.upkeep + 'k per works every quarter.</li><li>Loans cost ' + Math.round(C.rate * 100) + '% a quarter. Limit ' + money(C.maxDebt) + '.</li><li>No cash and no credit left means bankrupt.</li></ul>'
-      + '<h3>Shocks and news</h3><ul><li>Some quarters bring a boom, a slump, a strike, floods or a rate rise.</li><li>Headlines hint at next quarter\'s shock and at what rivals are doing now.</li><li>About 7 in 10 are true. The report shows which ones were.</li></ul>'
-      + '<h3>Your rivals</h3><ul><li><b style="color:' + E.CO[1].color + '">Bramwell, the Cutter</b>: cuts prices wherever it has company, hardest on you.</li><li><b style="color:' + E.CO[2].color + '">Mimbury, the Copycat</b>: builds whatever made the most profit last quarter.</li><li><b style="color:' + E.CO[3].color + '">Greaves, the Raider</b>: saves cash, then from quarter ' + C.raidRound + ' poaches from and buys into the leader.</li></ul></div></div>';
+    return '<div class="two"><div><h3>The goal</h3><ul class="rules"><li>Be the richest company after ' + C.rounds + ' turns. A turn is called a quarter.</li><li>You start with ' + money(C.startCash) + ' and one works (a factory).</li></ul>'
+      + '<h3>How you make money</h3><ul class="rules"><li>Each works makes ' + C.output + ' units every quarter. You sell them.</li><li>Lots for sale = cheap. Few for sale = dear.</li><li>Goods must travel to an Exchange (gold diamond). Each road hop costs ' + k1(C.cart) + ' a unit.</li><li>Steel, cloth and glass works burn coal. More of them means dearer coal.</li></ul></div>'
+      + '<div><h3>Each quarter</h3><ul class="rules"><li>Pick 2 secret moves. Rivals pick theirs at the same time.</li><li>All moves are shown at once. Then goods are sold.</li><li>You pay ' + money(C.overhead) + ' overhead and ' + money(C.upkeep) + ' per works every quarter.</li><li>No cash and no credit left means you are bankrupt and out.</li></ul>'
+      + '<h3>News and shocks</h3><ul class="rules"><li>Some quarters bring a boom, a slump, a strike, floods or dearer loans.</li><li>Headlines hint at what is coming. About ' + Math.round(C.newsTruth * 10) + ' in 10 are true.</li></ul></div></div>'
+      + '<h3>Your 7 moves</h3>' + movesTable()
+      + '<h3>Your rivals</h3><ul class="rules">' + [1, 2, 3].map((i) => '<li><b style="color:' + E.CO[i].color + '">' + E.CO[i].short + ', ' + E.CO[i].habit + '.</b> ' + HABIT[i] + '</li>').join('') + '</ul>';
   }
   function startHtml() {
-    const s = G.state;
-    return '<h2>Ironvale: Mills & Lines</h2><p>Run a company in a smoky valley for 12 quarters. Read the markets. Outsmart three rivals. Finish richest.</p>'
-      + helpHtml() + '<h3>Pick your first works to start</h3><div class="pick">'
-      + E.GOODS.map((g) => '<button data-start="' + g + '"><b style="color:' + gcol(g) + '">' + E.GOOD[g].name + '</b>sells near $' + E.GOOD[g].base + 'k, costs $' + E.GOOD[g].cost + 'k<br><span class="dim">starts in ' + E.TOWN[{ coal: 'sootholm', steel: 'anvilton', cloth: 'loomstead', glass: 'glazebrook' }[g]].name + '</span></button>').join('')
-      + '</div>' + (s ? '<div class="foot"><button data-act="close">Back to my game</button></div>' : '');
+    return '<h2>Ironvale</h2><p>Run a company in a smoky valley. Read the markets. Outsmart three rivals. Finish richest.</p>'
+      + '<h3>Pick your first works (factory) to start</h3><div class="pick">'
+      + E.GOODS.map((g) => '<button data-start="' + g + '" style="--g:' + gcol(g) + '"><b>' + ic(g) + E.GOOD[g].name + '</b>Sells near ' + k1(E.GOOD[g].base) + ' a unit<br>Costs ' + k1(E.GOOD[g].cost) + ' to make<br>Starts in ' + E.TOWN[START_TOWN[g]].name + '</button>').join('')
+      + '</div><p class="dim">New here? A short tutorial starts with your first game.</p>' + helpHtml()
+      + (G.state ? '<div class="foot"><button class="btn" data-act="close">Back to my game</button></div>' : '');
+  }
+
+  // ---------- reveal, report, final ----------
+  function shockBanner(sh) { return '<div class="banner' + (sh ? '' : ' calm') + '">' + ic(sh ? 'bolt' : 'clock') + '<span><b>' + (sh ? 'Shock! ' : '') + '</b>' + esc(E.shockText(sh)) + '</span></div>'; }
+  function revealHtml() {
+    const s = G.state, rep = s.log[s.log.length - 1];
+    let h = '<div class="reveal"><h2>Quarter ' + rep.round + '</h2><div class="sub">The secret moves are out</div><div class="rcards">', n = 0;
+    for (const m of E.CO) {
+      const R = rep.cos[m.id]; if (!R) continue;
+      h += '<div class="rcard" style="--c:' + m.color + ';--d:' + (0.15 + n * 0.5).toFixed(2) + 's"><div class="who">' + crest(m.id) + '<div><b>' + (m.id === 0 ? 'You' : m.short) + '</b><small>' + (m.id === 0 ? 'Your company' : m.habit) + '</small></div></div>'
+        + R.moves.map((x) => '<div class="rmove' + (x.ok ? '' : ' failed') + '">' + ic(x.m.t) + '<div>' + esc(E.describeMove(x.m)) + (x.ok ? '' : '<small>Failed: ' + esc(x.why) + '</small>') + '</div></div>').join('')
+        + '<div class="res"><span>Profit</span><b class="' + (R.profit >= 0 ? 'up' : 'down') + '">' + money(R.profit) + '</b></div>' + (rep.bankrupt.indexOf(m.id) >= 0 ? '<div class="fail"><b>BANKRUPT</b></div>' : '') + '</div>';
+      n++;
+    }
+    return h + '</div>' + shockBanner(rep.shock) + '<div class="foot"><button class="btn primary" data-act="report">See the full report</button></div></div>';
   }
   function reportHtml() {
     const s = G.state, rep = s.log[s.log.length - 1], prev = s.log[s.log.length - 2];
-    let h = '<h2>Quarter ' + rep.round + ' results</h2><div class="lesson"><b>Shock:</b> ' + esc(E.shockText(rep.shock)) + '</div>';
+    let h = '<h2>Quarter ' + rep.round + ' report</h2>' + shockBanner(rep.shock);
     h += '<h3>What every company did</h3><table><tr><th>Company</th><th>Moves</th><th class="r">Profit</th><th class="r">Net worth</th></tr>';
     for (const m of E.CO) {
-      const R = rep.cos[m.id];
-      if (!R) continue;
+      const R = rep.cos[m.id]; if (!R) continue;
       const before = prev && prev.cos[m.id] ? prev.cos[m.id].net : C.startCash + C.worksValue, d = R.net - before;
-      h += '<tr><td><b style="color:' + m.color + '">' + (m.id === 0 ? 'You' : m.name) + '</b>' + (rep.bankrupt.indexOf(m.id) >= 0 ? ' <span class="fail">BANKRUPT</span>' : '') + '</td><td>'
-        + R.moves.map((x) => esc(E.describeMove(x.m)) + (x.ok ? '' : ' <span class="fail">(failed: ' + esc(x.why) + ')</span>')).join('<br>')
-        + '</td><td class="r num">' + money(R.profit) + '</td><td class="r num">' + money(R.net) + ' <span class="' + (d >= 0 ? 'up' : 'down') + '">' + (d >= 0 ? '+' : '') + Math.round(d) + '</span></td></tr>';
+      h += '<tr><td><b style="color:' + m.color + '">' + (m.id === 0 ? 'You' : m.name) + '</b>' + (rep.bankrupt.indexOf(m.id) >= 0 ? ' <span class="fail">BANKRUPT</span>' : '') + '</td><td><div class="cochips">'
+        + R.moves.map((x) => '<span class="chip' + (x.ok ? '' : ' fail') + '" title="' + (x.ok ? '' : 'Failed: ' + esc(x.why)) + '">' + ic(x.m.t) + esc(E.describeMove(x.m)) + '</span>').join('')
+        + '</div></td><td class="r num ' + (R.profit >= 0 ? '' : 'down') + '">' + money(R.profit) + '</td><td class="r num"><b>' + money(R.net) + '</b> <span class="' + (d >= 0 ? 'up' : 'down') + '">' + (d >= 0 ? '▲' : '▼') + Math.abs(Math.round(d)) + '</span></td></tr>';
     }
-    h += '</table><div class="two"><div><h3>How prices moved</h3><table><tr><th>Good</th><th class="r">Before</th><th class="r">Now</th><th class="r">Buyers</th><th class="r">For sale</th></tr>';
+    h += '</table><div class="two"><div><h3>How prices moved</h3><table><tr><th>Good</th><th class="r">Before</th><th class="r">Now</th><th>For sale vs buyers</th></tr>';
     for (const g of E.GOODS) {
-      const p = rep.prices[g], d = p.after - p.before;
-      h += '<tr><td style="color:' + gcol(g) + '"><b>' + E.GOOD[g].name + '</b></td><td class="r num">$' + p.before.toFixed(1) + 'k</td><td class="r num">$' + p.after.toFixed(1) + 'k <span class="' + (d > 0 ? 'up' : d < 0 ? 'down' : 'dim') + '">' + (d > 0.05 ? '▲' : d < -0.05 ? '▼' : '=') + '</span></td><td class="r num">' + Math.round(p.D) + '</td><td class="r num">' + Math.round(p.S) + '</td></tr>';
+      const p = rep.prices[g], d = p.after - p.before, max = Math.max(p.D, p.S, 1) * 1.1;
+      h += '<tr><td style="color:' + gcol(g) + '"><b>' + ic(g) + ' ' + E.GOOD[g].name + '</b></td><td class="r num dim">' + k1(p.before) + '</td><td class="r num"><b>' + k1(p.after) + '</b> <span class="' + (d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'dim') + '">' + (d > 0.05 ? '▲' : d < -0.05 ? '▼' : '=') + '</span></td>'
+        + '<td><span class="pbar" style="--g:' + gcol(g) + '"><i style="width:' + (100 * p.S / max).toFixed(0) + '%"></i><u style="left:' + (100 * p.D / max).toFixed(0) + '%"></u></span> <span class="dim num">' + Math.round(p.S) + ' / ' + Math.round(p.D) + '</span></td></tr>';
     }
-    h += '</table>';
+    h += '</table></div><div><h3>Were the headlines true?</h3><ul class="heads">';
+    const due = prev && prev.news.find((n) => n.kind === 'shock');
+    if (due) h += '<li><span class="tag ' + (due.truth ? 't">TRUE' : 'f">FALSE') + '</span><span>' + esc(due.text.replace('next quarter', 'this quarter')) + '</span></li>';
+    for (const n of rep.news) h += '<li><span class="tag ' + (n.kind === 'shock' ? 'n">WAIT' : n.truth ? 't">TRUE' : 'f">' + (n.bluff ? 'BLUFF' : 'FALSE')) + '</span><span>' + esc(n.text) + '</span></li>';
+    h += '</ul></div></div>';
     const me = rep.cos[0];
     if (me) {
-      h += '<h3>Your books</h3><table>'
-        + Object.keys(me.goods).map((g) => '<tr><td>' + E.GOOD[g].name + ': sold ' + me.goods[g].sold + ' of ' + me.goods[g].made + ' at $' + me.goods[g].price.toFixed(1) + 'k</td><td></td></tr>').join('')
-        + '<tr><td>Sales</td><td class="r num up">' + money(me.rev) + '</td></tr>' + (me.tolls ? '<tr><td>Tolls from rivals</td><td class="r num up">' + money(me.tolls) + '</td></tr>' : '')
-        + '<tr><td>Making goods, coal</td><td class="r num">' + money(-(me.prod + me.coal)) + '</td></tr><tr><td>Shipping</td><td class="r num">' + money(-me.ship) + '</td></tr>'
-        + '<tr><td>Upkeep and overhead</td><td class="r num">' + money(-(me.upkeep + me.overhead)) + '</td></tr>' + (me.interest ? '<tr><td>Loan interest</td><td class="r num">' + money(-me.interest) + '</td></tr>' : '')
-        + (me.expense ? '<tr><td>Ads and poaching</td><td class="r num">' + money(-me.expense) + '</td></tr>' : '')
-        + '<tr><td><b>Profit</b></td><td class="r num b">' + money(me.profit) + '</td></tr></table>'
-        + (me.forced ? '<p class="fail">You ran out of cash and were forced to borrow ' + money(me.forced) + '.</p>' : '');
+      h += '<h3>Your books</h3><div class="cochips">' + Object.keys(me.goods).map((g) => '<span class="chip" style="color:' + gcol(g) + '">' + ic(g) + 'sold ' + me.goods[g].sold + ' of ' + me.goods[g].made + ' at ' + k1(me.goods[g].price) + '</span>').join('') + '</div>'
+        + '<div class="cochips" style="margin-top:6px"><span class="chip up">Sales ' + money(me.rev) + '</span>' + (me.tolls ? '<span class="chip up">Tolls ' + money(me.tolls) + '</span>' : '')
+        + '<span class="chip">Making −' + money(me.prod + me.coal) + '</span><span class="chip">Shipping −' + money(me.ship) + '</span><span class="chip">Upkeep −' + money(me.upkeep + me.overhead) + '</span>'
+        + (me.interest ? '<span class="chip">Interest −' + money(me.interest) + '</span>' : '') + (me.expense ? '<span class="chip">Ads, poaching −' + money(me.expense) + '</span>' : '')
+        + '<span class="chip" style="background:#3b2f17;color:var(--brass)">Profit ' + money(me.profit) + '</span></div>' + (me.forced ? '<p class="fail">You ran out of cash and were forced to borrow ' + money(me.forced) + '.</p>' : '');
     }
-    h += '</div><div><h3>Were the headlines true?</h3><ul style="list-style:none;padding:0">';
-    for (const n of rep.news) {
-      const late = n.kind === 'shock';
-      h += '<li>' + (late ? '<span class="dim">Next quarter: </span>' : (n.truth ? '<b class="up">TRUE</b> ' : '<b class="down">' + (n.bluff ? 'BLUFF' : 'FALSE') + '</b> ')) + esc(n.text) + '</li>';
-    }
-    const due = prev && prev.news.find((n) => n.kind === 'shock');
-    if (due) h += '<li>' + (due.truth ? '<b class="up">TRUE</b> ' : '<b class="down">FALSE</b> ') + '<span class="dim">Last quarter\'s rumour: </span>' + esc(due.text) + '</li>';
-    h += '</ul></div></div><div class="foot"><button class="primary" data-act="next">' + (s.over ? 'See final rankings' : 'Start quarter ' + s.round) + '</button></div>';
-    return h;
+    return h + '<div class="foot"><button class="btn primary" data-act="next">' + (s.over ? 'See final rankings' : 'Start quarter ' + s.round) + '</button></div>';
   }
   const WHY = {
     build: 'That market still had room, and a works earns in every quarter left.',
-    line: 'Your goods were paying cartage on that road every quarter.',
-    price: 'Match price to the market: high when buyers outnumber goods, low in a glut.',
-    ads: 'In a glut, ads move stock that would otherwise go unsold.',
-    loan: 'Cash put to work early earns more than the interest. Idle debt late only costs you.',
+    line: 'Your goods were paying road costs on that road every quarter.',
+    price: 'Match price to the market: high when goods are short, low when there are too many.',
+    ads: 'When there are too many goods, ads move stock that would go unsold.',
+    loan: 'Cash put to work early earns more than the interest. Debt held late only costs you.',
     poach: 'It would have slowed a rival at the right moment and lifted your own output.',
-    shares: 'That rival grew faster than your idle cash did.',
+    shares: 'That rival grew faster than your spare cash did.',
     pass: 'The move you made cost more than it earned.',
   };
   function finalHtml() {
-    const s = G.state, rk = s.final;
-    const place = rk.findIndex((x) => x.id === 0) + 1;
-    let h = '<h2>' + (place === 1 ? 'You win!' : 'You finished ' + ['', '1st', '2nd', '3rd', '4th'][place]) + '</h2><table><tr><th>Rank</th><th>Company</th><th class="r">Net worth</th></tr>';
-    rk.forEach((x, i) => { h += '<tr><td>' + (i + 1) + '</td><td><b style="color:' + E.CO[x.id].color + '">' + (x.id === 0 ? 'You' : E.CO[x.id].name + ' · ' + E.CO[x.id].habit) + '</b>' + (x.bankruptRound ? ' <span class="fail">bankrupt Q' + x.bankruptRound + '</span>' : '') + '</td><td class="r num">' + money(x.net) + '</td></tr>'; });
-    h += '</table><h3>Debrief: the decisions that mattered most</h3>';
+    const s = G.state, rk = s.final, place = rk.findIndex((x) => x.id === 0) + 1, max = Math.max(rk[0].net, 1);
+    let h = '<h2>' + (place === 1 ? 'You win!' : 'You finished ' + ORD[place]) + '</h2><table class="podium">';
+    rk.forEach((x, i) => { h += '<tr class="' + (x.id === 0 ? 'me' : '') + '"><td class="pos">' + (i + 1) + '</td><td>' + crest(x.id) + '<b style="color:' + E.CO[x.id].color + '">' + (x.id === 0 ? 'You' : E.CO[x.id].name) + '</b>' + (x.id ? ' <span class="dim" style="font-size:12px">' + E.CO[x.id].habit + '</span>' : '') + (x.bankruptRound ? ' <span class="fail">bankrupt Q' + x.bankruptRound + '</span>' : '') + '</td><td><div class="wbar" style="--c:' + E.CO[x.id].color + '"><i style="width:' + (100 * x.net / max).toFixed(0) + '%"></i></div></td><td class="r num"><b>' + money(x.net) + '</b></td></tr>'; });
+    h += '</table><h3>Debrief: the choices that mattered most</h3>';
     const d = G.debrief;
     if (!d || !d.done) h += '<p class="dim" id="dbProg">Replaying your game with different moves… quarter ' + ((d && d.next) || 1) + ' of ' + G.actual.length + '</p>';
     else if (!d.top.length) h += '<p>No single swap would have changed your result much. You played a tight game.</p>';
     else {
-      for (const x of d.top) {
-        h += '<div class="lesson"><b>Quarter ' + x.round + '.</b> You chose <b>' + esc(E.describeMove(x.was)) + '</b>. Stronger: <b>' + esc(E.describeMove(x.better)) + '</b>, worth about <b class="up">+' + money(x.gain) + '</b> by the end.<br><span class="dim">' + WHY[x.better.t] + '</span></div>';
-      }
-      h += '<p class="dim">Each line replays the whole game with that one move swapped and your other moves kept. Rivals react to the change.</p>';
+      for (const x of d.top) h += '<div class="lesson"><b>Quarter ' + x.round + '.</b> You chose <b>' + esc(E.describeMove(x.was)) + '</b>. Stronger: <b>' + esc(E.describeMove(x.better)) + '</b>, worth about <b class="up">+' + money(x.gain) + '</b> by the end.<br><span class="dim">' + WHY[x.better.t] + '</span></div>';
+      h += '<p class="dim" style="font-size:12px">Each line replays the whole game with that one move swapped and your other moves kept. Rivals react to the change.</p>';
     }
-    return h + '<div class="foot"><button data-act="board">Look at the board</button><button class="primary" data-act="new">Play again</button></div>';
+    return h + '<div class="foot"><button class="btn" data-act="board">Look at the board</button><button class="btn primary" data-act="new">Play again</button></div>';
   }
   function runDebrief() {
     if (!G.debrief) G.debrief = { next: 1, best: [], done: false, top: [] };
@@ -1227,8 +1573,7 @@
     if (d.done) return;
     const tick = () => {
       if (d.next > G.actual.length) {
-        const min = Math.max(30, E.netWorth(G.state, 0) * 0.015);
-        const seen = {};
+        const min = Math.max(30, E.netWorth(G.state, 0) * 0.015), seen = {};
         d.top = d.best.filter((x) => x && x.gain >= min).sort((a, b) => b.gain - a.gain)
           .filter((x) => (seen[x.better.t] = (seen[x.better.t] || 0) + 1) <= 2).slice(0, 3); // at most 2 lessons of one kind
         d.done = true; save();
@@ -1245,7 +1590,8 @@
   function renderModal() {
     let h = '';
     if (G.view === 'start') h = startHtml();
-    else if (G.help) h = '<h2>How to play</h2>' + helpHtml() + '<div class="foot"><button class="primary" data-act="close">Got it</button></div>';
+    else if (G.help) h = '<h2>How to play</h2>' + helpHtml() + '<div class="foot"><button class="btn" data-act="tutorial">Show the tutorial</button><button class="btn primary" data-act="close">Got it</button></div>';
+    else if (G.view === 'reveal') h = revealHtml();
     else if (G.view === 'report') h = reportHtml();
     else if (G.view === 'final') h = finalHtml();
     $('modal').innerHTML = h ? '<div class="veil"><div class="modal">' + h + '</div></div>' : '';
@@ -1255,29 +1601,74 @@
     if (b.dataset.start) return startGame(b.dataset.start);
     const a = b.dataset.act;
     if (a === 'close') { G.help = false; if (G.view === 'start' && G.state) G.view = G.back || 'play'; }
+    if (a === 'tutorial') { G.help = false; save(); render(); return tutStart(); }
+    if (a === 'report') G.view = 'report';
     if (a === 'next') { G.view = G.state.over ? 'final' : 'play'; if (G.state.over) runDebrief(); }
     if (a === 'board') G.view = 'over';
     if (a === 'new') { G.back = G.view; G.view = 'start'; }
     save(); render();
   });
-  $('bHelp').addEventListener('click', () => { if (G.view !== 'start') { G.help = true; renderModal(); } });
-  $('bNew').addEventListener('click', () => { if (G.view === 'start') return; G.back = G.view; G.view = 'start'; renderModal(); });
+  $('bHelp').addEventListener('click', () => { if (G.view !== 'start' && !T) { G.help = true; renderModal(); } });
+  $('bNew').addEventListener('click', () => { if (G.view === 'start' || T) return; G.back = G.view; G.view = 'start'; renderModal(); });
+
+  // ---------- tutorial ----------
+  const hops = 2, saved = C.output * hops * C.cart;
+  const STEPS = [
+    { sel: '#hKpis', t: 'The goal', h: 'Be the <b>richest company</b> after ' + C.rounds + ' turns. Each turn is called a <b>quarter</b>. Your money is up here.' },
+    { sel: '#map', t: 'A works is a factory', h: 'Each small square on the map is a <b>works</b> (a factory). One works makes <b>' + C.output + ' units every quarter</b>, and you sell them. A new works costs ' + money(C.worksCost) + ' and takes <b>' + C.buildDelay + ' quarters</b> to build.' },
+    { sel: '#markets', t: 'Prices', h: 'Many units for sale makes a good <b>cheap</b>. Few makes it <b>dear</b>. The coloured bar is units for sale. The white line is the number of buyers. Bar past the line means too many goods.' },
+    { sel: '#map', t: 'Getting goods to market', h: 'Goods are sold at an <b>Exchange</b> (the gold diamonds). Every road hop on the way costs <b>' + k1(C.cart) + ' a unit</b>. The gold tag by each town shows your shipping cost from there.' },
+    { sel: '#map', t: 'What a line does', h: 'Lay a <b>line</b> on a road and your goods ride it <b>for free</b>. Example: ' + C.output + ' units × ' + hops + ' hops × ' + k1(C.cart) + ' = <b>' + money(saved) + ' saved every quarter</b>. Rivals who use your line pay you ' + k1(C.toll) + ' a unit.' },
+    { sel: '#dock', t: 'Your 2 secret moves', h: 'Each quarter you pick <b>2 moves</b> on these cards. Rivals pick theirs in secret too. Press <b>End quarter</b> and everyone\'s moves are shown at once.' },
+    { sel: '#news', t: 'The news', h: 'Headlines hint at what is coming and what rivals plan. About <b>' + Math.round(C.newsTruth * 10) + ' in 10 are true</b>. The rest are wrong or planted lies.' },
+    { sel: '#rivals', t: 'Your rivals', h: '<b>The Cutter</b> drops prices where it has company. <b>The Copycat</b> builds whatever made the most profit. <b>The Raider</b> saves cash, then attacks the leader from quarter ' + C.raidRound + '.' },
+    { sel: '#hKpis', t: 'How you win', h: '<b>Net worth</b> = cash + works (' + money(C.worksValue) + ' each) + lines (' + money(C.lineValue) + ' each) + shares − debt. At the end, a debrief shows the moves that cost you most.' },
+  ];
+  function tutStart() { T = { i: 0 }; tutDraw(); }
+  function tutEnd() { T = null; tutMark(); $('tut').innerHTML = ''; }
+  function tutDraw() {
+    if (!T) return;
+    const st = STEPS[T.i], el = document.querySelector(st.sel);
+    if (!el) return tutEnd();
+    const r = el.getBoundingClientRect(), pad = 5, W = innerWidth, H = innerHeight, bw = 340;
+    const hole = { x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 };
+    $('tut').innerHTML = '<div class="tveil"></div><div class="thole" style="left:' + hole.x + 'px;top:' + hole.y + 'px;width:' + hole.w + 'px;height:' + hole.h + 'px"></div>'
+      + '<div class="tbox" id="tbox" style="width:' + bw + 'px"><div class="tstep">Step ' + (T.i + 1) + ' of ' + STEPS.length + '</div><h4>' + st.t + '</h4><p>' + st.h + '</p><div class="tfoot"><button class="btn" data-t="skip">Skip</button><span style="flex:1"></span>'
+      + (T.i ? '<button class="btn" data-t="back">Back</button>' : '') + '<button class="btn primary" data-t="next">' + (T.i === STEPS.length - 1 ? 'Start playing' : 'Next') + '</button></div><i class="tarrow" id="tarrow"></i></div>';
+    const box = $('tbox'), bh = box.offsetHeight, gap = 14;
+    // put the callout on the side with the most room; it may cover dimmed parts of the screen
+    const room = { l: W - (hole.x + hole.w) - bw - gap, r: hole.x - bw - gap, t: H - (hole.y + hole.h) - bh - gap, b: hole.y - bh - gap };
+    const side = Object.keys(room).sort((p, q) => room[q] - room[p])[0];
+    let x = hole.x + hole.w / 2 - bw / 2, y = hole.y + hole.h / 2 - bh / 2;
+    if (side === 'l') x = hole.x + hole.w + gap; if (side === 'r') x = hole.x - gap - bw;
+    if (side === 't') y = hole.y + hole.h + gap; if (side === 'b') y = hole.y - gap - bh;
+    x = Math.max(10, Math.min(W - bw - 10, x)); y = Math.max(10, Math.min(H - bh - 10, y));
+    box.style.left = x + 'px'; box.style.top = y + 'px';
+    $('tarrow').className = 'tarrow ' + (room[side] < -30 ? 'n' : side);
+  }
+  $('tut').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b || !T) return;
+    if (b.dataset.t === 'skip') return tutEnd();
+    if (b.dataset.t === 'back') T.i--;
+    if (b.dataset.t === 'next') { if (T.i === STEPS.length - 1) return tutEnd(); T.i++; }
+    tutDraw();
+  });
+  $('bTut').addEventListener('click', () => { if (G.state && G.view === 'play' && !G.help) tutStart(); else if (G.state && G.view === 'over') tutStart(); });
+  window.addEventListener('resize', tutDraw);
+  document.addEventListener('keydown', (ev) => { if (T && ev.key === 'Escape') tutEnd(); });
 
   function render() {
     renderHeader();
-    if (G.state) {
-      renderMap(); renderNews(); renderMarkets(); renderMe(); renderRivals();
-      if (G.state.over) $('picker').innerHTML = '<h2>Game over</h2><div class="go"><span class="ok">Final rankings are in.</span><button class="primary" id="bFinal">Show rankings</button></div>';
-      else renderPicker();
-    }
+    if (G.state) { renderMap(); renderNews(); renderMarkets(); renderRivals(); renderDock(); }
     renderModal();
   }
-  $('picker').addEventListener('click', (ev) => { if (ev.target.id === 'bFinal') { G.view = 'final'; runDebrief(); render(); } });
 
   G = load() || { view: 'start', state: null };
   G.help = false;
+  if (G.picks && G.active === undefined) G.active = 0;
   if (G.view === 'final') { if (G.debrief && !G.debrief.done) G.debrief = null; runDebrief(); }
   render();
+  if (G.state && G.view === 'play' && !tutDone()) tutStart();
 })();
 </script>
 </body>
