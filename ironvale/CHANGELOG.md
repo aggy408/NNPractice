@@ -27,6 +27,10 @@ Done so far:
 - Shares cost 15% over (was 10%) and pay 30% of profit for your stake.
 - Rivals stop spending when deep in debt, so they go bankrupt far less.
 - Rules code now provides the daily seed, the share line, the skill scores and the pick order.
+- Loans cost 3% a quarter (was 4%).
+- The debrief now says why a move was stronger, with the numbers from the replay.
+- Rivals only sell a works when they need the cash.
+- For the screen: lasting effects and rumours carry their type and target, and a lost bid is flagged.
 
 Still to do:
 - More randomness: buyers drift each quarter, a different valley each game, new shocks.

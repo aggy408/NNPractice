@@ -83,7 +83,7 @@ test('loans: limit of $600k and interest every round', () => {
   let s = quiet(fresh());
   s = solo(s, [{ t: 'loan', dir: 'take' }, { t: 'loan', dir: 'take' }]);
   assert.equal(s.companies[0].debt, 400);
-  assert.equal(s.log[0].cos[0].interest, 16);
+  assert.equal(s.log[0].cos[0].interest, 12); // 3% of $400k
   s = solo(quiet(s), [{ t: 'loan', dir: 'take' }, { t: 'loan', dir: 'take' }]);
   assert.equal(s.companies[0].debt, 600);
   assert.equal(s.log[1].cos[0].moves[1].ok, false);
@@ -93,9 +93,9 @@ test('loans: limit of $600k and interest every round', () => {
 
 test('rate rise shock adds 2 points for the rest of the game', () => {
   const s = fresh(); s.shocks = [{ round: 3, type: 'rate' }];
-  assert.equal(E.conditions(s, 2).rate, 0.04);
-  assert.ok(Math.abs(E.conditions(s, 3).rate - 0.06) < 1e-9);
-  assert.ok(Math.abs(E.conditions(s, 12).rate - 0.06) < 1e-9);
+  assert.equal(E.conditions(s, 2).rate, 0.03);
+  assert.ok(Math.abs(E.conditions(s, 3).rate - 0.05) < 1e-9);
+  assert.ok(Math.abs(E.conditions(s, 12).rate - 0.05) < 1e-9);
 });
 
 test('boom, slump, strike and flood change the right things for the right time', () => {
@@ -514,6 +514,44 @@ test('daily seed, skill scores and the share line', () => {
   g = E.resolve(g, { 0: [{ t: 'build', good: 'steel', town: 'varnsey' }, { t: 'pass' }], 1: [{ t: 'build', good: 'coal', town: 'varnsey', bid: 50 }, { t: 'pass' }], 2: PASS, 3: PASS });
   const lost = E.skillScores(g).rivals;
   assert.equal(lost.total - lost.right, 1);
+});
+
+test('plumbing for the screen: typed notes, rumour targets, lost bids, no peeking at the future', () => {
+  const s = fresh();
+  s.shocks = [{ round: 1, type: 'unrest', town: 'anvilton' }, { round: 1, type: 'tariff', good: 'steel' }];
+  const next = solo(s, PASS);
+  const notes = E.activeNotes(next);
+  assert.deepEqual(notes.map((n) => n.type), ['unrest', 'tariff']);
+  assert.equal(notes[0].town, 'anvilton');
+  assert.equal(notes[1].good, 'steel');
+  assert.ok(notes.every((n) => n.text.length > 10));
+  // a true rumour names what it is about
+  let seen = 0;
+  for (let i = 0; i < 30 && !seen; i++) {
+    const g = E.newGame('rum-' + i);
+    const n = g.pending.news.find((x) => x.kind === 'shock');
+    if (n.truth && n.shock && (n.shock.town || n.shock.good)) { const real = g.shocks.find((x) => x.round === 2); assert.equal(n.shock.type, real.type); seen++; }
+  }
+  assert.equal(seen, 1);
+  // a lost bid is flagged
+  const r = E.resolve(quiet(fresh()), { 0: [{ t: 'build', good: 'steel', town: 'varnsey' }, { t: 'pass' }], 1: [{ t: 'build', good: 'coal', town: 'varnsey', bid: 50 }, { t: 'pass' }], 2: PASS, 3: PASS }).log[0];
+  assert.equal(r.cos[0].moves[0].lost, true);
+  assert.equal(r.cos[0].moves[0].fought, true);
+  assert.equal(r.cos[1].moves[0].lost, undefined);
+  // the forecast the screen can call is the trend guess, whatever it asks for
+  const g = E.newGame('peek', { difficulty: 'hard' });
+  assert.equal(E.forecast(g, 'cloth', 9, 'true'), E.forecast(g, 'cloth', 9));
+  assert.notEqual(E.forecast(g, 'cloth', 9), E.demandBase(g, 'cloth', 9));
+});
+
+test('the debrief says why, with numbers from the replay', () => {
+  const snaps = [], actual = [];
+  let s = fresh('why');
+  while (!s.over) { snaps.push(s); actual.push(PASS); s = E.step(s, PASS); }
+  const d = E.debriefRound(snaps, actual, 2, E.netWorth(s, 0));
+  assert.ok(d && d.gain > 0);
+  assert.ok(d.why && d.why.length > 30 && /\d/.test(d.why), d.why);
+  assert.equal(d.end, undefined);
 });
 
 test('debrief finds a better move than doing nothing all game', () => {

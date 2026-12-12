@@ -18,15 +18,11 @@ The three rivals get a new style every game: two things each one loves and one i
 Styles are hidden during play and shown on the final screen.
 
 ## Balance (computer-only games, 16 quarters, Normal unless stated)
-| Player seat | Seat wins | Bramwell | Mimbury | Greaves | Seat finishes last |
-|---|---|---|---|---|---|
-| Random moves (300 games) | 0.0% | 34.3% | 30.7% | 35.0% | 96.7% |
-| Sensible bot (300 games) | 29.3% | 25.3% | 22.0% | 23.3% | 15.7% |
-
-Other checks (200 games each):
-- Difficulty: the sensible bot wins about 71% on Easy, 31% on Normal, 17% on Hard. Run a level with `LEVEL=hard node sim.js 300 solid`.
-- A bot that ignores the rivals (builds its own good, prices by its own sales) wins 5%.
-- The sensible bot with one move banned: never build 2%, never ads 14%, never price 20%, never line 20%, never shares 22%, never poach 25%, never loan 33%. So every move but loans earns its place.
-- Selling works is the one move the bot still uses badly: it wins slightly more often when it never sells.
-- Rivals go bankrupt in under 1% of games.
-- Win rate by starting good: cloth 28%, steel 27%, glass 23%, coal 22% (300 games).
+- Random moves in the player seat win under 1% (200 games).
+- The sensible bot wins about 75% on Easy, 37% on Normal, 16% on Hard (200 games each). Run a level with `LEVEL=hard node sim.js 300 solid`.
+- A bot that ignores the rivals wins 7% (200 games).
+- A bot that builds early and then only changes prices wins 3% and goes bankrupt in 13% of games (150 games).
+- The sensible bot with one move banned (200 games, measured before the last small tuning): never build 2%, never ads 14%, never price 20%, never line 20%, never shares 22%, never poach 25%.
+- Loans and selling a works are neutral for the bot: it wins about as often without them. They are safety valves, not engines.
+- Rivals go bankrupt in about 1–2% of games.
+- Win rate by starting good: glass 29%, coal 26%, cloth 24%, steel 20% (300 games).

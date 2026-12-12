@@ -41,7 +41,7 @@ Each works makes 10 units a quarter. Markets start close to balance: about as ma
 | Lay a line | $130k | Works at once. Your goods ride free. Rivals pay $1.2k a unit. Counts as $100k at the end. | Earns nothing if no goods use that road. |
 | Set price | Free | Low, medium or high for one good. | High angers buyers. Low earns less a unit. |
 | Buy ads | $60k | Buyers pay 8% more now and 4% more next quarter. You sell first in a glut. Calms 2 anger. | It wears off. |
-| Loan | Free | Borrow or repay $200k. Limit $600k. | 4% interest every quarter. |
+| Loan | Free | Borrow or repay $200k. Limit $600k. | 3% interest every quarter. |
 | Poach staff | $80k | One rival makes 30% less next quarter. You make 20% more. | Extra goods are wasted in a glut. |
 | Buy shares | 5% of the rival's worth, plus 15% | You get a cut of their profit every quarter, and 5% of their worth at the end. At 15% you get a board seat: a true headline about their plans every quarter. | You lose money if they shrink. |
 
@@ -89,7 +89,7 @@ Each quarter shows up to 4 headlines, worded differently every time:
 | Normal | 70% | $1,050k | Read the trend from the buyers so far, like you. |
 | Hard | 55% | $1,250k | Rarely slip and read the market perfectly. |
 
-The same simple bot wins about 70% on Easy, 29% on Normal and 17% on Hard.
+The same simple bot wins about 75% on Easy, 37% on Normal and 16% on Hard.
 
 ## The valley
 The roads and the two Exchanges stay put. Every game shuffles which town makes what cheaply and how many sites each town has. Computer players spread out instead of all opening at an Exchange town.

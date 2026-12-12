@@ -373,7 +373,7 @@
     worksCost: 300, worksValue: 200, sellValue: 150, buildDelay: 2, output: 10,
     overhead: 40, upkeep: 15, upkeepStep: 4, coalUse: 2, specDiscount: 0.3,
     lineCost: 130, lineValue: 100, cart: 2.0, toll: 1.2,
-    maxDebt: 600, loanStep: 200, rate: 0.04, rateRise: 0.02,
+    maxDebt: 600, loanStep: 200, rate: 0.03, rateRise: 0.02,
     adsCost: 60, adsMult: [1, 1.25, 1.5], adsPrem: [0, 0.04, 0.08],
     poachCost: 80, poachCut: 0.3, poachCap: 0.5, poachBoost: 0.2,
     shareBlock: 0.05, maxShare: 0.2, minSharePrice: 20, sharePremium: 0.15,
@@ -634,10 +634,11 @@
     const out = [];
     for (const sh of s.shocks) {
       if (sh.round + 1 !== s.round) continue;
-      if (sh.type === 'boom') out.push('The ' + GOOD[sh.good].name.toLowerCase() + ' boom lasts one more quarter.');
-      if (sh.type === 'slump') out.push('The slump lasts one more quarter.');
-      if (sh.type === 'unrest') out.push('Unrest in ' + TOWN[sh.town].name + ' lasts one more quarter: works there make half.');
-      if (sh.type === 'tariff') out.push('The 15% tax on ' + GOOD[sh.good].name.toLowerCase() + ' sales lasts one more quarter.');
+      const add = (text) => out.push({ type: sh.type, text, town: sh.town || null, good: sh.good || null });
+      if (sh.type === 'boom') add('The ' + GOOD[sh.good].name.toLowerCase() + ' boom lasts one more quarter.');
+      if (sh.type === 'slump') add('The slump lasts one more quarter.');
+      if (sh.type === 'unrest') add('Unrest in ' + TOWN[sh.town].name + ' lasts one more quarter: works there make half.');
+      if (sh.type === 'tariff') add('The 15% tax on ' + GOOD[sh.good].name.toLowerCase() + ' sales lasts one more quarter.');
     }
     return out;
   }
@@ -810,7 +811,7 @@
       if (!GOOD[m.good] || !TOWN[m.town]) return { ok: false, why: 'bad move' };
       // In a bidding war the winners pay their bid on top. If nobody else wanted the site, the bid is not charged.
       const fought = !!(ctx && ctx.fought), extra = fought ? bidOf(m) : 0;
-      if (freeSlots(s, m.town) < 1) return { ok: false, why: fought ? 'outbid for the last site' : 'no free site' };
+      if (freeSlots(s, m.town) < 1) return { ok: false, why: fought ? 'outbid for the last site' : 'no free site', fought, lost: fought };
       if (c.cash < CFG.worksCost + extra) return { ok: false, why: 'not enough cash' };
       c.cash -= CFG.worksCost + extra;
       c.works.push({ good: m.good, town: m.town, ready: s.round + CFG.buildDelay });
@@ -902,7 +903,7 @@
     const done = (cid, i, m, res) => {
       const R = rep.cos[cid];
       R.moves[i] = { m: m || { t: 'pass' }, ok: res.ok, why: res.why || '' };
-      if (res.fought) { R.moves[i].fought = true; R.moves[i].paid = res.paid || 0; }
+      if (res.fought) { R.moves[i].fought = true; R.moves[i].paid = res.paid || 0; if (res.lost) R.moves[i].lost = true; }
       R.expense += res.expense || 0; R.capex += res.capex || 0; R.invest += res.invest || 0;
     };
     for (const phase of ['loan', 'build', 'rest']) {
@@ -1111,7 +1112,7 @@
           .filter((x) => (x ? x.type : 'none') !== (real ? real.type : 'none') || (x && real && x.good !== real.good));
         told = pick(R, pool);
       }
-      news.push({ kind: 'shock', text: rumourText(told, R), truth, forRound: s.round + 1 });
+      news.push({ kind: 'shock', text: rumourText(told, R), truth, forRound: s.round + 1, shock: told ? { type: told.type, town: told.town || null, good: told.good || null } : null });
       news.push(trendNews(s, R));
     }
     // 2. two rumours about rival plans this quarter
@@ -1282,7 +1283,7 @@
     // sell: get out of a good that lost money last quarter and is still flooded
     if (left >= 3 && c.works.filter((x) => x.ready <= s.round).length > 1) for (const g of GOODS) {
       const loss = s.lastGoodProfit && s.lastGoodProfit[g] !== null ? -s.lastGoodProfit[g] : 0;
-      if (!active[g] || loss < 60 || tight(g) > 0.6) continue;
+      if (!active[g] || loss < 60 || tight(g) > 0.6 || c.cash > 150) continue; // only when it needs the cash
       const mineHere = c.works.filter((x) => x.good === g && x.ready <= s.round);
       // sell the one that costs most to run
       const worst = mineHere.slice().sort((a, b) => (prodCost(g, b.town, s) + route(s, cid, b.town, 1).cost) - (prodCost(g, a.town, s) + route(s, cid, a.town, 1).cost))[0];
@@ -1403,9 +1404,45 @@
       if (!s.log[s.log.length - 1].cos[0].moves[slot].ok) continue;
       for (let q = r + 1; q <= gameRounds(base) && !s.over; q++) s = step(s, actual[q - 1] || []);
       const gain = netWorth(s, 0) - finalNet;
-      if (!best || gain > best.gain) best = { round: r, slot, was: mine[slot] || { t: 'pass' }, better: alt, gain };
+      if (!best || gain > best.gain) best = { round: r, slot, was: mine[slot] || { t: 'pass' }, better: alt, gain, end: s };
     }
+    if (best) { best.why = debriefWhy(base, best.better, best.end, r); delete best.end; }
     return best;
+  }
+  // One plain sentence on why the stronger move worked, using what really happened in the replay.
+  function debriefWhy(base, m, end, r) {
+    const k = (x) => '$' + Math.round(x).toLocaleString('en-US') + 'k', at = (q) => end.log[q - 1];
+    try {
+      if (m.t === 'build') {
+        const q = Math.min(r + CFG.buildDelay, end.log.length), me = base.companies[0];
+        let pr = 0, n = 0; for (let x = q; x <= end.log.length; x++) { pr += at(x).prices[m.good].after / GOOD[m.good].base; n++; }
+        const first = at(q).prices[m.good], lastP = at(end.log.length).prices[m.good];
+        return 'From quarter ' + q + ' to the end, ' + GOOD[m.good].name.toLowerCase() + ' sold at ' + Math.round(100 * pr / n) + '% of its normal price on average, and its buyers went from ' + Math.round(first.D) + ' to ' + Math.round(lastP.D) + '. Your skill there: ' + skillName(me, m.good).toLowerCase() + '.';
+      }
+      if (m.t === 'line') {
+        const lines = Object.assign({}, base.lines); lines[m.edge] = 0;
+        const save = shipBill(base, 0) - shipBill(base, 0, lines);
+        let tolls = 0; for (let q = r; q <= end.log.length; q++) tolls += (at(q).cos[0] || {}).tolls || 0;
+        return (save > 0 ? 'It would have cut your road costs by about ' + k(save) + ' a quarter. ' : '') + 'Over the rest of the game your lines earned ' + k(tolls) + ' in tolls.';
+      }
+      if (m.t === 'price') {
+        const p = at(r).prices[m.good], x = at(r).cos[0].goods[m.good];
+        return 'That quarter ' + GOOD[m.good].name.toLowerCase() + ' had ' + Math.round(p.D) + ' buyers for ' + Math.round(p.S) + ' units. At ' + (m.level === 'med' ? 'medium' : m.level) + ' you would have sold ' + (x ? x.sold + ' of ' + x.made + ' at ' + k(x.price).replace('k', '') + 'k' : 'more') + '.';
+      }
+      if (m.t === 'shares') {
+        const a = book(base, m.target), b = book(end, m.target);
+        return CO[m.target].short + ' went from ' + k(a) + ' to ' + k(b) + ' by the end, and paid a dividend every quarter it made a profit.';
+      }
+      if (m.t === 'sell') {
+        const p = at(r).prices[m.good];
+        return 'That quarter ' + GOOD[m.good].name.toLowerCase() + ' had ' + Math.round(p.D) + ' buyers for ' + Math.round(p.S) + ' units. The works was costing more to keep than it earned.';
+      }
+      if (m.t === 'ads') return 'Ads would have lifted your ' + GOOD[m.good].name.toLowerCase() + ' price that quarter and calmed ' + Math.min(CFG.adsCalm, base.companies[0].anger[m.good]) + ' points of buyer anger.';
+      if (m.t === 'poach') return CO[m.target].short + ' would have made ' + Math.round(CFG.poachCut * 100) + '% less the next quarter, and you ' + Math.round(CFG.poachBoost * 100) + '% more.';
+      if (m.t === 'loan') return m.dir === 'take' ? 'The extra cash would have earned more than the interest it cost.' : 'You were paying ' + Math.round(knownConditions(base, r).rate * 100) + '% a quarter on debt you did not need.';
+      if (m.t === 'pass') return 'The move you made cost more than it earned back.';
+    } catch (e) { /* fall through to no sentence */ }
+    return '';
   }
 
   // ---------- daily valley, skill scores, share line ----------
@@ -1446,7 +1483,7 @@
 
   root.Engine = {
     gameRounds, dailySeed, skillScores, shareLine, drift,
-    CFG, GOODS, GOOD, TOWNS, TOWN, EDGES, CO, TRAITS, traitText, skillOf, skillMult, skillName, townSpec, townSlots, newsTruth, demandBase, forecast, upkeepFor, activeNotes,
+    CFG, GOODS, GOOD, TOWNS, TOWN, EDGES, CO, TRAITS, traitText, skillOf, skillMult, skillName, townSpec, townSlots, newsTruth, demandBase, forecast: (s, g, round) => forecast(s, g, round, 'trend'), upkeepFor, activeNotes,
     newGame, step, resolve, playGame, legalMoves, describeMove, sameMove,
     conditions, knownConditions, shockText, marketCalc, route, prodCost, freeSlots, usedSlots,
     book, netWorth, sharePrice, shareValue, ranking, buildValue, lineValue, bestTown, debriefRound, rng,
@@ -2283,7 +2320,7 @@
     if (!d || !d.done) h += '<p class="dim" id="dbProg" role="status">Replaying your game with different moves… quarter ' + ((d && d.next) || 1) + ' of ' + G.actual.length + '</p>';
     else if (!d.top.length) h += '<p>No single swap would have changed your result much. You played a tight game.</p>';
     else {
-      for (const x of d.top) h += '<div class="lesson"><b>Quarter ' + x.round + '.</b> You chose <b>' + esc(E.describeMove(x.was)) + '</b>. Stronger: <b>' + esc(E.describeMove(x.better)) + '</b>, worth about <b class="up">+' + money(x.gain) + '</b> by the end.<br><span class="dim">' + WHY[x.better.t] + '</span></div>';
+      for (const x of d.top) h += '<div class="lesson"><b>Quarter ' + x.round + '.</b> You chose <b>' + esc(E.describeMove(x.was)) + '</b>. Stronger: <b>' + esc(E.describeMove(x.better)) + '</b>, worth about <b class="up">+' + money(x.gain) + '</b> by the end.<br><span class="dim">' + (x.why || WHY[x.better.t]) + '</span></div>';
       h += '<p class="dim" style="font-size:12px">Each line replays the whole game with that one move swapped and your other moves kept. Rivals react to the change.</p>';
     }
     if (G.copied) h += '<output class="shareline" aria-live="polite">' + esc(shareText()) + '</output>';
