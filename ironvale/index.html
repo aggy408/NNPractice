@@ -1656,7 +1656,7 @@
   const tutMark = () => tset(true, tipsSeen());
   function startGame(good) {
     const su = ensureSetup();
-    G = { view: 'play', state: E.newGame(su.seed, Object.assign({ playerGood: good, difficulty: su.difficulty }, su.rounds ? { rounds: su.rounds } : {})), snaps: [], actual: [], picks: [PASS(), PASS()], active: 0, debrief: null, help: false,
+    G = { view: 'play', state: E.newGame(su.seed, Object.assign({ playerGood: good, difficulty: su.difficulty }, su.rounds ? { rounds: su.rounds } : {}, su.mode === 'daily' ? { daily: su.date } : {})), snaps: [], actual: [], picks: [PASS(), PASS()], active: 0, debrief: null, help: false,
       meta: { mode: su.mode, difficulty: su.difficulty, date: su.date, seed: su.seed } };
     stale = false;
     save(); render();
