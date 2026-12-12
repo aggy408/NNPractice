@@ -12,8 +12,13 @@ Open `index.html` in any browser. No install, no server. The game saves itself, 
 - `sim.js` — computer-only balance runs: `node sim.js 1000 random` (or `solid`)
 - `load-engine.js` — lets Node load the engine out of `index.html`
 
+## Rivals
+The three rivals get a new style every game: two things each one loves and one it avoids
+(building, one good, rail, price cuts, ads, shares, poaching, loans, copying the winner).
+Styles are hidden during play and shown on the final screen.
+
 ## Balance (1,000 computer-only games each)
-| Player seat | Seat wins | Cutter | Copycat | Raider | Seat finishes last |
+| Player seat | Seat wins | Bramwell | Mimbury | Greaves | Seat finishes last |
 |---|---|---|---|---|---|
-| Random moves | 0.0% | 32.2% | 37.1% | 30.7% | 96.5% |
-| Sensible bot | 37.4% | 20.0% | 24.5% | 18.1% | 7.9% |
+| Random moves | 0.0% | 33.5% | 34.7% | 31.8% | 97.5% |
+| Sensible bot | 31.7% | 23.6% | 23.1% | 21.6% | 17.0% |

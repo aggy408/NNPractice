@@ -2,6 +2,13 @@
 
 ## 0.3.0 (unreleased)
 Being built now.
+
+Done so far:
+- Lines are worth more: tolls $1.2k a unit (was $0.8k), $100k at the end (was $80k).
+- Every move has a benefit and a catch. Ads add a price premium, poaching boosts you 20%, shares cost 10% over, and more works of one good make it cheaper to make.
+- Rivals have no fixed roles. Each gets a new hidden style every game, shown at the end.
+
+Still to do:
 - More randomness: buyers drift each quarter, a different valley each game, new shocks.
 - Markets start near balance, and each good behaves differently.
 - Fair failed moves: you can see who picks first, and a lost move is not just wasted.

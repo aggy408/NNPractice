@@ -1,10 +1,11 @@
 // Balance runs: node sim.js [games] [seat0]
-// seat0 is who sits in the player's chair: random (default), solid, cutter, copycat or raider.
+// seat0 is who sits in the player's chair: random (default), solid or rival.
+// The three rivals get a fresh random style in every game.
 const E = require('./load-engine.js');
 const N = +(process.argv[2] || 1000);
 const seat0 = process.argv[3] || 'random';
-const ai = { 0: seat0, 1: 'cutter', 2: 'copycat', 3: 'raider' };
-const names = [seat0 + ' (player seat)', 'Cutter', 'Copycat', 'Raider'];
+const ai = { 0: seat0, 1: 'rival', 2: 'rival', 3: 'rival' };
+const names = [seat0 + ' (player seat)', 'Bramwell', 'Mimbury', 'Greaves'];
 const wins = [0, 0, 0, 0], last = [0, 0, 0, 0], net = [0, 0, 0, 0], bust = [0, 0, 0, 0], works = [0, 0, 0, 0];
 const t0 = Date.now();
 for (let i = 0; i < N; i++) {

@@ -35,12 +35,12 @@ There are four goods: coal, steel, cloth and glass.
 | Move | Cost | What it does |
 |---|---|---|
 | Build a works (factory) | $300k | Makes 10 units a quarter. Opens 2 quarters later. |
-| Lay a line | $130k | Works at once. Your goods ride free on it. Rivals pay you $0.8k a unit. |
+| Lay a line | $130k | Works at once. Your goods ride free on it. Rivals pay you $1.2k a unit. It counts as $100k at the end. |
 | Set price | Free | Low, medium or high for one good. Stays until you change it. |
-| Buy ads | $80k | You sell up to 50% more this quarter and 25% more next quarter. |
+| Buy ads | $60k | Buyers pay you 8% more this quarter and 4% more next. You sell first in a glut. |
 | Loan | Free | Borrow or repay $200k. Limit $600k. Interest is 4% a quarter. |
-| Poach staff | $100k | One rival makes 30% less next quarter. You make 10% more. |
-| Buy shares | 5% of the rival's worth | You own 5% of that rival. Limit 20% each. |
+| Poach staff | $80k | One rival makes 30% less next quarter. You make 20% more. |
+| Buy shares | 5% of the rival's worth, plus 10% | You own 5% of that rival. Limit 20% each. |
 
 **Price levels**
 - **Low:** 15% under the market price. Sells first when there are too many goods.
@@ -72,22 +72,39 @@ Some quarters bring a shock:
 
 Each quarter shows 2 or 3 headlines. One hints at next quarter's shock. The others hint at what rivals are doing right now. **About 7 in 10 are true.** The report tells you which ones were.
 
-## The rivals and how to beat them
+## The rivals and how to read them
 
-**Bramwell & Pike, the Cutter**
-- Habit: cuts its price wherever another company sells the same good. It cuts hardest when that company is you.
-- Beat it: stay out of its goods, or sell high in goods it does not make.
+Rivals have no fixed roles. Each game, every rival gets a new style: **two things it loves and one it avoids**. No two rivals share a trait in the same game.
 
-**Mimbury Works, the Copycat**
-- Habit: builds whatever good made the most profit last quarter.
-- Beat it: that good will be flooded 2 quarters later. Move somewhere else before the price drops.
+| Trait | If it loves it | If it avoids it |
+|---|---|---|
+| Building | Big builder | Slow to build |
+| One good | Sticks to one good | Spreads across goods |
+| Rail | Rail lover | Ignores rail |
+| Price cuts | Price cutter | Holds prices up |
+| Ads | Heavy advertiser | Never advertises |
+| Shares | Share buyer | Shuns shares |
+| Poaching | Staff poacher | Leaves staff alone |
+| Loans | Loves loans | Hates debt |
+| Copying | Copies the winner | Goes its own way |
 
-**Greaves Holdings, the Raider**
-- Habit: saves cash. From quarter 5 it poaches staff from the leader and buys shares in the leader.
-- Beat it: do not be the clear leader in the middle of the game. Sprint at the end.
+- Styles are hidden during play. The rivals panel shows what each rival has done so far. The final screen shows the true styles.
+- Every rival still weighs each move by what it is worth, so it plays sensibly. Its style and its mood that quarter tilt the choice.
+- How to use it: a price cutter will crash a good you share, so sell elsewhere. A copier floods last quarter's best good 2 quarters later. A poacher goes for the leader, so do not lead too early.
+
+## Every move has a catch
+
+| Move | Benefit | Catch |
+|---|---|---|
+| Works | Earns all game. Each extra works of one good makes it 5% cheaper to make (up to 15%). | Too many of one good and a glut hurts more. |
+| Line | Free shipping, tolls of $1.2k a unit, counts as $100k at the end. | Earns nothing if no goods use that road. |
+| Ads | Buyers pay 8% more now and 4% more next quarter. First to sell in a glut. | Wears off. Only pays if you sell a lot. |
+| Poach | You make 20% more next quarter. The rival makes 30% less. | Extra goods are wasted in a glut. |
+| Shares | Worth 5% of the rival at the end. | You pay 10% over, so you lose unless they grow. |
+| Loan | Cash now. | Interest every quarter. |
 
 ## How net worth is counted
-Net worth = cash + $200k for each works + $80k for each line + the value of your shares − debt.
+Net worth = cash + $200k for each works + $100k for each line + the value of your shares − debt.
 
 - A works costs $300k but only counts as $200k. So it must earn its keep.
 - A share is worth 5% of what that rival is worth at the end.

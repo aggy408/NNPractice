@@ -32,7 +32,7 @@ test('same seed and moves give the same game; state is never changed in place', 
 });
 
 test('a game lasts 12 rounds and ends with a ranking', () => {
-  const s = E.playGame('full', { 0: 'solid', 1: 'cutter', 2: 'copycat', 3: 'raider' });
+  const s = E.playGame('full', { 0: 'solid', 1: 'rival', 2: 'rival', 3: 'rival' });
   assert.ok(s.over);
   assert.equal(s.log.length, 12);
   assert.equal(s.final.length, 4);
@@ -133,10 +133,10 @@ test('poaching cuts the rival output next round only', () => {
   assert.equal(s.log[2].cos[1].goods[g].made, 10);
 });
 
-test('shares cost 5% of the rival and count toward net worth', () => {
+test('shares cost 5% of the rival plus a 10% premium, and count toward net worth', () => {
   let s = quiet(fresh());
   const price = E.sharePrice(s, 2);
-  assert.equal(price, 60);
+  assert.equal(price, 66); // 5% of $1,200k, plus 10%
   s = solo(s, [{ t: 'shares', target: 2 }, { t: 'pass' }]);
   assert.equal(s.companies[0].shares[2], 0.05);
   assert.equal(E.netWorth(s, 0), Math.round(E.book(s, 0) + 0.05 * E.book(s, 2)));
@@ -158,12 +158,12 @@ test('lines: owner ships free, rivals pay the owner a toll, bare roads cost cart
   let s = quiet(fresh('lines', 'steel')); // steel starts in Anvilton, 2 hops from an Exchange
   assert.equal(Math.round(E.route(s, 0, 'anvilton', 1).cost), 4);
   s.lines[2] = 1; s.lines[0] = 1; // rival owns Sootholm-Anvilton and Highmarket-Sootholm
-  assert.ok(Math.abs(E.route(s, 0, 'anvilton', 1).cost - 1.6) < 0.01);
+  assert.ok(Math.abs(E.route(s, 0, 'anvilton', 1).cost - 2.4) < 0.01);
   assert.ok(E.route(s, 1, 'anvilton', 1).cost < 0.01);
   const after = solo(s, PASS);
   assert.ok(after.log[0].cos[1].tolls > 0);
-  assert.equal(after.log[0].cos[0].ship, 16); // 10 units x 2 hops x $0.8k toll
-  assert.ok(after.log[0].cos[1].tolls >= 16);
+  assert.equal(after.log[0].cos[0].ship, 24); // 10 units x 2 hops x $1.2k toll
+  assert.ok(after.log[0].cos[1].tolls >= 24);
 });
 
 test('illegal moves are refused and cost nothing', () => {
@@ -191,14 +191,58 @@ test('computer players lock in moves before the human picks', () => {
   for (const id of [1, 2, 3]) assert.deepEqual(a.log[0].cos[id].moves.map((m) => m.m), b.log[0].cos[id].moves.map((m) => m.m));
 });
 
-test('the Raider goes after whoever is ahead once round 5 arrives', () => {
-  let hits = 0, games = 0;
-  for (let i = 0; i < 30; i++) {
-    const s = E.playGame('raid-' + i);
-    games++;
-    if (s.log.slice(4).some((r) => r.cos[3] && r.cos[3].moves.some((m) => m.m.t === 'poach' || m.m.t === 'shares'))) hits++;
+test('rivals get a new style every game, and no two rivals share a trait', () => {
+  const seen = new Set();
+  for (let i = 0; i < 40; i++) {
+    const s = fresh('style-' + i);
+    const all = [];
+    for (const id of [1, 2, 3]) {
+      const T = s.traits[id];
+      assert.equal(T.love.length, 2);
+      all.push(T.love[0], T.love[1], T.hate);
+      assert.ok(E.traitText(s, id).length > 0);
+    }
+    assert.equal(new Set(all).size, 9);
+    seen.add(E.traitText(s, 1));
   }
-  assert.ok(hits / games > 0.9);
+  assert.ok(seen.size > 20, 'styles should vary between games, got ' + seen.size);
+});
+
+test('a style shows in how a rival plays: rail lovers lay more lines than rail avoiders', () => {
+  let love = 0, loveN = 0, hate = 0, hateN = 0;
+  for (let i = 0; i < 80; i++) {
+    const s = E.playGame('rail-' + i);
+    for (const id of [1, 2, 3]) {
+      let n = 0;
+      for (const e in s.lines) if (s.lines[e] === id) n++;
+      if (s.traits[id].love.includes('railman')) { love += n; loveN++; }
+      if (s.traits[id].hate === 'railman') { hate += n; hateN++; }
+    }
+  }
+  assert.ok(loveN > 5 && hateN > 5);
+  assert.ok(love / loveN > hate / hateN + 0.5, love / loveN + ' vs ' + hate / hateN);
+});
+
+test('ads lift the price you get this quarter and next, then wear off', () => {
+  let s = quiet(fresh());
+  const base = solo(s, PASS).log[0].cos[0].goods.steel.price;
+  s = solo(s, [{ t: 'ads', good: 'steel' }, { t: 'pass' }]);
+  assert.ok(Math.abs(s.log[0].cos[0].goods.steel.price / base - 1.08) < 0.01);
+  s = solo(quiet(s), PASS);
+  assert.ok(Math.abs(s.log[1].cos[0].goods.steel.price / base - 1.04) < 0.01);
+  s = solo(quiet(s), PASS);
+  assert.ok(Math.abs(s.log[2].cos[0].goods.steel.price / base - 1) < 0.01);
+});
+
+test('know-how: a second works of the same good makes both cheaper to run', () => {
+  assert.equal(E.knowHow(1), 0);
+  assert.equal(E.knowHow(2), 0.05);
+  assert.equal(E.knowHow(9), 0.15);
+  let s = quiet(fresh());
+  const one = solo(s, PASS).log[0].cos[0].prod;
+  s.companies[0].works.push({ good: 'steel', town: 'anvilton', ready: 1 });
+  const two = solo(s, PASS).log[0].cos[0].prod;
+  assert.ok(Math.abs(two - 2 * one * 0.95) <= 1, one + ' -> ' + two);
 });
 
 test('debrief finds a better move than doing nothing all game', () => {
