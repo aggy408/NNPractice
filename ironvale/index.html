@@ -84,9 +84,9 @@
   #map svg.board { position: absolute; inset: 0; width: 100%; height: 100%; }
   #map text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; pointer-events: none; }
   #map .tn { font-size: 3.1px; font-weight: 700; fill: #f6f1e4; text-anchor: middle; }
-  #map .sp { font-size: 2.35px; fill: #c7cfbf; text-anchor: middle; }
-  #map .lt { font-size: 2.3px; font-weight: 800; fill: #0b0e13; text-anchor: middle; }
-  #map .shp { font-size: 2.3px; font-weight: 700; fill: #ffe2a0; text-anchor: middle; }
+  #map .sp { font-size: 2.7px; fill: #c7cfbf; text-anchor: middle; }
+  #map .lt { font-size: 2.6px; font-weight: 800; fill: #0b0e13; text-anchor: middle; }
+  #map .shp { font-size: 2.5px; font-weight: 700; fill: #ffe2a0; text-anchor: middle; }
   .town, .edge.open { cursor: pointer; }
   .town .ring { transition: stroke .15s, r .15s; }
   .town:hover .ring { stroke: var(--brass); stroke-width: 1; }
@@ -172,7 +172,7 @@
   .tbox .tstep { font: 700 10px var(--display); letter-spacing: 2px; text-transform: uppercase; color: var(--dim); }
   .tbox h4 { margin: 2px 0 6px; font: 700 20px var(--display); letter-spacing: .5px; color: var(--brass); }
   .tbox p { margin: 0 0 12px; font-size: 14px; line-height: 1.45; } .tbox p b { color: #ffe2a0; }
-  .tfoot { display: flex; gap: 8px; align-items: center; } .tfoot .btn { height: 32px; padding: 0 14px; font-size: 12px; }
+  .tfoot { display: flex; gap: 6px; align-items: center; } .tfoot .btn { height: 34px; padding: 0 11px; font-size: 12px; white-space: nowrap; }
   .tarrow { position: absolute; width: 14px; height: 14px; background: #1d2430; border: 1px solid var(--brass); border-right: 0; border-top: 0; }
   .tarrow.l { left: -8px; top: calc(50% - 7px); transform: rotate(45deg); } .tarrow.r { right: -8px; top: calc(50% - 7px); transform: rotate(225deg); }
   .tarrow.t { top: -8px; left: calc(50% - 7px); transform: rotate(135deg); } .tarrow.b { bottom: -8px; left: calc(50% - 7px); transform: rotate(-45deg); } .tarrow.n { display: none; }
@@ -218,14 +218,14 @@
   /* reveal */
   .reveal { text-align: center; } .reveal h2 { font-size: 28px; } .reveal .sub { color: var(--dim); letter-spacing: 3px; font: 700 11px var(--display); text-transform: uppercase; margin-bottom: 14px; }
   .rcards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; perspective: 900px; }
-  .rcard { text-align: left; border-radius: 14px; padding: 12px; min-height: 172px; background: linear-gradient(165deg, color-mix(in srgb, var(--c) 26%, #1b222d), #151a22 65%); border: 1px solid color-mix(in srgb, var(--c) 55%, #2b3545); box-shadow: 0 12px 28px rgba(0,0,0,.5); animation: flip .55s cubic-bezier(.2,.8,.3,1.1) both; animation-delay: var(--d); transform-origin: center; backface-visibility: hidden; }
+  .rcard { text-align: left; border-radius: 14px; padding: 12px; min-height: 172px; background: linear-gradient(165deg, color-mix(in srgb, var(--c) 26%, #1b222d), #151a22 65%); border: 1px solid color-mix(in srgb, var(--c) 55%, #2b3545); box-shadow: 0 12px 28px rgba(0,0,0,.5); animation: flip .45s cubic-bezier(.2,.8,.3,1.1) both; animation-delay: var(--d); transform-origin: center; backface-visibility: hidden; }
   .rcard .who { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } .rcard .crest { width: 30px; height: 34px; }
   .rcard .who b { font: 700 15px var(--display); letter-spacing: .8px; text-transform: uppercase; color: var(--c); display: block; } .rcard .who small { font: 700 9px var(--display); letter-spacing: 1px; color: var(--dim); text-transform: uppercase; }
   .rmove { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 9px; background: rgba(8,11,15,.5); margin-bottom: 5px; font-size: 12.5px; font-weight: 600; line-height: 1.2; }
   .rmove .ic { font-size: 17px; color: var(--c); } .rmove.failed { color: var(--bad); } .rmove.failed .ic { color: var(--bad); } .rmove small { display: block; font-weight: 400; font-size: 10.5px; }
-  .rcard .res { display: flex; justify-content: space-between; margin-top: 8px; font: 700 14px var(--display); animation: fade .4s ease both; animation-delay: calc(var(--d) + .5s); }
+  .rcard .res { display: flex; justify-content: space-between; margin-top: 8px; font: 700 14px var(--display); animation: fade .4s ease both; animation-delay: calc(var(--d) + .35s); }
   .rcard .res span { color: var(--dim); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; align-self: center; }
-  .reveal .banner { margin-top: 14px; text-align: left; animation: rise .4s ease both; animation-delay: 2.3s; } .reveal .foot { animation: fade .3s ease both; animation-delay: 2.6s; justify-content: center; }
+  .reveal .banner { margin-top: 14px; text-align: left; animation: rise .35s ease both; animation-delay: 1.4s; } .reveal .foot { animation: fade .3s ease both; animation-delay: 1.7s; justify-content: center; }
 
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
   @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
@@ -238,9 +238,59 @@
   @media (max-height: 730px) {
     main { gap: 8px; padding: 8px; } .panel { padding: 6px 9px; } .mk { padding: 4px 8px; margin-bottom: 5px; gap: 2px; } .mkh .price { font-size: 18px; }
     .why { font-size: 10px; margin-top: 3px; padding-top: 3px; } .rv { padding: 4px 8px; margin-bottom: 5px; } .mv { padding: 5px 9px 6px; } .mvh { margin-bottom: 4px; } .medal { width: 30px; height: 30px; font-size: 16px; }
-    #news li { padding: 3px 0; font-size: 11.5px; } .types { margin-bottom: 4px; }
+    #news li { padding: 3px 0; font-size: 12px; } .types { margin-bottom: 4px; }
   }
   @media (max-width: 1340px) { .kpi { min-width: 84px; padding: 4px 9px 5px; } .kpi .v { font-size: 17px; } header { gap: 12px; } }
+
+  /* ---------- round 2: readable text, focus, new parts ---------- */
+  :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .town:focus, .edge:focus { outline: none; }
+  .town:focus-visible .ring { stroke: var(--brass); stroke-width: 1.3; }
+  .edge.open:focus-visible .road { stroke: var(--brass); stroke-width: 1.7; stroke-dasharray: none; }
+  .kpi .k, .ttl, .ttl small, .mkh .st, .mkh .chg, .chart .yl, .balt, .mkm, .maphint, .legend, .badge, .rvl .lab, .rvc .chip, .rvl .chip, .rvc .cash, .chip, #news li.fact, .mvh .n, .tb span, .tb em, .opts .say, .ob, select, .budget, #bEnd small, #bFinal small, .why, .modal th, .tag, .rmove small, .track .lab, .tbox .tstep, .rcard .who small, .rcard .res span, .reveal .sub, .hbtn button, .lesson .dim, .mvlist td { font-size: 12px; }
+  .maphint { top: auto; bottom: 9px; right: auto; left: 10px; }
+  .kpi .k { letter-spacing: .6px; } .ttl { letter-spacing: 1.4px; } .badge, .mkh .st, .tag { letter-spacing: .4px; }
+  .tb span { text-transform: none; letter-spacing: 0; } .tb em { height: 14px; } .tb { padding: 3px 0 2px; }
+  .chart { min-height: 30px; } .chart .yl span:nth-child(2) { display: none; }
+  .mkm { height: 16px; } .mkm span { gap: 2px; } .rvl .lab { letter-spacing: .4px; }
+  .track .lab small { font: 600 12px -apple-system, Arial, sans-serif; letter-spacing: 0; text-transform: none; color: var(--brass); }
+  .order { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--dim); cursor: help; }
+  .order .oc { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 800 12px var(--display); color: #10141a; background: var(--c); flex: none; }
+  .order .oc.me { box-shadow: 0 0 0 2px #fff; }
+  .setup { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 8px; }
+  .mini { width: 100%; display: block; border-radius: 12px; border: 1px solid #45543f; background: #1b2620; }
+  .mini text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; } .mini .tn { font-size: 4px; font-weight: 700; fill: #f6f1e4; text-anchor: middle; } .mini .sp { font-size: 3.5px; font-weight: 700; text-anchor: middle; }
+  .seg { display: flex; gap: 6px; margin: 4px 0 2px; flex-wrap: wrap; }
+  .seg button { flex: 1; min-height: 40px; padding: 4px 10px; border-radius: 9px; background: #1b222e; border: 1px solid #2f3a4b; font: 700 13px var(--display); letter-spacing: .6px; text-align: center; }
+  .seg button small { display: block; font: 400 12px -apple-system, Arial, sans-serif; letter-spacing: 0; color: var(--dim); }
+  .seg button.on { background: linear-gradient(180deg, #4a3a18, #2a2110); border-color: var(--brass); color: #ffe6a8; }
+  .seg button:hover { border-color: #6b7a92; }
+  .setup .pick { grid-template-columns: 1fr 1fr; gap: 8px; } .setup .pick button { padding: 9px 10px; }
+  details.rulesbox { margin-top: 12px; border-top: 1px solid #263040; padding-top: 8px; } details.rulesbox summary { cursor: pointer; font: 700 13px var(--display); letter-spacing: 1px; color: var(--brass); text-transform: uppercase; }
+  .whylist { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--dim); } .whylist li { padding: 2px 0; } .whylist b { color: var(--text); }
+  .dials { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 10px 0 4px; }
+  .dial { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: #171d27; border: 1px solid #2b3545; }
+  .dial svg { width: 64px; height: 64px; } .dial b { font: 700 17px var(--display); letter-spacing: .4px; display: block; } .dial span { font-size: 12.5px; color: var(--dim); display: block; }
+  .shareline { display: block; margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #10141a; border: 1px dashed #3a4658; font: 13px ui-monospace, Menlo, monospace; white-space: pre-wrap; user-select: all; }
+  .reveal.now *, .reveal.now { animation: none !important; }
+  @media (max-width: 900px) {
+    html, body { height: auto; } body { overflow: auto; font-size: 13px; }
+    header { height: auto; flex-wrap: wrap; gap: 8px; padding: 8px 10px; }
+    .assets { display: none; } .kpis { order: 5; width: 100%; gap: 5px; } .kpi { min-width: 0; flex: 1 1 0; padding: 4px 6px; } .kpi .v { font-size: 15px; } .kpi .k .ic { display: none; } .kpi.rank { min-width: 0; }
+    .hbtn { margin-left: auto; } .hbtn button { height: 44px; padding: 0 10px; } .brand h1 { font-size: 17px; }
+    main { height: auto; display: flex; flex-direction: column; padding: 8px 8px 96px; }
+    #map { order: 1; height: auto; overflow-x: auto; flex: none; } #map svg.board { position: static; width: 640px; height: 594px; display: block; } .maphint { display: none; } .legend { position: static; border-radius: 0; flex-wrap: wrap; }
+    #dock { order: 2; display: flex; flex-direction: column; } .side { order: 3; } #markets { order: 4; } .panel { overflow: visible; }
+    .mk { flex: none; } .chart { height: 64px; flex: none; }
+    .types { grid-template-columns: repeat(4, 1fr); } .tb { min-height: 50px; justify-content: center; } .ob, select { height: 44px; font-size: 13px; } .opts { height: auto; flex-wrap: wrap; } .why div { white-space: normal; } .mv.active { transform: none; } .mvh .sum { white-space: normal; }
+    .endbox { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; flex-direction: row; align-items: stretch; padding: 8px 10px; background: rgba(11,14,19,.96); border-top: 1px solid var(--line); }
+    .endbox .budget { flex-direction: column; justify-content: center; } .endbox .order { display: none; }
+    #bEnd, #bFinal { min-height: 56px; margin-bottom: 5px; flex-direction: row; gap: 8px; } .overbox { min-height: 60px; }
+    #news ul { overflow: visible; } #news li > span:last-child, #news li.old > span:last-child { display: block; } .rvc, .rvl, .rvc .cw { height: auto; flex-wrap: wrap; }
+    .two, .setup, .dials { grid-template-columns: 1fr; } .pick, .rcards { grid-template-columns: 1fr 1fr; } .modal { padding: 14px; width: 96vw; } .btn { height: 44px; } .foot { flex-wrap: wrap; } .wbar { width: 70px; } .rcard { min-height: 0; }
+    .tbox { max-width: calc(100vw - 20px); } .opts select { flex: 1 1 100%; } .opts .sep { display: none; } .tfoot .btn { height: 44px; }
+    .legend::after { content: 'Swipe the map sideways to see it all.'; color: var(--brass); }
+  }
 </style>
 </head>
 <body>
@@ -252,13 +302,13 @@
   <div class="track" id="hTrack"></div>
   <div class="kpis" id="hKpis"></div>
   <div class="assets" id="hAssets"></div>
-  <div class="hbtn"><button id="bTut">Tutorial</button><button id="bHelp">Rules</button><button id="bNew">New</button></div>
+  <div class="hbtn"><button id="bTut" aria-label="Show the tutorial">Tutorial</button><button id="bHelp" aria-label="Show the rules">Rules</button><button id="bNew" aria-label="Start a new game">New</button></div>
 </header>
 <main>
-  <section class="panel" id="markets"></section>
-  <section id="map"></section>
-  <aside class="side"><div class="panel" id="rivals"></div><div class="panel" id="news"></div></aside>
-  <section id="dock"></section>
+  <section class="panel" id="markets" aria-label="Markets"></section>
+  <section id="map" aria-label="Map of the valley"></section>
+  <aside class="side"><div class="panel" id="rivals" role="region" aria-label="Rivals"></div><div class="panel" id="news" role="region" aria-label="News"></div></aside>
+  <section id="dock" aria-label="Your two moves"></section>
 </main>
 <div id="modal"></div>
 <div id="tut"></div>
@@ -1056,10 +1106,34 @@
   const gcol = (g) => 'var(--' + g + ')';
   const coName = (id) => (id === 0 ? 'You' : E.CO[id].short);
   const PASS = () => ({ t: 'pass' });
-  const START_TOWN = { coal: 'sootholm', steel: 'anvilton', cloth: 'loomstead', glass: 'glazebrook' };
   const LETTER = { coal: 'Co', steel: 'St', cloth: 'Cl', glass: 'Gl' };
   const ORD = ['', '1st', '2nd', '3rd', '4th'];
   let G = null, T = null;
+  const BKEY = 'ironvale-best-v1';
+  const DIFFS = [['easy', 'Easy', 'Gentler rivals, truer news'], ['normal', 'Normal', 'The standard game'], ['hard', 'Hard', 'Sharper rivals, more false news']];
+  const diffName = (d) => (DIFFS.find((x) => x[0] === d) || DIFFS[1])[1];
+  // Everything about a town or a cost goes through these, so a shuffled valley just works.
+  const tSpec = (s, id) => { try { if (E.townSpec) return E.townSpec(s, id); } catch (e) { /* old save */ } return E.TOWN[id].spec; };
+  const tSlots = (s, id) => { try { if (E.townSlots) return E.townSlots(s, id); } catch (e) { /* old save */ } return E.TOWN[id].slots; };
+  const pCost = (s, g, id) => E.prodCost(g, id, s);
+  const truthRate = (s) => (E.newsTruth ? E.newsTruth(s) : (s && s.newsTruth) || C.newsTruth);
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const dailySeed = (d) => (E.dailySeed ? E.dailySeed(d) : 'daily-' + d);
+  const randSeed = () => Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+  const meta = () => G.meta || (G.meta = { mode: 'random', difficulty: (G.state && G.state.difficulty) || 'normal', date: '' });
+  function ensureSetup() {
+    if (!G.setup) { const d = today(); G.setup = { mode: 'daily', difficulty: (G.meta && G.meta.difficulty) || 'normal', date: d, seed: dailySeed(d) }; }
+    return G.setup;
+  }
+  function activeNotes(s) {
+    if (E.activeNotes) { try { return E.activeNotes(s).map((n) => (typeof n === 'string' ? n : n.text)); } catch (e) { /* fall through */ } }
+    const out = [];
+    for (const sh of s.shocks) {
+      if (sh.round + 1 === s.round && sh.type === 'boom') out.push('The ' + E.GOOD[sh.good].name.toLowerCase() + ' boom lasts one more quarter.');
+      if (sh.round + 1 === s.round && sh.type === 'slump') out.push('The slump lasts one more quarter.');
+    }
+    return out;
+  }
 
   // ---------- icons (inline SVG, no files) ----------
   const S = (d) => '<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + d + '</g>';
@@ -1123,8 +1197,9 @@
   const tutDone = () => { try { return localStorage.getItem(TKEY) === 'done'; } catch (e) { return true; } };
   const tutMark = () => { try { localStorage.setItem(TKEY, 'done'); } catch (e) { /* ignore */ } };
   function startGame(good) {
-    const seed = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-    G = { view: 'play', state: E.newGame(seed, { playerGood: good }), snaps: [], actual: [], picks: [PASS(), PASS()], active: 0, debrief: null, help: false };
+    const su = ensureSetup();
+    G = { view: 'play', state: E.newGame(su.seed, { playerGood: good, difficulty: su.difficulty }), snaps: [], actual: [], picks: [PASS(), PASS()], active: 0, debrief: null, help: false,
+      meta: { mode: su.mode, difficulty: su.difficulty, date: su.date, seed: su.seed } };
     save(); render();
     if (!tutDone()) tutStart();
   }
@@ -1150,7 +1225,8 @@
     if (!s) { $('hTrack').innerHTML = ''; $('hKpis').innerHTML = ''; $('hAssets').innerHTML = ''; return; }
     let pips = '';
     for (let i = 1; i <= C.rounds; i++) pips += '<i class="' + (i < s.round ? 'done' : i === s.round && !s.over ? 'now' : '') + '" title="Quarter ' + i + '"></i>';
-    $('hTrack').innerHTML = '<div class="lab">' + (s.over ? '<b>Game over</b>' : 'Quarter <b>' + s.round + '</b> of ' + C.rounds) + '</div><div class="pips">' + pips + '</div>';
+    const mt = meta();
+    $('hTrack').innerHTML = '<div class="lab">' + (s.over ? '<b>Game over</b>' : 'Quarter <b>' + s.round + '</b> of ' + C.rounds) + ' <small id="hLevel" title="Difficulty level' + (mt.mode === 'daily' ? '. Daily valley for ' + mt.date : '') + '">· ' + diffName(mt.difficulty) + (mt.mode === 'daily' ? ' · Daily' : '') + '</small></div><div class="pips" role="img" aria-label="Quarter ' + Math.min(s.round, C.rounds) + ' of ' + C.rounds + '">' + pips + '</div>';
     if (!$('kCash')) {
       $('hKpis').innerHTML = '<div class="kpi" title="Money you can spend right now"><div class="k">' + ic('cash') + 'Cash</div><div class="v num" id="kCash"></div></div>'
         + '<div class="kpi" id="kDebtBox"><div class="k">' + ic('loan') + 'Debt</div><div class="v num" id="kDebt"></div></div>'
@@ -1213,7 +1289,7 @@
       const a = E.TOWN[e[0]], b = E.TOWN[e[1]], o = s.lines[i], x1 = mx(a), y1 = my(a), x2 = mx(b), y2 = my(b);
       const L = 'x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"';
       const tip = a.name + ' – ' + b.name + ': ' + (o === undefined ? 'road, ' + k1(cart) + ' a unit. Click to lay a line (' + money(C.lineCost) + ').' : o === -1 ? 'public line, free for all' : o === 0 ? 'your line, free for you' : E.CO[o].short + "'s line, toll " + k1(C.toll) + ' a unit');
-      h += '<g class="edge ' + (o === undefined ? 'open' : 'built') + '" data-edge="' + i + '"><title>' + esc(tip) + '</title>';
+      h += '<g class="edge ' + (o === undefined ? 'open' : 'built') + '" data-edge="' + i + '"' + (o === undefined && !s.over ? ' tabindex="0" role="button" aria-label="' + esc(tip) + '"' : '') + '><title>' + esc(tip) + '</title>';
       if (o === undefined) {
         h += '<line ' + L + ' stroke="#0d120f" stroke-width="1.500" opacity=".45"/><line class="road" ' + L + ' stroke="#cdb98a" stroke-width=".7" stroke-dasharray="1.500 1.300" stroke-linecap="round"/>';
         if (pickEdges[i]) h += '<line class="sel" ' + L + ' stroke="#f2b950" stroke-width="1.800" stroke-dasharray="2 2" opacity=".95"/>';
@@ -1225,19 +1301,20 @@
     });
     let puff = 0;
     for (const t of E.TOWNS) {
-      const x = mx(t), y = my(t), free = E.freeSlots(s, t.id), ship = E.route(s, 0, t.id, 1).cost;
-      h += '<g class="town' + (free > 0 ? '' : ' full') + '" data-town="' + t.id + '"><title>' + esc(t.name + (t.exchange ? ' (Exchange: goods are sold here)' : '') + '. ' + (free > 0 ? free + ' free site' + (free > 1 ? 's' : '') + '. Click to build here.' : 'No free sites.') + ' Your shipping from here: ' + k1(ship) + ' a unit.' + (t.spec ? ' ' + E.GOOD[t.spec].name + ' is ' + pct(C.specDiscount) + ' cheaper to make here.' : '')) + '</title>';
+      const x = mx(t), y = my(t), free = E.freeSlots(s, t.id), ship = E.route(s, 0, t.id, 1).cost, spec = tSpec(s, t.id), slots = tSlots(s, t.id);
+      const tip = t.name + (t.exchange ? ' (Exchange: goods are sold here)' : '') + '. ' + (free > 0 ? free + ' free site' + (free > 1 ? 's' : '') + '. Click to build here.' : 'No free sites.') + ' Your shipping from here: ' + k1(ship) + ' a unit.' + (spec ? ' ' + E.GOOD[spec].name + ' is ' + pct(C.specDiscount) + ' cheaper to make here.' : '');
+      h += '<g class="town' + (free > 0 ? '' : ' full') + '" data-town="' + t.id + '"' + (free > 0 && !s.over ? ' tabindex="0" role="button"' : ' role="img"') + ' aria-label="' + esc(tip) + '"><title>' + esc(tip) + '</title>';
       h += '<circle cx="' + x + '" cy="' + y + '" r="9" fill="transparent"/>';
       if (t.exchange) h += '<circle class="halo" cx="' + x + '" cy="' + y + '" r="8" fill="url(#gold)"/><rect class="ring" x="' + (x - 3.2) + '" y="' + (y - 3.2) + '" width="6.400" height="6.400" rx=".8" fill="#f2b950" stroke="#4a3208" stroke-width=".6" transform="rotate(45 ' + x + ' ' + y + ')" filter="url(#sh)"/><circle cx="' + x + '" cy="' + y + '" r="1.300" fill="#4a3208"/>';
       else h += '<circle class="ring" cx="' + x + '" cy="' + y + '" r="3.100" fill="#12161c" stroke="#efe7d2" stroke-width=".7" filter="url(#sh)"/><circle cx="' + x + '" cy="' + y + '" r="1.200" fill="#efe7d2"/>';
       if (pickTowns[t.id]) h += '<circle class="sel" cx="' + x + '" cy="' + y + '" r="5.400" fill="none" stroke="#f2b950" stroke-width=".8" stroke-dasharray="2 2"/>';
       const w = t.name.length * 1.85 + 3.5;
       h += '<rect x="' + (x - w / 2) + '" y="' + (y - 10.2) + '" width="' + w + '" height="4.600" rx="1.200" fill="#0a0d12" opacity=".78"/><text class="tn" x="' + x + '" y="' + (y - 6.9) + '">' + t.name + '</text>';
-      h += '<rect x="' + (x + 4.4) + '" y="' + (y - 2) + '" width="8.200" height="3.800" rx="1.900" fill="#0a0d12" opacity=".8" stroke="#8a6524" stroke-width=".25"/><text class="shp" x="' + (x + 8.5) + '" y="' + (y + 0.75) + '">' + (ship < 0.05 ? '$0' : '$' + (Math.round(ship * 10) / 10)) + 'k</text>';
+      h += '<rect x="' + (x + 4.4) + '" y="' + (y - 2) + '" width="9.200" height="3.800" rx="1.900" fill="#0a0d12" opacity=".8" stroke="#8a6524" stroke-width=".25"/><text class="shp" x="' + (x + 9) + '" y="' + (y + 0.75) + '">' + (ship < 0.05 ? '$0' : '$' + (Math.round(ship * 10) / 10)) + 'k</text>';
       const sites = [];
       for (const c of s.companies) if (!c.bankrupt) for (const wk of c.works) if (wk.town === t.id) sites.push({ c: c.id, w: wk });
-      const sz = 5.2, gap = 0.7, x0 = x - (t.slots * (sz + gap) - gap) / 2, by = y + 4.8;
-      for (let i = 0; i < t.slots; i++) {
+      const sz = 5.2, gap = 0.7, x0 = x - (slots * (sz + gap) - gap) / 2, by = y + 4.8;
+      for (let i = 0; i < Math.max(slots, sites.length); i++) {
         const k = sites[i], bx = x0 + i * (sz + gap);
         if (!k) {
           const ghost = pickTowns[t.id] && i === sites.length;
@@ -1247,30 +1324,41 @@
         }
         const building = k.w.ready > r, col = E.CO[k.c].color;
         h += '<g opacity="' + (building ? 0.5 : 1) + '"' + (building ? '' : ' filter="url(#sh)"') + '><title>' + esc(coName(k.c) + ': ' + E.GOOD[k.w.good].name + ' works' + (building ? ', opens quarter ' + k.w.ready : ', running')) + '</title>'
-          + '<rect x="' + bx + '" y="' + by + '" width="' + sz + '" height="' + sz + '" rx="1" fill="' + col + '" stroke="#07090c" stroke-width=".35"' + (building ? ' stroke-dasharray=".8 .6"' : '') + '/>'
+          + '<rect x="' + bx + '" y="' + by + '" width="' + sz + '" height="' + sz + '" rx="1" fill="' + col + '" stroke="' + (k.c === 0 ? '#ffffff' : '#07090c') + '" stroke-width="' + (k.c === 0 ? '.55' : '.35') + '"' + (building ? ' stroke-dasharray=".8 .6"' : '') + '/>'
           + '<rect x="' + (bx + 0.35) + '" y="' + (by + sz - 1.6) + '" width="' + (sz - 0.7) + '" height="1.250" rx=".5" fill="' + gcol(k.w.good) + '" stroke="#07090c" stroke-width=".2"/>'
           + '<text class="lt" x="' + (bx + sz / 2) + '" y="' + (by + 2.9) + '">' + LETTER[k.w.good] + '</text></g>';
         if (!building && !s.over) { h += '<circle class="smoke" cx="' + (bx + sz / 2) + '" cy="' + (by - 0.3) + '" r=".8" style="animation-delay:-' + ((puff * 0.73) % 3.2).toFixed(2) + 's"/>'; puff++; }
       }
-      const lab = (t.exchange ? 'EXCHANGE' : '') + (t.exchange && t.spec ? ' · ' : '') + (t.spec ? 'cheap ' + t.spec : ''), lw = lab.length * 1.28 + 2.4;
-      h += '<rect x="' + (x - lw / 2) + '" y="' + (by + sz + 0.8) + '" width="' + lw + '" height="3.300" rx="1.600" fill="#0a0d12" opacity=".62"/><text class="sp" x="' + x + '" y="' + (by + sz + 3.2) + '">' + lab + '</text></g>';
+      const lab = (t.exchange ? 'EXCHANGE' : '') + (t.exchange && spec ? ' · ' : '') + (spec ? 'cheap ' + spec : ''), lw = lab ? lab.length * 1.46 + 2.6 : 0;
+      h += '<rect x="' + (x - lw / 2) + '" y="' + (by + sz + 0.8) + '" width="' + lw + '" height="3.700" rx="1.800" fill="#0a0d12" opacity=".66"/><text class="sp" x="' + x + '" y="' + (by + sz + 3.45) + '">' + lab + '</text></g>';
     }
     h += '<rect x="-300" y="-300" width="800" height="800" fill="url(#vig)" pointer-events="none"/></svg>'
       + (s.over ? '' : '<div class="maphint">Click a town to build · a road to lay a line</div>')
-      + '<div class="legend">' + E.CO.map((c) => '<span><i style="background:' + c.color + '"></i>' + (c.id === 0 ? 'You' : c.short) + '</span>').join('') + '<span>$ tag = your shipping a unit</span></div>';
+      + '<div class="legend">' + E.CO.map((c) => '<span><i style="background:' + c.color + '"></i>' + (c.id === 0 ? 'You' : c.short) + '</span>').join('') + '<span>white edge = yours</span><span>$ tag = your shipping a unit</span></div>';
     $('map').innerHTML = h;
   }
-  $('map').addEventListener('click', (ev) => {
-    const s = G.state; if (!s || s.over || G.view !== 'play') return;
-    const tg = ev.target.closest('[data-town]'), eg = ev.target.closest('[data-edge]');
+  function mapPick(target) {
+    const s = G.state; if (!s || s.over || G.view !== 'play' || (T && !STEPS[T.i].wait)) return false;
+    const tg = target.closest('[data-town]'), eg = target.closest('[data-edge]');
     const i = G.active || 0, cur = G.picks[i];
     if (tg && E.freeSlots(s, tg.dataset.town) > 0) {
       const good = cur.t === 'build' ? cur.good : s.companies[0].works[0] ? s.companies[0].works[0].good : 'coal';
       G.picks[i] = { t: 'build', good, town: tg.dataset.town };
     } else if (eg && s.lines[+eg.dataset.edge] === undefined) G.picks[i] = { t: 'line', edge: +eg.dataset.edge };
-    else return;
+    else return false;
     if (G.picks[1 - i].t === 'pass') G.active = 1 - i;
     save(); renderDock(); renderMap();
+    if (T && STEPS[T.i].wait === 'build' && G.picks.some((m) => m.t === 'build')) { T.i++; tutDraw(); }
+    return true;
+  }
+  $('map').addEventListener('click', (ev) => { mapPick(ev.target); });
+  $('map').addEventListener('keydown', (ev) => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    const el = ev.target.closest('[data-town],[data-edge]'); if (!el) return;
+    ev.preventDefault();
+    const sel = el.dataset.town ? '[data-town="' + el.dataset.town + '"]' : '[data-edge="' + el.dataset.edge + '"]';
+    mapPick(el);
+    const again = $('map').querySelector(sel); if (again && again.focus) again.focus();
   });
 
   // ---------- markets ----------
@@ -1294,7 +1382,7 @@
   function renderMarkets() {
     const s = G.state, r = Math.min(s.round, C.rounds);
     const now = E.marketCalc(s, r, { cond: E.knownConditions(s, r) });
-    let h = '<div class="ttl">' + ic('shares') + 'Markets<small>bar = for sale · white line = buyers</small></div>';
+    let h = '<div class="ttl">' + ic('shares') + 'Markets<small>bar = for sale · line = buyers</small></div>';
     for (const g of E.GOODS) {
       const hist = s.priceHist[g], p = hist[hist.length - 1], prev = hist.length > 1 ? hist[hist.length - 2] : p, d = p - prev;
       let soon1 = 0, soon2 = 0, mk = '';
@@ -1302,7 +1390,7 @@
         if (c.bankrupt) continue;
         let n = 0;
         for (const w of c.works) if (w.good === g) { if (w.ready <= r) n++; else if (w.ready === r + 1) soon1 += C.output; else soon2 += C.output; }
-        if (n) mk += '<span style="color:' + E.CO[c.id].color + '" title="' + coName(c.id) + ': ' + n + ' works, price ' + c.price[g] + '"><i style="background:' + E.CO[c.id].color + '"></i>' + n + (c.price[g] === 'high' ? '▲' : c.price[g] === 'low' ? '▼' : '') + '</span>';
+        if (n) mk += '<span style="color:' + E.CO[c.id].color + '" title="' + coName(c.id) + ': ' + n + ' works, price ' + c.price[g] + '"><i style="background:' + E.CO[c.id].color + '"></i>' + coName(c.id)[0] + n + (c.price[g] === 'high' ? '▲' : c.price[g] === 'low' ? '▼' : '') + '</span>';
       }
       const D = now[g].D, S1 = now[g].S, ratio = S1 / Math.max(D, 1);
       const st = ratio < 0.92 ? ['short', 'SHORT'] : ratio > 1.08 ? ['glut', 'GLUT'] : ['even', 'EVEN'];
@@ -1312,7 +1400,7 @@
         + '<div class="chart"><div class="yl"><span>' + Math.round(base * C.priceHi) + '</span><span>' + base + '</span><span>' + Math.round(base * C.priceLo) + '</span></div>' + spark(g, hist) + '</div>'
         + balance(g, D, S1, soon1, soon2)
         + '<div class="balt"><span><b>' + Math.round(D) + '</b> buyers</span><span><b>' + Math.round(S1) + '</b> for sale' + (soon1 || soon2 ? ' <span class="down" title="New works: +' + soon1 + ' next quarter, +' + soon2 + ' the quarter after">+' + soon1 + ' +' + soon2 + ' soon</span>' : '') + '</span></div>'
-        + '<div class="mkm" title="Who makes it. ▲ high price, ▼ low price. Costs ' + k1(E.GOOD[g].cost) + ' a unit to make.">' + (mk || '<span class="dim">nobody makes this</span>') + '</div></div>';
+        + '<div class="mkm" title="Who makes it: Y you, B Bramwell, M Mimbury, G Greaves, with how many works. ▲ high price, ▼ low price. Costs ' + k1(E.GOOD[g].cost) + ' a unit to make.">' + (mk || '<span class="dim">nobody makes this</span>') + '</div></div>';
     }
     $('markets').innerHTML = h;
   }
@@ -1334,7 +1422,7 @@
     let h = '<div class="ttl">' + ic('flag') + 'Rivals<small>gold line = you</small></div>';
     for (const c of s.companies.slice(1)) {
       const m = E.CO[c.id];
-      if (c.bankrupt) { h += '<div class="rv" style="--c:' + m.color + ';opacity:.6">' + crest(c.id) + '<div><div class="rvt"><b>' + m.short + '</b><span class="badge">' + m.habit + '</span></div><div class="fail" style="margin-top:6px">Bankrupt in quarter ' + c.bankruptRound + '</div></div></div>'; continue; }
+      if (c.bankrupt) { h += '<div class="rv" style="--c:' + m.color + ';opacity:.6">' + crest(c.id) + '<div><div class="rvt"><b>' + m.short + '</b><span class="badge">' + m.habit.replace('The ', '') + '</span></div><div class="fail" style="margin-top:6px">Bankrupt in quarter ' + c.bankruptRound + '</div></div></div>'; continue; }
       const run = {}; let bld = 0, lines = 0;
       for (const w of c.works) { if (w.ready <= s.round) run[w.good] = (run[w.good] || 0) + 1; else bld++; }
       for (const e in s.lines) if (s.lines[e] === c.id) lines++;
@@ -1344,10 +1432,10 @@
       if (lines) chips += '<span class="chip" title="Lines owned">' + ic('line') + lines + '</span>';
       if (sh.length) chips += '<span class="chip" title="Holds ' + sh.join(', ') + '">' + ic('shares') + sh.length + '</span>';
       const net = E.netWorth(s, c.id);
-      h += '<div class="rv" style="--c:' + m.color + '">' + crest(c.id) + '<div style="min-width:0"><div class="rvt"><b>' + m.short + '</b><span class="badge" title="' + esc(HABIT[c.id]) + '">' + m.habit + '</span><span class="net num">' + money(net) + '</span></div>'
+      h += '<div class="rv" style="--c:' + m.color + '">' + crest(c.id) + '<div style="min-width:0"><div class="rvt"><b>' + m.short + '</b><span class="badge" title="' + esc(m.habit + '. ' + HABIT[c.id]) + '">' + m.habit.replace('The ', '') + '</span><span class="net num">' + money(net) + '</span></div>'
         + '<div class="bar" title="Net worth compared with the richest company"><i style="width:' + (100 * net / max).toFixed(1) + '%"></i><u style="left:' + (100 * mine / max).toFixed(1) + '%"></u></div>'
         + '<div class="rvc"><span class="cw">' + chips + '</span><span class="cash num" title="Cash ' + money(c.cash) + ', debt ' + money(c.debt) + '">' + ic('cash') + ' ' + money(c.cash) + '</span></div>'
-        + '<div class="rvl"><span class="lab">Last</span>' + (c.lastMoves.length ? c.lastMoves.map(moveChip).join('') : '<span class="dim" style="font-size:10.5px">no moves yet</span>') + '</div></div></div>';
+        + '<div class="rvl"><span class="lab">Last</span>' + (c.lastMoves.length ? c.lastMoves.map(moveChip).join('') : '<span class="dim" style="font-size:12px">no moves yet</span>') + '</div></div></div>';
     }
     $('rivals').innerHTML = h;
   }
@@ -1355,12 +1443,9 @@
   // ---------- news ----------
   function renderNews() {
     const s = G.state;
-    let h = '<div class="ttl">' + ic('news') + 'The Gazette<small>about ' + Math.round(C.newsTruth * 10) + ' in 10 are true</small></div><ul>';
+    let h = '<div class="ttl">' + ic('news') + 'The Gazette<small>about ' + Math.round(truthRate(s) * 10) + ' in 10 are true</small></div><ul>';
     if (!s.over) {
-      for (const sh of s.shocks) {
-        if (sh.round + 1 === s.round && sh.type === 'boom') h += '<li class="fact"><span class="ni">' + ic('bolt') + '</span><span>Fact: the ' + E.GOOD[sh.good].name.toLowerCase() + ' boom lasts one more quarter.</span></li>';
-        if (sh.round + 1 === s.round && sh.type === 'slump') h += '<li class="fact"><span class="ni">' + ic('bolt') + '</span><span>Fact: the slump lasts one more quarter.</span></li>';
-      }
+      for (const n of activeNotes(s)) h += '<li class="fact"><span class="ni">' + ic('bolt') + '</span><span>Fact: ' + esc(n) + '</span></li>';
       const last = s.log[s.log.length - 1], old = last && last.news.find((n) => n.kind === 'shock');
       if (old) h += '<li class="old" title="' + esc(old.text) + '"><span class="ni">' + ic('clock') + '</span><span>Due now: ' + esc(old.text) + '</span></li>';
       if (s.pending) for (const n of s.pending.news) h += '<li><span class="ni"' + (n.kind === 'plan' ? ' style="color:' + E.CO[n.who].color + '"' : '') + '>' + ic(n.kind === 'shock' ? 'bolt' : 'news') + '</span><span>' + esc(n.text) + '</span></li>';
@@ -1426,9 +1511,9 @@
   }
   function optsHtml(s, m, avail) {
     const c = s.companies[0], o = options(s, m.t);
-    const gb = (list, cur, tight) => list.map((x) => '<button class="ob' + (x[0] === cur ? ' on' : '') + '" data-a="' + x[0] + '" style="--oc:' + gcol(x[0]) + '" title="' + E.GOOD[x[0]].name + ': sells near ' + k1(E.GOOD[x[0]].base) + ', costs ' + k1(E.GOOD[x[0]].cost) + ' to make">' + ic(x[0]) + (x[0] === cur || !tight ? E.GOOD[x[0]].name : LETTER[x[0]]) + '</button>').join('');
-    if (m.t === 'build') return gb(o.a, m.good, true) + '<span class="sep"></span><select data-k="b" title="Where to build. You can also click a town on the map.">' + o.b.map((x) => { const t = E.TOWN[x[0]]; return '<option value="' + t.id + '"' + (t.id === m.town ? ' selected' : '') + '>' + t.name + ' · make ' + k1(E.prodCost(m.good, t.id)) + ' · ship ' + k1(E.route(s, 0, t.id, 1).cost) + '</option>'; }).join('') + '</select>';
-    if (m.t === 'line') return '<select data-k="a" title="Which road. You can also click a road on the map.">' + o.a.map((x) => '<option value="' + x[0] + '"' + (x[0] === m.edge ? ' selected' : '') + '>' + E.TOWN[E.EDGES[x[0]][0]].name + ' – ' + E.TOWN[E.EDGES[x[0]][1]].name + '</option>').join('') + '</select>';
+    const gb = (list, cur, tight) => list.map((x) => '<button class="ob' + (x[0] === cur ? ' on' : '') + '" data-a="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '" aria-label="' + E.GOOD[x[0]].name + '" style="--oc:' + gcol(x[0]) + '" title="' + E.GOOD[x[0]].name + ': sells near ' + k1(E.GOOD[x[0]].base) + ', costs ' + k1(E.GOOD[x[0]].cost) + ' to make">' + ic(x[0]) + (x[0] === cur || !tight ? E.GOOD[x[0]].name : LETTER[x[0]]) + '</button>').join('');
+    if (m.t === 'build') return gb(o.a, m.good, true) + '<span class="sep"></span><select data-k="b" aria-label="Town to build in" title="Where to build. You can also click a town on the map.">' + o.b.map((x) => { const t = E.TOWN[x[0]]; return '<option value="' + t.id + '"' + (t.id === m.town ? ' selected' : '') + '>' + t.name + ' · make ' + k1(pCost(s, m.good, t.id)) + ' · ship ' + k1(E.route(s, 0, t.id, 1).cost) + '</option>'; }).join('') + '</select>';
+    if (m.t === 'line') return '<select data-k="a" aria-label="Road to lay a line on" title="Which road. You can also click a road on the map.">' + o.a.map((x) => '<option value="' + x[0] + '"' + (x[0] === m.edge ? ' selected' : '') + '>' + E.TOWN[E.EDGES[x[0]][0]].name + ' – ' + E.TOWN[E.EDGES[x[0]][1]].name + '</option>').join('') + '</select>';
     if (m.t === 'price') return gb(o.a, m.good, true) + '<span class="sep"></span>' + [['low', 'Low'], ['med', 'Mid'], ['high', 'High']].map((x) => '<button class="ob' + (x[0] === m.level ? ' on' : '') + '" data-b="' + x[0] + '"' + ' title="' + (x[0] === 'low' ? loP + '% under the market price. You sell first.' : x[0] === 'high' ? hiP + '% over the market price. You sell last.' : 'The market price.') + (c.price[m.good] === x[0] ? ' This is your price now.' : '') + '">' + x[1] + (c.price[m.good] === x[0] ? ' ✓' : '') + '</button>').join('');
     if (m.t === 'ads') return gb(o.a, m.good);
     if (m.t === 'loan') return '<button class="ob' + (m.dir === 'take' ? ' on' : '') + '" data-a="take"' + (c.debt + C.loanStep > C.maxDebt ? ' disabled' : '') + '>Borrow ' + money(C.loanStep) + '</button><button class="ob' + (m.dir === 'repay' ? ' on' : '') + '" data-a="repay"' + (c.debt < C.loanStep ? ' disabled' : '') + '>Repay ' + money(C.loanStep) + '</button><span class="say">Debt ' + money(c.debt) + ' of ' + money(C.maxDebt) + ' · ' + pct(E.knownConditions(s, s.round).rate) + ' a quarter</span>';
@@ -1443,15 +1528,22 @@
     let h = '';
     G.picks.forEach((m, i) => {
       const avail = cash - costs[1 - i], inf = INFO[m.t];
-      h += '<div class="mv' + ((G.active || 0) === i ? ' active' : '') + (m.t === 'pass' ? ' none' : '') + '" data-slot="' + i + '"><div class="mvh"><span class="medal">' + ic(m.t) + '</span><div class="txt"><div class="n">Secret move ' + (i + 1) + '</div><div class="sum">' + esc(summary(m)) + '</div></div>'
+      h += '<div class="mv' + ((G.active || 0) === i ? ' active' : '') + (m.t === 'pass' ? ' none' : '') + '" data-slot="' + i + '" role="group" aria-label="Secret move ' + (i + 1) + '"><div class="mvh"><span class="medal">' + ic(m.t) + '</span><div class="txt"><div class="n">Secret move ' + (i + 1) + '</div><div class="sum">' + esc(summary(m)) + '</div></div>'
         + (m.t === 'pass' ? '' : '<span class="cost num ' + (costs[i] > 0 ? '' : 'up') + '">' + (costs[i] > 0 ? '−' + money(costs[i]) : costs[i] < 0 ? '+' + money(-costs[i]) : 'Free') + '</span>') + '</div><div class="types">'
-        + TYPES.map((t) => '<button class="tb' + (t[0] === m.t ? ' on' : '') + '" data-type="' + t[0] + '"' + (t[0] !== m.t && typeOff(s, t[0], avail) ? ' disabled' : '') + ' title="' + esc(NAME[t[0]] + '. ' + INFO[t[0]].does + ' ' + INFO[t[0]].when) + '">' + ic(t[0]) + '<span>' + t[1] + '</span><em>' + (t[0] === 'shares' ? '5%' : t[0] === 'loan' ? '±' + C.loanStep + 'k' : t[0] === 'price' ? 'free' : t[0] === 'pass' ? '' : INFO[t[0]].cost) + '</em></button>').join('')
+        + TYPES.map((t) => '<button class="tb' + (t[0] === m.t ? ' on' : '') + '" data-type="' + t[0] + '" aria-pressed="' + (t[0] === m.t) + '" aria-label="Move ' + (i + 1) + ': ' + NAME[t[0]] + '"' + (t[0] !== m.t && typeOff(s, t[0], avail) ? ' disabled' : '') + ' title="' + esc(NAME[t[0]] + '. ' + INFO[t[0]].does + ' ' + INFO[t[0]].when) + '">' + ic(t[0]) + '<span>' + t[1] + '</span><em>' + (t[0] === 'shares' ? '5%' : t[0] === 'loan' ? '±' + C.loanStep + 'k' : t[0] === 'price' ? 'free' : t[0] === 'pass' ? '' : INFO[t[0]].cost) + '</em></button>').join('')
         + '</div><div class="opts">' + optsHtml(s, m, avail) + '</div><div class="why"><div title="' + esc(inf.does) + '"><b>What it does:</b> ' + inf.does + '</div><div title="' + esc(inf.when) + '"><b>When to use it:</b> ' + inf.when + '</div></div></div>';
     });
     const spend = costs[0] + costs[1], over = spend > cash;
     h += '<div class="endbox"><div class="budget' + (over ? ' over' : '') + '" title="' + (over ? 'You cannot pay for both. A move you cannot pay for fails.' : 'What your two moves cost, and the cash you have.') + '"><span>' + (over ? 'Too dear!' : spend < 0 ? 'Gain' : 'Spend') + '</span><b class="num">' + money(Math.abs(spend)) + '</b><span>of ' + money(cash) + '</span></div>'
-      + '<button id="bEnd" title="Lock in your 2 moves. Everyone\'s moves are then shown at once.">End quarter<small>' + s.round + ' of ' + C.rounds + ' ▶</small></button></div>';
+      + orderHtml(s) + '<button id="bEnd" title="Lock in your 2 moves. Everyone\'s moves are then shown at once.">End quarter<small>' + s.round + ' of ' + C.rounds + ' ▶</small></button></div>';
     $('dock').innerHTML = h;
+  }
+  function orderHtml(s) {
+    const o = s.pending && s.pending.order;
+    if (!o || !o.length) return '';
+    const tip = 'If two companies want the same site or road, the earlier one gets it.';
+    return '<div class="order" title="' + tip + '" aria-label="Pick order this quarter: ' + o.map((id) => coName(id)).join(', then ') + '. ' + tip + '"><span>First pick</span>'
+      + o.map((id, i) => '<span class="oc' + (id === 0 ? ' me' : '') + '" style="--c:' + E.CO[id].color + '" title="' + (i + 1) + ': ' + coName(id) + '">' + coName(id)[0] + '</span>').join('<span aria-hidden="true">›</span>') + '</div>';
   }
   function setPick(i, m) { G.picks[i] = m; G.active = i; save(); renderDock(); renderMap(); }
   $('dock').addEventListener('click', (ev) => {
@@ -1461,6 +1553,7 @@
       G.snaps.push(G.state); G.actual.push(G.picks);
       G.state = E.step(G.state, G.picks);
       G.picks = [PASS(), PASS()]; G.active = 0; G.view = 'reveal';
+      if (T) { if (STEPS[T.i].wait === 'end') { T.hold = true; $('tut').innerHTML = ''; } else tutEnd(); }
       save(); render(); return;
     }
     const card = ev.target.closest('.mv'); if (!card) return;
@@ -1485,15 +1578,37 @@
     return '<div class="two"><div><h3>The goal</h3><ul class="rules"><li>Be the richest company after ' + C.rounds + ' turns. A turn is called a quarter.</li><li>You start with ' + money(C.startCash) + ' and one works (a factory).</li></ul>'
       + '<h3>How you make money</h3><ul class="rules"><li>Each works makes ' + C.output + ' units every quarter. You sell them.</li><li>Lots for sale = cheap. Few for sale = dear.</li><li>Goods must travel to an Exchange (gold diamond). Each road hop costs ' + k1(C.cart) + ' a unit.</li><li>Steel, cloth and glass works burn coal. More of them means dearer coal.</li></ul></div>'
       + '<div><h3>Each quarter</h3><ul class="rules"><li>Pick 2 secret moves. Rivals pick theirs at the same time.</li><li>All moves are shown at once. Then goods are sold.</li><li>You pay ' + money(C.overhead) + ' overhead and ' + money(C.upkeep) + ' per works every quarter.</li><li>No cash and no credit left means you are bankrupt and out.</li></ul>'
-      + '<h3>News and shocks</h3><ul class="rules"><li>Some quarters bring a boom, a slump, a strike, floods or dearer loans.</li><li>Headlines hint at what is coming. About ' + Math.round(C.newsTruth * 10) + ' in 10 are true.</li></ul></div></div>'
+      + '<h3>News and shocks</h3><ul class="rules"><li>Some quarters bring a shock, such as a boom, a slump, a strike, floods or dearer loans.</li><li>Headlines hint at what is coming. About ' + Math.round(truthRate(G.state) * 10) + ' in 10 are true.</li></ul></div></div>'
       + '<h3>Your 7 moves</h3>' + movesTable()
       + '<h3>Your rivals</h3><ul class="rules">' + [1, 2, 3].map((i) => '<li><b style="color:' + E.CO[i].color + '">' + E.CO[i].short + ', ' + E.CO[i].habit + '.</b> ' + HABIT[i] + '</li>').join('') + '</ul>';
   }
+  function miniMap(ps) {
+    let h = '<svg class="mini" viewBox="0 -3 124 115" role="img" aria-label="Map of this valley. ' + E.TOWNS.map((t) => t.name + ': ' + (tSpec(ps, t.id) ? 'cheap ' + tSpec(ps, t.id) : 'no cheap good') + ', ' + tSlots(ps, t.id) + ' sites').join('. ') + '">' + scenery();
+    E.EDGES.forEach((e) => { const a = E.TOWN[e[0]], b = E.TOWN[e[1]]; h += '<line x1="' + mx(a) + '" y1="' + my(a) + '" x2="' + mx(b) + '" y2="' + my(b) + '" stroke="#cdb98a" stroke-width=".7" stroke-dasharray="1.5 1.3" stroke-linecap="round"/>'; });
+    for (const t of E.TOWNS) {
+      const x = mx(t), y = my(t), spec = tSpec(ps, t.id), n = tSlots(ps, t.id);
+      h += t.exchange ? '<rect x="' + (x - 3.2) + '" y="' + (y - 3.2) + '" width="6.4" height="6.4" rx=".8" fill="#f2b950" stroke="#4a3208" stroke-width=".6" transform="rotate(45 ' + x + ' ' + y + ')"/>' : '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#12161c" stroke="#efe7d2" stroke-width=".7"/>';
+      const w = t.name.length * 2.35 + 4;
+      h += '<rect x="' + (x - w / 2) + '" y="' + (y - 10.8) + '" width="' + w + '" height="5.6" rx="1.4" fill="#0a0d12" opacity=".8"/><text class="tn" x="' + x + '" y="' + (y - 6.7) + '">' + t.name + '</text>';
+      for (let i = 0; i < n; i++) h += '<rect x="' + (x + 4.6 + i * 3.4) + '" y="' + (y - 1.4) + '" width="2.8" height="2.8" rx=".6" fill="rgba(8,11,15,.6)" stroke="#d7dccf" stroke-width=".35"/>';
+      if (spec) { const lab = 'cheap ' + spec, lw = lab.length * 1.9 + 3; h += '<rect x="' + (x - lw / 2) + '" y="' + (y + 4.6) + '" width="' + lw + '" height="5" rx="1.4" fill="#0a0d12" opacity=".8"/><text class="sp" style="fill:' + gcol(spec) + '" x="' + x + '" y="' + (y + 8.3) + '">' + lab + '</text>'; }
+    }
+    return h + '</svg>';
+  }
   function startHtml() {
-    return '<h2>Ironvale</h2><p>Run a company in a smoky valley. Read the markets. Outsmart three rivals. Finish richest.</p>'
-      + '<h3>Pick your first works (factory) to start</h3><div class="pick">'
-      + E.GOODS.map((g) => '<button data-start="' + g + '" style="--g:' + gcol(g) + '"><b>' + ic(g) + E.GOOD[g].name + '</b>Sells near ' + k1(E.GOOD[g].base) + ' a unit<br>Costs ' + k1(E.GOOD[g].cost) + ' to make<br>Starts in ' + E.TOWN[START_TOWN[g]].name + '</button>').join('')
-      + '</div><p class="dim">New here? A short tutorial starts with your first game.</p>' + helpHtml()
+    const su = ensureSetup();
+    let ps = null; const starts = {};
+    for (const g of E.GOODS) { const st = E.newGame(su.seed, { playerGood: g, difficulty: su.difficulty }); if (!ps) ps = st; starts[g] = st.companies[0].works[0].town; }
+    return '<h2 id="dlgT">Ironvale</h2><p>Run a company in a smoky valley. Read the markets. Outsmart three rivals. Finish richest.</p>'
+      + '<div class="setup"><div><h3 style="margin-top:0">This game\'s valley</h3>' + miniMap(ps) + '<p class="dim" style="font-size:12.5px">Gold diamonds are Exchanges, where goods are sold. Small squares are building sites. A good costs less to make in its cheap town.</p></div><div>'
+      + '<h3 style="margin-top:0">1. Which valley?</h3><div class="seg" role="group" aria-label="Which valley">'
+      + '<button data-mode="daily" class="' + (su.mode === 'daily' ? 'on' : '') + '" aria-pressed="' + (su.mode === 'daily') + '">Daily valley<small>Same for everyone today</small></button>'
+      + '<button data-mode="random" class="' + (su.mode === 'random' ? 'on' : '') + '" aria-pressed="' + (su.mode === 'random') + '">' + (su.mode === 'random' ? 'Another random valley' : 'Random valley') + '<small>' + (su.mode === 'random' ? 'Click to shuffle again' : 'A fresh one each time') + '</small></button></div>'
+      + '<h3>2. How hard?</h3><div class="seg" role="group" aria-label="Difficulty">' + DIFFS.map((d) => '<button data-diff="' + d[0] + '" class="' + (su.difficulty === d[0] ? 'on' : '') + '" aria-pressed="' + (su.difficulty === d[0]) + '">' + d[1] + '<small>' + d[2] + '</small></button>').join('') + '</div>'
+      + '<h3>3. Pick your first works (factory) to start</h3><div class="pick">'
+      + E.GOODS.map((g) => '<button data-start="' + g + '" style="--g:' + gcol(g) + '"><b>' + ic(g) + E.GOOD[g].name + '</b>Sells near ' + k1(E.GOOD[g].base) + ', costs ' + k1(E.GOOD[g].cost) + '<br>Starts in ' + E.TOWN[starts[g]].name + '</button>').join('')
+      + '</div><p class="dim" style="font-size:12.5px">New here? A short tutorial starts with your first game.</p></div></div>'
+      + '<details class="rulesbox"><summary>How to play</summary>' + helpHtml() + '</details>'
       + (G.state ? '<div class="foot"><button class="btn" data-act="close">Back to my game</button></div>' : '');
   }
 
@@ -1501,25 +1616,43 @@
   function shockBanner(sh) { return '<div class="banner' + (sh ? '' : ' calm') + '">' + ic(sh ? 'bolt' : 'clock') + '<span><b>' + (sh ? 'Shock! ' : '') + '</b>' + esc(E.shockText(sh)) + '</span></div>'; }
   function revealHtml() {
     const s = G.state, rep = s.log[s.log.length - 1];
-    let h = '<div class="reveal"><h2>Quarter ' + rep.round + '</h2><div class="sub">The secret moves are out</div><div class="rcards">', n = 0;
+    let h = '<div class="reveal"><h2 id="dlgT">Quarter ' + rep.round + '</h2><div class="sub">The secret moves are out · click or press Enter to skip</div><div class="rcards">', n = 0;
     for (const m of E.CO) {
       const R = rep.cos[m.id]; if (!R) continue;
-      h += '<div class="rcard" style="--c:' + m.color + ';--d:' + (0.15 + n * 0.5).toFixed(2) + 's"><div class="who">' + crest(m.id) + '<div><b>' + (m.id === 0 ? 'You' : m.short) + '</b><small>' + (m.id === 0 ? 'Your company' : m.habit) + '</small></div></div>'
+      h += '<div class="rcard" style="--c:' + m.color + ';--d:' + (0.1 + n * 0.28).toFixed(2) + 's"><div class="who">' + crest(m.id) + '<div><b>' + (m.id === 0 ? 'You' : m.short) + '</b><small>' + (m.id === 0 ? 'Your company' : m.habit) + '</small></div></div>'
         + R.moves.map((x) => '<div class="rmove' + (x.ok ? '' : ' failed') + '">' + ic(x.m.t) + '<div>' + esc(E.describeMove(x.m)) + (x.ok ? '' : '<small>Failed: ' + esc(x.why) + '</small>') + '</div></div>').join('')
         + '<div class="res"><span>Profit</span><b class="' + (R.profit >= 0 ? 'up' : 'down') + '">' + money(R.profit) + '</b></div>' + (rep.bankrupt.indexOf(m.id) >= 0 ? '<div class="fail"><b>BANKRUPT</b></div>' : '') + '</div>';
       n++;
     }
     return h + '</div>' + shockBanner(rep.shock) + '<div class="foot"><button class="btn primary" data-act="report">See the full report</button></div></div>';
   }
+  // One plain sentence for each good whose price moved a lot, worked out from the round log.
+  function priceWhy(rep, prev) {
+    const out = [];
+    for (const g of E.GOODS) {
+      const p = rep.prices[g], d = p.after - p.before;
+      if (Math.abs(d) < Math.max(0.6, p.before * 0.07)) continue;
+      const dS = prev ? Math.round(p.S - prev.prices[g].S) : 0, dD = prev ? Math.round(p.D - prev.prices[g].D) : 0, up = d > 0, bits = [];
+      if (up) { if (dS < 0) bits.push(-dS + ' fewer units came on sale'); if (dD > 0) bits.push(dD + ' more buyers turned up'); }
+      else { if (dS > 0) bits.push(dS + ' more units came on sale'); if (dD < 0) bits.push(-dD + ' fewer buyers turned up'); }
+      if (!bits.length) {
+        let lo = 0, hi = 0;
+        for (const id in rep.cos) for (const x of rep.cos[id].moves) if (x.ok && x.m.t === 'price' && x.m.good === g) { if (x.m.level === 'low') lo++; if (x.m.level === 'high') hi++; }
+        bits.push(!up && lo ? 'sellers cut their prices' : up && hi ? 'sellers held out for more' : Math.round(p.S) > Math.round(p.D) ? 'there were more goods than buyers' : 'there were more buyers than goods');
+      }
+      out.push('<li><b style="color:' + gcol(g) + '">' + E.GOOD[g].name + ' ' + (up ? 'rose' : 'fell') + ':</b> ' + bits.join(' and ') + '.</li>');
+    }
+    return out.length ? '<ul class="whylist">' + out.join('') + '</ul>' : '';
+  }
   function reportHtml() {
     const s = G.state, rep = s.log[s.log.length - 1], prev = s.log[s.log.length - 2];
-    let h = '<h2>Quarter ' + rep.round + ' report</h2>' + shockBanner(rep.shock);
+    let h = '<h2 id="dlgT">Quarter ' + rep.round + ' report</h2>' + shockBanner(rep.shock);
     h += '<h3>What every company did</h3><table><tr><th>Company</th><th>Moves</th><th class="r">Profit</th><th class="r">Net worth</th></tr>';
     for (const m of E.CO) {
       const R = rep.cos[m.id]; if (!R) continue;
       const before = prev && prev.cos[m.id] ? prev.cos[m.id].net : C.startCash + C.worksValue, d = R.net - before;
       h += '<tr><td><b style="color:' + m.color + '">' + (m.id === 0 ? 'You' : m.name) + '</b>' + (rep.bankrupt.indexOf(m.id) >= 0 ? ' <span class="fail">BANKRUPT</span>' : '') + '</td><td><div class="cochips">'
-        + R.moves.map((x) => '<span class="chip' + (x.ok ? '' : ' fail') + '" title="' + (x.ok ? '' : 'Failed: ' + esc(x.why)) + '">' + ic(x.m.t) + esc(E.describeMove(x.m)) + '</span>').join('')
+        + R.moves.map((x) => '<span class="chip' + (x.ok ? '' : ' fail') + '" title="' + (x.ok ? '' : 'Failed: ' + esc(x.why)) + '">' + ic(x.m.t) + esc(E.describeMove(x.m)) + (x.ok ? '' : ' (failed)') + '</span>').join('')
         + '</div></td><td class="r num ' + (R.profit >= 0 ? '' : 'down') + '">' + money(R.profit) + '</td><td class="r num"><b>' + money(R.net) + '</b> <span class="' + (d >= 0 ? 'up' : 'down') + '">' + (d >= 0 ? '▲' : '▼') + Math.abs(Math.round(d)) + '</span></td></tr>';
     }
     h += '</table><div class="two"><div><h3>How prices moved</h3><table><tr><th>Good</th><th class="r">Before</th><th class="r">Now</th><th>For sale vs buyers</th></tr>';
@@ -1528,7 +1661,7 @@
       h += '<tr><td style="color:' + gcol(g) + '"><b>' + ic(g) + ' ' + E.GOOD[g].name + '</b></td><td class="r num dim">' + k1(p.before) + '</td><td class="r num"><b>' + k1(p.after) + '</b> <span class="' + (d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'dim') + '">' + (d > 0.05 ? '▲' : d < -0.05 ? '▼' : '=') + '</span></td>'
         + '<td><span class="pbar" style="--g:' + gcol(g) + '"><i style="width:' + (100 * p.S / max).toFixed(0) + '%"></i><u style="left:' + (100 * p.D / max).toFixed(0) + '%"></u></span> <span class="dim num">' + Math.round(p.S) + ' / ' + Math.round(p.D) + '</span></td></tr>';
     }
-    h += '</table></div><div><h3>Were the headlines true?</h3><ul class="heads">';
+    h += '</table>' + priceWhy(rep, prev) + '</div><div><h3>Were the headlines true?</h3><ul class="heads">';
     const due = prev && prev.news.find((n) => n.kind === 'shock');
     if (due) h += '<li><span class="tag ' + (due.truth ? 't">TRUE' : 'f">FALSE') + '</span><span>' + esc(due.text.replace('next quarter', 'this quarter')) + '</span></li>';
     for (const n of rep.news) h += '<li><span class="tag ' + (n.kind === 'shock' ? 'n">WAIT' : n.truth ? 't">TRUE' : 'f">' + (n.bluff ? 'BLUFF' : 'FALSE')) + '</span><span>' + esc(n.text) + '</span></li>';
@@ -1553,19 +1686,71 @@
     shares: 'That rival grew faster than your spare cash did.',
     pass: 'The move you made cost more than it earned.',
   };
+  // Fallback scores, used only when the rules engine does not provide Engine.skillScores.
+  function localScores(s) {
+    const mk = { right: 0, total: 0 }, rv = { right: 0, total: 0 };
+    for (const rep of s.log) {
+      const me = rep.cos[0]; if (!me) continue;
+      for (const g in me.goods) {
+        const p = rep.prices[g], ratio = p.S / Math.max(p.D, 1), tier = me.goods[g].price / Math.max(p.after, 0.01);
+        const had = tier > 1.07 ? 'high' : tier < 0.93 ? 'low' : 'med', want = ratio < 0.92 ? 'high' : ratio > 1.08 ? 'low' : 'med';
+        mk.total++; if (had === want) mk.right++;
+      }
+      for (const x of me.moves) if (x.m.t === 'build' || x.m.t === 'line') { rv.total++; if (x.ok || !/rival/.test(x.why)) rv.right++; }
+    }
+    return { market: mk, rivals: rv, notes: { market: 'Times your price fit the market: high when goods were short, low when there were too many.', rivals: 'Builds and lines where no rival beat you to the spot.' } };
+  }
+  function skillScores() {
+    let sc = null;
+    try { if (E.skillScores) sc = E.skillScores(G.state, G.snaps, G.actual); } catch (e) { sc = null; }
+    if (!sc || !sc.market || !sc.rivals) sc = localScores(G.state);
+    const n = sc.notes, note = (k, i) => (!n ? '' : typeof n === 'string' ? n : Array.isArray(n) ? (n[i] || '') : (n[k] || ''));
+    return { market: { right: sc.market.right, total: sc.market.total, note: note('market', 0) }, rivals: { right: sc.rivals.right, total: sc.rivals.total, note: note('rivals', 1) } };
+  }
+  const loadBest = () => { try { return JSON.parse(localStorage.getItem(BKEY)) || {}; } catch (e) { return {}; } };
+  function saveBest(sc) {
+    const all = loadBest(), d = meta().difficulty, b = all[d] || { market: 0, rivals: 0, net: 0 };
+    const pc = (x) => (x.total ? Math.round(100 * x.right / x.total) : 0);
+    b.market = Math.max(b.market || 0, pc(sc.market)); b.rivals = Math.max(b.rivals || 0, pc(sc.rivals)); b.net = Math.max(b.net || 0, E.netWorth(G.state, 0));
+    all[d] = b;
+    try { localStorage.setItem(BKEY, JSON.stringify(all)); } catch (e) { /* ignore */ }
+  }
+  function dial(title, x, col, best) {
+    const f = x.total ? x.right / x.total : 0, R = 26, L = 2 * Math.PI * R;
+    return '<div class="dial"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="' + R + '" fill="none" stroke="#0d1117" stroke-width="8"/><circle cx="32" cy="32" r="' + R + '" fill="none" stroke="' + col + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + (L * f).toFixed(1) + ' ' + L.toFixed(1) + '" transform="rotate(-90 32 32)"/>'
+      + '<text x="32" y="37" text-anchor="middle" fill="#f0ece2" style="font:700 15px sans-serif">' + (x.total ? Math.round(f * 100) + '%' : '–') + '</text></svg>'
+      + '<div><b>' + title + ': ' + (x.total ? x.right + ' of ' + x.total : 'none to judge') + '</b><span>' + esc(x.note) + '</span><span>Best so far on ' + diffName(meta().difficulty) + ': ' + (best ? best + '%' : '–') + '</span></div></div>';
+  }
+  function shareText() {
+    try { if (E.shareLine) return E.shareLine(G.state); } catch (e) { /* fall through */ }
+    const s = G.state, m = meta(), place = s.final.findIndex((x) => x.id === 0) + 1, sc = G.debrief && G.debrief.skill;
+    return 'Ironvale · ' + (m.mode === 'daily' ? 'Daily valley ' + m.date : 'Random valley') + ' · ' + diffName(m.difficulty) + '\n' + ORD[place] + ' of 4 · net worth ' + money(E.netWorth(s, 0))
+      + (sc ? '\nMarket calls ' + sc.market.right + '/' + sc.market.total + ' · Rival calls ' + sc.rivals.right + '/' + sc.rivals.total : '');
+  }
+  function copyResult() {
+    const t = shareText(), done = () => { G.copied = true; renderModal(); };
+    const old = () => { const ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('aria-hidden', 'true'); ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e) { /* ignore */ } ta.remove(); done(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, old); else old();
+  }
   function finalHtml() {
     const s = G.state, rk = s.final, place = rk.findIndex((x) => x.id === 0) + 1, max = Math.max(rk[0].net, 1);
-    let h = '<h2>' + (place === 1 ? 'You win!' : 'You finished ' + ORD[place]) + '</h2><table class="podium">';
+    let h = '<h2 id="dlgT">' + (place === 1 ? 'You win!' : 'You finished ' + ORD[place]) + '</h2><table class="podium">';
     rk.forEach((x, i) => { h += '<tr class="' + (x.id === 0 ? 'me' : '') + '"><td class="pos">' + (i + 1) + '</td><td>' + crest(x.id) + '<b style="color:' + E.CO[x.id].color + '">' + (x.id === 0 ? 'You' : E.CO[x.id].name) + '</b>' + (x.id ? ' <span class="dim" style="font-size:12px">' + E.CO[x.id].habit + '</span>' : '') + (x.bankruptRound ? ' <span class="fail">bankrupt Q' + x.bankruptRound + '</span>' : '') + '</td><td><div class="wbar" style="--c:' + E.CO[x.id].color + '"><i style="width:' + (100 * x.net / max).toFixed(0) + '%"></i></div></td><td class="r num"><b>' + money(x.net) + '</b></td></tr>'; });
-    h += '</table><h3>Debrief: the choices that mattered most</h3>';
+    h += '</table>';
     const d = G.debrief;
-    if (!d || !d.done) h += '<p class="dim" id="dbProg">Replaying your game with different moves… quarter ' + ((d && d.next) || 1) + ' of ' + G.actual.length + '</p>';
+    if (d && d.done && d.skill) {
+      const best = loadBest()[meta().difficulty] || {};
+      h += '<h3>Your two skills this game</h3><div class="dials">' + dial('Market calls', d.skill.market, 'var(--steel)', best.market) + dial('Rival calls', d.skill.rivals, 'var(--cloth)', best.rivals) + '</div>';
+    }
+    h += '<h3>Debrief: the choices that mattered most</h3>';
+    if (!d || !d.done) h += '<p class="dim" id="dbProg" role="status">Replaying your game with different moves… quarter ' + ((d && d.next) || 1) + ' of ' + G.actual.length + '</p>';
     else if (!d.top.length) h += '<p>No single swap would have changed your result much. You played a tight game.</p>';
     else {
       for (const x of d.top) h += '<div class="lesson"><b>Quarter ' + x.round + '.</b> You chose <b>' + esc(E.describeMove(x.was)) + '</b>. Stronger: <b>' + esc(E.describeMove(x.better)) + '</b>, worth about <b class="up">+' + money(x.gain) + '</b> by the end.<br><span class="dim">' + WHY[x.better.t] + '</span></div>';
       h += '<p class="dim" style="font-size:12px">Each line replays the whole game with that one move swapped and your other moves kept. Rivals react to the change.</p>';
     }
-    return h + '<div class="foot"><button class="btn" data-act="board">Look at the board</button><button class="btn primary" data-act="new">Play again</button></div>';
+    if (G.copied) h += '<output class="shareline" aria-live="polite">' + esc(shareText()) + '</output>';
+    return h + '<div class="foot"><button class="btn" data-act="copy">' + (G.copied ? 'Copied ✓' : 'Copy result') + '</button><button class="btn" data-act="board">Look at the board</button><button class="btn primary" data-act="new">Play again</button></div>';
   }
   function runDebrief() {
     if (!G.debrief) G.debrief = { next: 1, best: [], done: false, top: [] };
@@ -1576,6 +1761,7 @@
         const min = Math.max(30, E.netWorth(G.state, 0) * 0.015), seen = {};
         d.top = d.best.filter((x) => x && x.gain >= min).sort((a, b) => b.gain - a.gain)
           .filter((x) => (seen[x.better.t] = (seen[x.better.t] || 0) + 1) <= 2).slice(0, 3); // at most 2 lessons of one kind
+        d.skill = skillScores(); saveBest(d.skill);
         d.done = true; save();
         if (G.view === 'final') renderModal();
         return;
@@ -1587,29 +1773,66 @@
     };
     setTimeout(tick, 30);
   }
+  let modalKey = '';
   function renderModal() {
     let h = '';
     if (G.view === 'start') h = startHtml();
-    else if (G.help) h = '<h2>How to play</h2>' + helpHtml() + '<div class="foot"><button class="btn" data-act="tutorial">Show the tutorial</button><button class="btn primary" data-act="close">Got it</button></div>';
+    else if (G.help) h = '<h2 id="dlgT">How to play</h2>' + helpHtml() + '<div class="foot"><button class="btn" data-act="tutorial">Show the tutorial</button><button class="btn primary" data-act="close">Got it</button></div>';
     else if (G.view === 'reveal') h = revealHtml();
     else if (G.view === 'report') h = reportHtml();
     else if (G.view === 'final') h = finalHtml();
-    $('modal').innerHTML = h ? '<div class="veil"><div class="modal">' + h + '</div></div>' : '';
+    const act = document.activeElement, ds = act && act.dataset ? act.dataset : {};
+    const keep = $('modal').contains(act) ? (ds.act ? '[data-act="' + ds.act + '"]' : ds.mode ? '[data-mode="' + ds.mode + '"]' : ds.diff ? '[data-diff="' + ds.diff + '"]' : '') : '';
+    $('modal').innerHTML = h ? '<div class="veil"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="dlgT" tabindex="-1">' + h + '</div></div>' : '';
+    const key = h ? G.view + '|' + (G.help ? 1 : 0) + '|' + (G.state ? G.state.round : 0) : '';
+    const box = $('modal').querySelector('.modal');
+    if (box) {
+      const el = (key === modalKey && keep && box.querySelector(keep)) || (key !== modalKey && (box.querySelector('.btn.primary') || box.querySelector('button') || box));
+      if (el) el.focus({ preventScroll: key === modalKey });
+    }
+    modalKey = key;
   }
   $('modal').addEventListener('click', (ev) => {
-    const b = ev.target.closest('button'); if (!b) return;
+    const b = ev.target.closest('button');
+    if (!b) { const rv = ev.target.closest('.reveal'); if (rv) rv.classList.add('now'); return; }
     if (b.dataset.start) return startGame(b.dataset.start);
+    if (b.dataset.mode || b.dataset.diff) {
+      const su = ensureSetup();
+      if (b.dataset.diff) su.difficulty = b.dataset.diff;
+      if (b.dataset.mode === 'daily') { su.mode = 'daily'; su.date = today(); su.seed = dailySeed(su.date); }
+      if (b.dataset.mode === 'random') { su.mode = 'random'; su.date = ''; su.seed = randSeed(); }
+      save(); return renderModal();
+    }
     const a = b.dataset.act;
+    if (a === 'copy') return copyResult();
     if (a === 'close') { G.help = false; if (G.view === 'start' && G.state) G.view = G.back || 'play'; }
     if (a === 'tutorial') { G.help = false; save(); render(); return tutStart(); }
     if (a === 'report') G.view = 'report';
     if (a === 'next') { G.view = G.state.over ? 'final' : 'play'; if (G.state.over) runDebrief(); }
     if (a === 'board') G.view = 'over';
-    if (a === 'new') { G.back = G.view; G.view = 'start'; }
+    if (a === 'new') { G.back = G.view; G.view = 'start'; G.setup = null; }
     save(); render();
   });
   $('bHelp').addEventListener('click', () => { if (G.view !== 'start' && !T) { G.help = true; renderModal(); } });
-  $('bNew').addEventListener('click', () => { if (G.view === 'start' || T) return; G.back = G.view; G.view = 'start'; renderModal(); });
+  $('bNew').addEventListener('click', () => { if (G.view === 'start' || T) return; G.back = G.view; G.view = 'start'; G.setup = null; renderModal(); });
+  document.addEventListener('keydown', (ev) => {
+    if (T && ev.key === 'Escape') return tutEnd();
+    const box = document.querySelector('#modal .modal'); if (!box) return;
+    if (ev.key === 'Escape') {
+      if (G.help || (G.view === 'start' && G.state)) { G.help = false; if (G.view === 'start') G.view = G.back || 'play'; save(); render(); }
+      else if (G.view === 'reveal') { G.view = 'report'; save(); render(); }
+      return;
+    }
+    if ((ev.key === 'Enter' || ev.key === ' ') && G.view === 'reveal' && !G.help && !ev.target.closest('button')) { ev.preventDefault(); G.view = 'report'; save(); render(); return; }
+    if (ev.key === 'Tab') {
+      const f = Array.prototype.filter.call(box.querySelectorAll('button, select, summary, [tabindex="0"]'), (el) => !el.disabled && el.offsetParent !== null);
+      if (!f.length) { ev.preventDefault(); return; }
+      const first = f[0], last = f[f.length - 1], cur = document.activeElement;
+      if (!box.contains(cur) || cur === box) { ev.preventDefault(); (ev.shiftKey ? last : first).focus(); }
+      else if (ev.shiftKey && cur === first) { ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && cur === last) { ev.preventDefault(); first.focus(); }
+    }
+  });
 
   // ---------- tutorial ----------
   const hops = 2, saved = C.output * hops * C.cart;
@@ -1617,34 +1840,44 @@
     { sel: '#hKpis', t: 'The goal', h: 'Be the <b>richest company</b> after ' + C.rounds + ' turns. Each turn is called a <b>quarter</b>. Your money is up here.' },
     { sel: '#map', t: 'A works is a factory', h: 'Each small square on the map is a <b>works</b> (a factory). One works makes <b>' + C.output + ' units every quarter</b>, and you sell them. A new works costs ' + money(C.worksCost) + ' and takes <b>' + C.buildDelay + ' quarters</b> to build.' },
     { sel: '#markets', t: 'Prices', h: 'Many units for sale makes a good <b>cheap</b>. Few makes it <b>dear</b>. The coloured bar is units for sale. The white line is the number of buyers. Bar past the line means too many goods.' },
-    { sel: '#map', t: 'Getting goods to market', h: 'Goods are sold at an <b>Exchange</b> (the gold diamonds). Every road hop on the way costs <b>' + k1(C.cart) + ' a unit</b>. The gold tag by each town shows your shipping cost from there.' },
-    { sel: '#map', t: 'What a line does', h: 'Lay a <b>line</b> on a road and your goods ride it <b>for free</b>. Example: ' + C.output + ' units × ' + hops + ' hops × ' + k1(C.cart) + ' = <b>' + money(saved) + ' saved every quarter</b>. Rivals who use your line pay you ' + k1(C.toll) + ' a unit.' },
-    { sel: '#dock', t: 'Your 2 secret moves', h: 'Each quarter you pick <b>2 moves</b> on these cards. Rivals pick theirs in secret too. Press <b>End quarter</b> and everyone\'s moves are shown at once.' },
-    { sel: '#news', t: 'The news', h: 'Headlines hint at what is coming and what rivals plan. About <b>' + Math.round(C.newsTruth * 10) + ' in 10 are true</b>. The rest are wrong or planted lies.' },
-    { sel: '#rivals', t: 'Your rivals', h: '<b>The Cutter</b> drops prices where it has company. <b>The Copycat</b> builds whatever made the most profit. <b>The Raider</b> saves cash, then attacks the leader from quarter ' + C.raidRound + '.' },
-    { sel: '#hKpis', t: 'How you win', h: '<b>Net worth</b> = cash + works (' + money(C.worksValue) + ' each) + lines (' + money(C.lineValue) + ' each) + shares − debt. At the end, a debrief shows the moves that cost you most.' },
+    { sel: '#map', t: 'Roads and lines', h: 'Goods are sold at an <b>Exchange</b> (gold diamond). Each road hop costs <b>' + k1(C.cart) + ' a unit</b>. Lay a <b>line</b> on a road and your goods ride it free: ' + C.output + ' units × ' + hops + ' hops × ' + k1(C.cart) + ' = <b>' + money(saved) + ' saved every quarter</b>. Rivals pay you ' + k1(C.toll) + ' a unit to use it.' },
+    { sel: '#map', wait: 'build', t: 'Your turn: plan a works', h: '<b>Click any town that has an empty square.</b> That plans a new works there. It becomes one of your 2 secret moves.' },
+    { sel: '.side', t: 'News and rivals', h: 'Headlines hint at what is coming. About <b>' + Math.round(C.newsTruth * 10) + ' in 10 are true</b>. <b>The Cutter</b> drops prices. <b>The Copycat</b> builds whatever earned most. <b>The Raider</b> saves cash, then attacks the leader.' },
+    { sel: '#dock', wait: 'end', t: 'Your turn: end the quarter', h: 'Your move is on a card below. Use the buttons to change it or to add a second move. Then press <b>End quarter</b>. Everyone\'s moves are shown at once.' },
+    { sel: '#hKpis', t: 'How you win', h: '<b>Net worth</b> = cash + works (' + money(C.worksValue) + ' each) + lines (' + money(C.lineValue) + ' each) + shares − debt. At the end, a debrief shows the moves that cost you most. Good luck!' },
   ];
   function tutStart() { T = { i: 0 }; tutDraw(); }
   function tutEnd() { T = null; tutMark(); $('tut').innerHTML = ''; }
   function tutDraw() {
-    if (!T) return;
+    if (!T || T.hold) return;
     const st = STEPS[T.i], el = document.querySelector(st.sel);
     if (!el) return tutEnd();
-    const r = el.getBoundingClientRect(), pad = 5, W = innerWidth, H = innerHeight, bw = 340;
-    const hole = { x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: r.height + pad * 2 };
-    $('tut').innerHTML = '<div class="tveil"></div><div class="thole" style="left:' + hole.x + 'px;top:' + hole.y + 'px;width:' + hole.w + 'px;height:' + hole.h + 'px"></div>'
-      + '<div class="tbox" id="tbox" style="width:' + bw + 'px"><div class="tstep">Step ' + (T.i + 1) + ' of ' + STEPS.length + '</div><h4>' + st.t + '</h4><p>' + st.h + '</p><div class="tfoot"><button class="btn" data-t="skip">Skip</button><span style="flex:1"></span>'
-      + (T.i ? '<button class="btn" data-t="back">Back</button>' : '') + '<button class="btn primary" data-t="next">' + (T.i === STEPS.length - 1 ? 'Start playing' : 'Next') + '</button></div><i class="tarrow" id="tarrow"></i></div>';
-    const box = $('tbox'), bh = box.offsetHeight, gap = 14;
-    // put the callout on the side with the most room; it may cover dimmed parts of the screen
-    const room = { l: W - (hole.x + hole.w) - bw - gap, r: hole.x - bw - gap, t: H - (hole.y + hole.h) - bh - gap, b: hole.y - bh - gap };
-    const side = Object.keys(room).sort((p, q) => room[q] - room[p])[0];
-    let x = hole.x + hole.w / 2 - bw / 2, y = hole.y + hole.h / 2 - bh / 2;
-    if (side === 'l') x = hole.x + hole.w + gap; if (side === 'r') x = hole.x - gap - bw;
-    if (side === 't') y = hole.y + hole.h + gap; if (side === 'b') y = hole.y - gap - bh;
-    x = Math.max(10, Math.min(W - bw - 10, x)); y = Math.max(10, Math.min(H - bh - 10, y));
+    const narrow = innerWidth <= 900;
+    if (narrow) el.scrollIntoView({ block: 'start' });
+    const r = el.getBoundingClientRect(), pad = 5, W = innerWidth, H = innerHeight, gap = 14;
+    const hole = { x: r.left - pad, y: r.top - pad, w: r.width + pad * 2, h: Math.min(r.height, H) + pad * 2 };
+    const last = T.i === STEPS.length - 1;
+    $('tut').innerHTML = (st.wait ? '' : '<div class="tveil"></div>') + '<div class="thole" style="left:' + hole.x + 'px;top:' + hole.y + 'px;width:' + hole.w + 'px;height:' + hole.h + 'px"></div>'
+      + '<div class="tbox" id="tbox" role="dialog" aria-label="Tutorial step ' + (T.i + 1) + ' of ' + STEPS.length + ': ' + st.t + '"><div class="tstep">Step ' + (T.i + 1) + ' of ' + STEPS.length + '</div><h4>' + st.t + '</h4><p>' + st.h + '</p><div class="tfoot"><button class="btn" data-t="skip" aria-label="Skip the tutorial">Skip all</button><span style="flex:1"></span>'
+      + (T.i ? '<button class="btn" data-t="back">Back</button>' : '') + '<button class="btn' + (st.wait ? '' : ' primary') + '" data-t="next">' + (last ? 'Start playing' : st.wait ? 'Skip step' : 'Next') + '</button></div><i class="tarrow" id="tarrow"></i></div>';
+    const box = $('tbox');
+    let bw = Math.min(340, W - 20), side = 'n';
+    box.style.width = bw + 'px';
+    let bh = box.offsetHeight, x, y;
+    if (narrow) { x = 10; y = hole.y + hole.h / 2 > H / 2 ? 10 : H - bh - 84; }
+    else {
+      // room on each side of the spotlight; side boxes may shrink so they never sit on the spotlight
+      const room = { t: H - (hole.y + hole.h) - gap - 10, b: hole.y - gap - 10, l: W - (hole.x + hole.w) - gap - 10, r: hole.x - gap - 10 };
+      if (room.t >= bh) side = 't'; else if (room.b >= bh) side = 'b';
+      else if (Math.max(room.l, room.r) >= 240) { side = room.l >= room.r ? 'l' : 'r'; bw = Math.min(340, room[side]); box.style.width = bw + 'px'; bh = box.offsetHeight; }
+      x = hole.x + hole.w / 2 - bw / 2; y = hole.y + hole.h / 2 - bh / 2;
+      if (side === 'l') x = hole.x + hole.w + gap; if (side === 'r') x = hole.x - gap - bw;
+      if (side === 't') y = hole.y + hole.h + gap; if (side === 'b') y = hole.y - gap - bh;
+      x = Math.max(10, Math.min(W - bw - 10, x)); y = Math.max(10, Math.min(H - bh - 10, y));
+    }
     box.style.left = x + 'px'; box.style.top = y + 'px';
-    $('tarrow').className = 'tarrow ' + (room[side] < -30 ? 'n' : side);
+    $('tarrow').className = 'tarrow ' + side;
+    const nb = box.querySelector('[data-t="next"]'); if (nb && !st.wait) nb.focus({ preventScroll: true });
   }
   $('tut').addEventListener('click', (ev) => {
     const b = ev.target.closest('button'); if (!b || !T) return;
@@ -1653,19 +1886,22 @@
     if (b.dataset.t === 'next') { if (T.i === STEPS.length - 1) return tutEnd(); T.i++; }
     tutDraw();
   });
-  $('bTut').addEventListener('click', () => { if (G.state && G.view === 'play' && !G.help) tutStart(); else if (G.state && G.view === 'over') tutStart(); });
+  $('bTut').addEventListener('click', () => { if (G.state && (G.view === 'play' || G.view === 'over') && !G.help) tutStart(); });
   window.addEventListener('resize', tutDraw);
-  document.addEventListener('keydown', (ev) => { if (T && ev.key === 'Escape') tutEnd(); });
 
   function render() {
     renderHeader();
     if (G.state) { renderMap(); renderNews(); renderMarkets(); renderRivals(); renderDock(); }
     renderModal();
+    if (T && T.hold && G.view === 'play') { T.hold = false; T.i = STEPS.length - 1; tutDraw(); }
+    else if (T && T.hold && G.state && G.state.over) tutEnd();
   }
 
   G = load() || { view: 'start', state: null };
   G.help = false;
   if (G.picks && G.active === undefined) G.active = 0;
+  G.copied = false;
+  if (G.state) meta();
   if (G.view === 'final') { if (G.debrief && !G.debrief.done) G.debrief = null; runDebrief(); }
   render();
   if (G.state && G.view === 'play' && !tutDone()) tutStart();
