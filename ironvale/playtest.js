@@ -121,6 +121,8 @@ async function endQuarter(pg) {
   ok(didEnd && /Quarter 2/.test(await pg.textContent('#hTrack .lab')), 'tutorial: ending the quarter moved the game on');
   await pg.reload();
   ok(!(await pg.$('#tbox')), 'tutorial does not come back after a reload');
+  // the one-off tips have their own test below; keep them out of the way of this long game
+  await pg.evaluate(() => localStorage.setItem('ironvale-tutorial-v1', 'done|*')); await pg.reload();
   await pg.click('#bTut'); await pg.waitForSelector('#tbox'); await pg.click('[data-t="skip"]');
   ok(!(await pg.$('#tbox')), 'tutorial can be replayed and skipped');
 
@@ -146,26 +148,44 @@ async function endQuarter(pg) {
   // quarters 3-12 with a mix of moves
   const plan = [
     [['price', 'steel', 'high'], ['loan', 'take']],
-    [['build', 'cloth'], ['pass']],
+    [['build', 'cloth'], ['BID', 100]],
     [['ads', 'steel'], ['price', 'steel', 'med']],
     [['poach', 1], ['shares', 2]],
     [['build', 'steel'], ['MAPEDGE', 2]],
     [['price', 'steel', 'low'], ['shares', 3]],
     [['loan', 'repay'], ['shares', 2]],
     [['shares', 1], ['shares', 3]],
-    [['shares', 2], ['poach', 3]],
+    [['shares', 2], ['sell']],
     [['shares', 1], ['shares', 2]],
   ];
+  let sawLedger = false, sawBid = false, sawSell = false;
   for (let r = 3; r <= 12; r++) {
     for (let i = 0; i < 2; i++) {
       const p = plan[r - 3][i];
       try {
         await pg.click(slot(i) + ' .mvh');
-        if (p[0] === 'MAPEDGE') await pg.click(`[data-edge="${p[1]}"]`, { force: true }); else await setMove(pg, i, ...p);
+        if (p[0] === 'MAPEDGE') await pg.click(`[data-edge="${p[1]}"]`, { force: true });
+        else if (p[0] === 'BID') { // a bid on the build in the other card: the cost on the card must go up by the bid
+          await pg.selectOption(`${slot(0)} select[data-k="bid"]`, String(p[1]));
+          sawBid = /400k/.test(await pg.textContent(`${slot(0)} .cost`)) && /Bid/.test(await pg.textContent(`${slot(0)} .ctx`));
+        } else await setMove(pg, i, ...p);
+        if (p[0] === 'sell') sawSell = /^Sell /.test(await pg.textContent(`${slot(i)} .sum`)) && /\+\$150k/.test(await pg.textContent(`${slot(i)} .cost`));
       } catch (e) { console.log('     (Q' + r + ' move ' + (i + 1) + ' not available: ' + p.join(' ') + ')'); }
     }
     if (r === 3 || r === 7 || r === 11) {
-      for (const [w, h] of LAPTOPS) { await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(300); await fit(pg, `quarter ${r} at ${w}x${h}`); if (r === 7) await textSize(pg, `${w}x${h}`); if (r === 7 && w === 1280) await shot(pg, 'laptop-small'); }
+      for (const [w, h] of LAPTOPS) {
+        await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(300); await fit(pg, `quarter ${r} at ${w}x${h}`);
+        const side = await pg.evaluate(() => {
+          const ul = document.querySelector('#news ul').getBoundingClientRect(), li = Array.from(document.querySelectorAll('#news li'));
+          const cut = li.filter((x) => x.getBoundingClientRect().bottom > ul.bottom + 1).length;
+          const svg = document.querySelector('#map svg.board'), k = svg.getScreenCTM().a;
+          let min = 99; svg.querySelectorAll('text').forEach((t) => { min = Math.min(min, parseFloat(getComputedStyle(t).fontSize) * k); });
+          return { n: li.length, cut, fade: document.getElementById('news').classList.contains('more'), mapText: min };
+        });
+        ok(side.cut === 0 || side.fade, `news at ${w}x${h}: ${side.n} lines, ` + (side.cut ? side.cut + ' below the fold with a "more" fade (scrolls inside the panel)' : 'all in view'));
+        ok(side.mapText >= 10.9, `map labels at ${w}x${h} are at least 11px on screen (smallest ${side.mapText.toFixed(1)}px)`);
+        if (r === 7) await textSize(pg, `${w}x${h}`); if (r === 7 && w === 1280) await shot(pg, 'laptop-small');
+      }
       await pg.setViewportSize({ width: 1440, height: 800 });
     }
     if (r === 7) { await pg.waitForTimeout(900); await shot(pg, 'laptop-main'); }
@@ -174,9 +194,13 @@ async function endQuarter(pg) {
     await pg.waitForSelector('.reveal');
     if (r === 4) { await pg.click('.reveal h2'); await shot(pg, 'reveal'); }
     await pg.click('button[data-act="report"]');
+    if (await pg.$('.ledger .tot')) sawLedger = true;
     if (r === 9) { await shot(pg, 'report'); await pg.reload(); ok(/Quarter 9 report/.test(await pg.textContent('.modal h2')), 'refresh on the report keeps it'); }
     await pg.click('button[data-act="next"]');
   }
+  ok(sawBid, 'a bid on a build raises the cost on the card and the card explains bidding');
+  ok(sawSell, 'a works can be put up for sale and the card shows the cash');
+  ok(sawLedger, 'the report shows the money in / money out books');
   await pg.waitForFunction(() => !document.getElementById('dbProg'), null, { timeout: 120000 });
   ok(await pg.$$eval('.dial', (d) => d.length) === 2, 'debrief shows the two skill scores');
   ok(/Best so far/.test(await pg.textContent('.dials')), 'best score so far is shown');
@@ -211,6 +235,51 @@ async function endQuarter(pg) {
   await pg.click('[data-town="sootholm"] circle', { force: true });
   await endQuarter(pg);
   ok(/Quarter 2/.test(await pg.textContent('#hTrack .lab')) && !pg.errs.length, 'old-shape save plays on with no errors' + (pg.errs.length ? ': ' + pg.errs[0] : ''));
+  await pg.close();
+
+  // ---------- 2b. a save from before the rules changed gets a friendly fresh start ----------
+  pg = await newPage(browser, 1440, 800);
+  await pg.addInitScript(() => { if (!localStorage.getItem('ironvale-save-v1')) localStorage.setItem('ironvale-save-v1', JSON.stringify({ view: 'play', state: { v: 1, round: 4, companies: [] }, picks: [], snaps: [], actual: [] })); });
+  await pg.goto(URL);
+  await pg.waitForSelector('.modal');
+  ok(/new rules/.test((await pg.textContent('.notice').catch(() => '')) || '') && !pg.errs.length, 'a save from the old rules gives a plain "fresh start" notice, no errors');
+  await pg.close();
+
+  // ---------- 2c. one-off tips ----------
+  pg = await newPage(browser, 1280, 680);
+  await pg.addInitScript(() => { if (!localStorage.getItem('ironvale-tutorial-v1')) localStorage.setItem('ironvale-tutorial-v1', 'done'); });
+  await pg.goto(URL);
+  await pg.click('button[data-start="coal"]');
+  ok(!(await pg.$('#tipbox')), 'no tip until something new comes up');
+  await pg.click(`${slot(0)} [data-type="build"]`);
+  await pg.waitForSelector('#tipbox');
+  ok(/Bidding/.test(await pg.textContent('#tipbox h5')), 'first build shows the bidding tip');
+  await pg.waitForTimeout(450); // let it settle
+  const tb = await pg.evaluate(() => { const q = document.getElementById('tipbox').getBoundingClientRect(), d = document.querySelector('.mv.active').getBoundingClientRect(); return { on: q.left >= 0 && q.top >= 0 && q.right <= innerWidth && q.bottom <= innerHeight, clear: q.bottom <= d.top || q.top >= d.bottom }; });
+  ok(tb.on && tb.clear, 'the tip is on screen and does not cover the controls it talks about');
+  await pg.click('[data-tip]');
+  await pg.selectOption(`${slot(0)} select[data-k="b"]`, { index: 0 }); await pg.click(`${slot(0)} button[data-a="glass"]`);
+  await pg.waitForSelector('#tipbox');
+  ok(/Skill/.test(await pg.textContent('#tipbox h5')), 'building a new good shows the skill tip');
+  await pg.keyboard.press('Escape');
+  ok(!(await pg.$('#tipbox')), 'Esc closes a tip');
+  await pg.reload();
+  await pg.click(`${slot(0)} [data-type="build"]`); await pg.waitForTimeout(200);
+  ok(!(await pg.$('#tipbox')), 'tips already seen do not come back');
+  await pg.click(`${slot(1)} [data-type="sell"]`); await pg.waitForSelector('#tipbox');
+  ok(/Selling/.test(await pg.textContent('#tipbox h5')), 'first sell shows the selling tip');
+  await pg.click('[data-tip]');
+  await pg.click(`${slot(1)} [data-type="pass"]`);
+  await pg.click(`${slot(0)} [data-type="price"]`); await pg.click(`${slot(0)} button[data-b="high"]`);
+  await endQuarter(pg); await pg.click(`${slot(0)} [data-type="pass"]`); await endQuarter(pg);
+  await pg.waitForSelector('#tipbox');
+  ok(/Angry/.test(await pg.textContent('#tipbox h5')) && await pg.$('.mk.angry .anger') !== null, 'a High price brings the buyer anger meter and its tip');
+  await shot(pg, 'tip-anger');
+  await pg.click('[data-tip]');
+  await pg.click(`${slot(0)} [data-type="shares"]`); await endQuarter(pg);
+  await pg.waitForSelector('#tipbox');
+  ok(/Shares pay/.test(await pg.textContent('#tipbox h5')) && await pg.$('.rv .stake') !== null, 'owning shares shows your stake on the rival card and the dividend tip');
+  ok(!pg.errs.length, 'no console errors with tips' + (pg.errs.length ? ': ' + pg.errs.slice(0, 3).join(' | ') : ''));
   await pg.close();
 
   // ---------- 3. phone ----------
