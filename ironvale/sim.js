@@ -9,7 +9,7 @@ const names = [seat0 + ' (player seat)', 'Bramwell', 'Mimbury', 'Greaves'];
 const wins = [0, 0, 0, 0], last = [0, 0, 0, 0], net = [0, 0, 0, 0], bust = [0, 0, 0, 0], works = [0, 0, 0, 0];
 const t0 = Date.now();
 for (let i = 0; i < N; i++) {
-  const s = E.playGame('sim-' + i, ai);
+  const s = E.playGame('sim-' + i, ai, { difficulty: process.env.LEVEL }); // LEVEL=easy or hard to test a level
   const rk = s.final;
   wins[rk[0].id]++; last[rk[3].id]++;
   s.companies.forEach((c) => { net[c.id] += E.netWorth(s, c.id); if (c.bankrupt) bust[c.id]++; works[c.id] += c.works.length; });

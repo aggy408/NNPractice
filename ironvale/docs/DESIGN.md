@@ -17,35 +17,34 @@ You run a company in a made-up valley. After 12 quarters (turns), the company wi
 5. You get a report of what everyone did.
 
 ## Goods and prices
-There are four goods: coal, steel, cloth and glass.
+Each works makes 10 units a quarter. Markets start close to balance: about as many buyers as goods. Buyers grow over the game, at a pace that changes every game. Nobody is told the pace. You read it from the chart.
 
-| Good | Normal price | Buyers per quarter | Cost to make one |
-|---|---|---|---|
-| Coal | $9k | 28, plus 2 for each steel, cloth or glass works | $4k |
-| Steel | $20k | 40 | $8k |
-| Cloth | $12k | 48 | $5k |
-| Glass | $15k | 42 | $6.5k |
+| Good | Normal price | Cost to make | How its buyers behave | Price swings |
+|---|---|---|---|---|
+| Coal | $13.2k | $4k | Follows the factories: few buyers of its own, but every steel, cloth and glass works burns 2 coal | Gentle |
+| Steel | $17k | $8k | Boom and bust: buyers come in waves | Hard |
+| Cloth | $15.5k | $5k | Steady grower | Gentle |
+| Glass | $15k | $6.5k | Late bloomer: quiet, then buyers pour in some time mid-game | Medium |
 
-- **Many units for sale means a low price. Few means a high price.**
-- The price can go as low as half the normal price and as high as one and a half times.
-- Steel, cloth and glass works each burn 2 coal a quarter. So more factories push the coal price up.
+- More goods than buyers pushes the price down. Fewer pushes it up.
+- **Buyers shop on price.** When there are not enough buyers for everyone, Low sellers sell first, then Medium, then High. So a rival's price cut in your good takes your sales. About 3 in 10 buyers are loyal and split by size.
+- **Buyer anger.** Each quarter at a High price angers your buyers (putting a price up adds 1 more). Each anger point leaves 6% of your goods unsold, up to 30%. A Medium price heals 1 a quarter, Low heals 2, ads heal 2.
+- **Skill.** You start skilled at your first good. A new good costs 15% more to make. Each quarter you make a good you get better, down to 15% cheaper as a master. A steel maker cannot make cloth as cheaply as a cloth maker.
 
 ## The moves
 
-| Move | Cost | What it does |
-|---|---|---|
-| Build a works (factory) | $300k | Makes 10 units a quarter. Opens 2 quarters later. |
-| Lay a line | $130k | Works at once. Your goods ride free on it. Rivals pay you $1.2k a unit. It counts as $100k at the end. |
-| Set price | Free | Low, medium or high for one good. Stays until you change it. |
-| Buy ads | $60k | Buyers pay you 8% more this quarter and 4% more next. You sell first in a glut. |
-| Loan | Free | Borrow or repay $200k. Limit $600k. Interest is 4% a quarter. |
-| Poach staff | $80k | One rival makes 30% less next quarter. You make 20% more. |
-| Buy shares | 5% of the rival's worth, plus 10% | You own 5% of that rival. Limit 20% each. |
+| Move | Cost | What it does | The catch |
+|---|---|---|---|
+| Build a works | $300k | Makes 10 units a quarter. Opens 2 quarters later. You can add a bid. | A new good costs more to make. Too many works flood the market. Upkeep rises with each works. |
+| Sell a works | +$150k | Closes one running works. Its upkeep stops and the site is free. | It counted as $200k, and it stops earning. |
+| Lay a line | $130k | Works at once. Your goods ride free. Rivals pay $1.2k a unit. Counts as $100k at the end. | Earns nothing if no goods use that road. |
+| Set price | Free | Low, medium or high for one good. | High angers buyers. Low earns less a unit. |
+| Buy ads | $60k | Buyers pay 8% more now and 4% more next quarter. You sell first in a glut. Calms 2 anger. | It wears off. |
+| Loan | Free | Borrow or repay $200k. Limit $600k. | 4% interest every quarter. |
+| Poach staff | $80k | One rival makes 30% less next quarter. You make 20% more. | Extra goods are wasted in a glut. |
+| Buy shares | 5% of the rival's worth, plus 10% | You get a cut of their profit every quarter, and 5% of their worth at the end. At 15% you get a board seat: a true headline about their plans every quarter. | You lose money if they shrink. |
 
-**Price levels**
-- **Low:** 15% under the market price. Sells first when there are too many goods.
-- **Medium:** the market price.
-- **High:** 15% over. Earns more when goods are scarce, sells last in a glut.
+**Bidding for sites.** If more companies want a town than it has free sites in one quarter, it is a bidding war. The highest bids win and pay their bid on top of the $300k. If nobody else wanted the site, your bid costs nothing.
 
 ## The map
 - There are 9 towns joined by 13 roads.
@@ -59,18 +58,40 @@ There are four goods: coal, steel, cloth and glass.
 - Each quarter you pay $40k overhead and $15k for each running works.
 - If you run out of cash you are forced to borrow. If you are already at the loan limit, you go bankrupt and are out.
 
-## Shocks and news
-Some quarters bring a shock:
+## Shocks, politics and news
+About 6 in 10 quarters bring one event.
 
-| Shock | What happens |
+| Event | What happens |
 |---|---|
 | Boom | One good gets 40% more buyers for 2 quarters. |
 | Slump | Every good gets 25% fewer buyers for 2 quarters. |
 | Strike | One good's output drops 40% for 1 quarter. |
 | Floods | Plain roads cost double for 1 quarter. Lines are fine. |
 | Rate rise | Loan interest goes up 2 points for the rest of the game. |
+| Shipping lanes cut | One Exchange is closed for 1 quarter. All goods must reach the other one. |
+| Civil unrest | Works in one town make half as much for 2 quarters. |
+| Sales tax | The council takes 15% of all sales of one good for 2 quarters. |
+| Windfall tax | The richest company pays 10% of its cash. |
 
-Each quarter shows 2 or 3 headlines. One hints at next quarter's shock. The others hint at what rivals are doing right now. **About 7 in 10 are true.** The report tells you which ones were.
+Each quarter shows up to 4 headlines, worded differently every time:
+- one hints at next quarter's event,
+- one is a market tip: which good will gain or lose buyers next quarter,
+- up to two hint at what rivals are doing right now.
+
+**About 7 in 10 are true** on Normal. The report tells you which ones were.
+
+## Difficulty
+
+| Level | True headlines | Rivals start with | Rivals |
+|---|---|---|---|
+| Easy | 85% | $900k | Make more mistakes and do not read the market trend. |
+| Normal | 70% | $1,000k | Read the trend from the buyers so far, like you. |
+| Hard | 55% | $1,150k | Rarely slip and read the market perfectly. |
+
+The same simple bot wins about 70% on Easy, 29% on Normal and 17% on Hard.
+
+## The valley
+The roads and the two Exchanges stay put. Every game shuffles which town makes what cheaply and how many sites each town has. Computer players spread out instead of all opening at an Exchange town.
 
 ## The rivals and how to read them
 
@@ -90,18 +111,8 @@ Rivals have no fixed roles. Each game, every rival gets a new style: **two thing
 
 - Styles are hidden during play. The rivals panel shows what each rival has done so far. The final screen shows the true styles.
 - Every rival still weighs each move by what it is worth, so it plays sensibly. Its style and its mood that quarter tilt the choice.
-- How to use it: a price cutter will crash a good you share, so sell elsewhere. A copier floods last quarter's best good 2 quarters later. A poacher goes for the leader, so do not lead too early.
-
-## Every move has a catch
-
-| Move | Benefit | Catch |
-|---|---|---|
-| Works | Earns all game. Each extra works of one good makes it 5% cheaper to make (up to 15%). | Too many of one good and a glut hurts more. |
-| Line | Free shipping, tolls of $1.2k a unit, counts as $100k at the end. | Earns nothing if no goods use that road. |
-| Ads | Buyers pay 8% more now and 4% more next quarter. First to sell in a glut. | Wears off. Only pays if you sell a lot. |
-| Poach | You make 20% more next quarter. The rival makes 30% less. | Extra goods are wasted in a glut. |
-| Shares | Worth 5% of the rival at the end. | You pay 10% over, so you lose unless they grow. |
-| Loan | Cash now. | Interest every quarter. |
+- You cannot win by ignoring them. A bot that never looks at rivals wins 2 to 6 games in 100.
+- How to use it: a price cutter will take your buyers in a good you share, so match it or sell elsewhere. A copier floods last quarter's best good 2 quarters later. A poacher goes for the leader, so do not lead too early.
 
 ## How net worth is counted
 Net worth = cash + $200k for each works + $100k for each line + the value of your shares − debt.

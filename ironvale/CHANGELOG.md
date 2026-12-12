@@ -7,6 +7,20 @@ Done so far:
 - Lines are worth more: tolls $1.2k a unit (was $0.8k), $100k at the end (was $80k).
 - Every move has a benefit and a catch. Ads add a price premium, poaching boosts you 20%, shares cost 10% over, and more works of one good make it cheaper to make.
 - Rivals have no fixed roles. Each gets a new hidden style every game, shown at the end.
+- Markets start near balance. Buyers grow over the game. Each good behaves differently (coal follows the factories, steel booms and busts, cloth is steady, glass blooms late).
+- Buyers shop on price: Low sellers sell first. A rival's price cut takes your sales.
+- A High price angers buyers, so it only pays for a quarter or two.
+- Skill: you make your home good cheaper than a newcomer can, and you get better with practice.
+- Upkeep rises with every works you run.
+- New move: sell a works for $150k.
+- Bidding wars for contested sites.
+- A different valley every game.
+- Politics and economy events: shipping lanes cut, civil unrest, sales tax, windfall tax.
+- Shares pay dividends, and 15% buys a board seat with true inside news.
+- Ads also calm angry buyers.
+- Difficulty levels are real: Easy, Normal and Hard change the news, the rivals and their cash.
+- News is worded differently every time and includes market tips.
+- The report shows the full cost breakdown again.
 
 Still to do:
 - More randomness: buyers drift each quarter, a different valley each game, new shocks.

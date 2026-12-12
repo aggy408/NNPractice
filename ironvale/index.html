@@ -136,7 +136,7 @@
   .mvh .n { font: 700 9.5px var(--display); letter-spacing: 2px; color: var(--brass); text-transform: uppercase; }
   .mvh .sum { font: 700 15px/1.15 var(--display); letter-spacing: .4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mvh .cost { font: 700 14px var(--display); padding: 2px 9px; border-radius: 7px; background: #10141a; border: 1px solid #323d4f; white-space: nowrap; }
-  .types { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 6px; }
+  .types { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-bottom: 6px; }
   .tb { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 4px 0 3px; border-radius: 8px; background: #1b222e; border: 1px solid #2f3a4b; transition: transform .1s, background .12s, border-color .12s; min-width: 0; }
   .tb .ic { font-size: 16px; } .tb span { font: 700 9.5px var(--display); letter-spacing: .6px; text-transform: uppercase; } .tb em { font: 600 8.5px -apple-system, Arial, sans-serif; font-style: normal; color: var(--brass); height: 11px; }
   .tb:hover:not(:disabled) { background: #263042; border-color: #57657c; transform: translateY(-1px); } .tb:active:not(:disabled) { transform: translateY(1px); }
@@ -282,7 +282,7 @@
     #map { order: 1; height: auto; overflow-x: auto; flex: none; } #map svg.board { position: static; width: 640px; height: 594px; display: block; } .maphint { display: none; } .legend { position: static; border-radius: 0; flex-wrap: wrap; }
     #dock { order: 2; display: flex; flex-direction: column; } .side { order: 3; } #markets { order: 4; } .panel { overflow: visible; }
     .mk { flex: none; } .chart { height: 64px; flex: none; }
-    .types { grid-template-columns: repeat(4, 1fr); } .tb { min-height: 50px; justify-content: center; } .ob, select { height: 44px; font-size: 13px; } .opts { height: auto; flex-wrap: wrap; } .why div { white-space: normal; } .mv.active { transform: none; } .mvh .sum { white-space: normal; }
+    .types { grid-template-columns: repeat(5, 1fr); } .tb { min-height: 50px; justify-content: center; } .ob, select { height: 44px; font-size: 13px; } .opts { height: auto; flex-wrap: wrap; } .why div { white-space: normal; } .mv.active { transform: none; } .mvh .sum { white-space: normal; }
     .endbox { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; flex-direction: row; align-items: stretch; padding: 8px 10px; background: rgba(11,14,19,.96); border-top: 1px solid var(--line); }
     .endbox .budget { flex-direction: column; justify-content: center; } .endbox .order { display: none; }
     #bEnd, #bFinal { min-height: 56px; margin-bottom: 5px; flex-direction: row; gap: 8px; } .overbox { min-height: 60px; }
@@ -323,28 +323,37 @@
 
   const CFG = {
     rounds: 12, startCash: 1000,
-    worksCost: 300, worksValue: 200, buildDelay: 2, output: 10,
-    overhead: 40, upkeep: 15, coalUse: 2, specDiscount: 0.15,
+    worksCost: 300, worksValue: 200, sellValue: 150, buildDelay: 2, output: 10,
+    overhead: 40, upkeep: 15, upkeepStep: 4, coalUse: 2, specDiscount: 0.15,
     lineCost: 130, lineValue: 100, cart: 2.0, toll: 1.2,
     maxDebt: 600, loanStep: 200, rate: 0.04, rateRise: 0.02,
     adsCost: 60, adsMult: [1, 1.25, 1.5], adsPrem: [0, 0.04, 0.08],
     poachCost: 80, poachCut: 0.3, poachCap: 0.5, poachBoost: 0.2,
     shareBlock: 0.05, maxShare: 0.2, minSharePrice: 20, sharePremium: 0.1,
-    knowStep: 0.05, knowCap: 0.15,
-    elasticity: 0.8, priceLo: 0.5, priceHi: 1.5, glutCap: 1.15,
+    angerCut: 0.06, angerMax: 5, adsCalm: 2,       // angry buyers: each point leaves 6% of your goods unsold
+    dividend: 0.5, boardSeat: 0.15,                 // shareholders get half the profit for their stake; 15% buys a board seat
+    levels: {
+      easy:   { name: 'Easy',   truth: 0.85, noise: 0.2,  rivalCash: 900,  sight: 'now' },
+      normal: { name: 'Normal', truth: 0.7,  noise: 0.08, rivalCash: 1000, sight: 'trend' },
+      hard:   { name: 'Hard',   truth: 0.55, noise: 0.02, rivalCash: 1150, sight: 'true' },
+    },
+    skillStart: 0.15, skillStep: 0.05, skillHome: 3, skillMax: 6, skillGain: 0.5, maxBid: 150,
+    elasticity: 0.8, priceLo: 0.5, priceHi: 1.5, glutCap: 1.15, loyal: 0.3,
     lowDrag: 0.08, highLift: 0.04,
     tier: { low: { p: 0.85, m: 1.45 }, med: { p: 1.0, m: 1.15 }, high: { p: 1.15, m: 0.9 } },
-    shockOdds: { boom: 0.14, slump: 0.09, strike: 0.09, rate: 0.07, flood: 0.08 },
+    shockOdds: { boom: 0.12, slump: 0.07, strike: 0.07, rate: 0.05, flood: 0.06, blockade: 0.07, unrest: 0.07, tariff: 0.06, windfall: 0.05 },
+    unrestMult: 0.5, tariffRate: 0.15, windfallRate: 0.1,
     boomMult: 1.4, slumpMult: 0.75, strikeMult: 0.6, floodMult: 2,
-    newsTruth: 0.7, aiNoise: 0.08,
+    newsTruth: 0.7, aiNoise: 0.08, aiCrowd: 1.3,
   };
 
   const GOODS = ['coal', 'steel', 'cloth', 'glass'];
   const GOOD = {
-    coal:  { name: 'Coal',  base: 9,  demand: 28, cost: 4 },
-    steel: { name: 'Steel', base: 20, demand: 40, cost: 8 },
-    cloth: { name: 'Cloth', base: 12, demand: 48, cost: 5 },
-    glass: { name: 'Glass', base: 15, demand: 42, cost: 6.5 },
+    // elastic: how hard the price swings when buyers and goods are out of step.
+    coal:  { name: 'Coal',  base: 13.2, cost: 4,   elastic: 0.7, kind: 'Follows the factories', tip: 'Few buyers of its own. Every steel, cloth and glass works burns coal, so coal sells when others build.' },
+    steel: { name: 'Steel', base: 17, cost: 8,   elastic: 1.1, kind: 'Boom and bust', tip: 'Buyers come in waves. The price swings hard both ways.' },
+    cloth: { name: 'Cloth', base: 15.5, cost: 5,   elastic: 0.6, kind: 'Steady grower', tip: 'Buyers grow a little every quarter. The price moves gently.' },
+    glass: { name: 'Glass', base: 15, cost: 6.5, elastic: 0.9, kind: 'Late bloomer', tip: 'Quiet at first. Then buyers arrive fast, some time in the middle of the game.' },
   };
 
   // An invented valley. Exchanges are where goods are sold.
@@ -368,6 +377,23 @@
     ['cinderby', 'varnsey'],
   ];
   const START_TOWN = { coal: 'sootholm', steel: 'anvilton', cloth: 'loomstead', glass: 'glazebrook' };
+  // A different valley each game: which town makes what cheaply, and how many sites it has.
+  // The roads and the two Exchanges stay put. opts.classic keeps the first map (used by tests).
+  function rollValley(seed) {
+    const R = rng(seed, 'valley'), specs = shuffle(R, TOWNS.map((t) => t.spec)), spec = {}, slots = {};
+    const ex = TOWNS.filter((t) => t.exchange).map((t) => t.i);
+    // the two Exchanges never share a cheap good, so every good has a cheap town away from them
+    if (specs[ex[0]] && specs[ex[0]] === specs[ex[1]]) { const j = specs.findIndex((x, i) => ex.indexOf(i) < 0 && x !== specs[ex[0]]); const t = specs[ex[1]]; specs[ex[1]] = specs[j]; specs[j] = t; }
+    TOWNS.forEach((t, i) => { spec[t.id] = specs[i]; slots[t.id] = t.exchange ? 1 + Math.floor(R() * 2) : 2 + Math.floor(R() * 3); });
+    return { spec, slots };
+  }
+  const townSpec = (s, id) => (s && s.valley ? s.valley.spec[id] : TOWN[id].spec);
+  const townSlots = (s, id) => (s && s.valley ? s.valley.slots[id] : TOWN[id].slots);
+  function startTown(valley, good) {
+    if (!valley) return START_TOWN[good];
+    const t = TOWNS.find((x) => !x.exchange && valley.spec[x.id] === good) || TOWNS.find((x) => valley.spec[x.id] === good);
+    return t.id;
+  }
 
   const CO = [
     { id: 0, name: 'You', short: 'You', habit: '', color: '#e8b04a' },
@@ -422,6 +448,31 @@
     for (let i = 0; i < 3; i++) out[i + 1] = { love: [keys[i * 2], keys[i * 2 + 1]], hate: keys[6 + i], sly: R() < 0.5, raidFrom: 3 + Math.floor(R() * 4) };
     return out;
   }
+  // Each game the four markets grow at their own pace. Nobody is told the numbers:
+  // players and computer players alike must read the trend from the buyers so far.
+  function rollMarkets(seed) {
+    const R = rng(seed, 'mkt'), u = (a, b) => a + (b - a) * R();
+    return { grow: { coal: u(0.8, 1.2), steel: u(0.8, 1.2), cloth: u(0.8, 1.2), glass: u(0.8, 1.2) }, phase: R() * 6, period: 5 + Math.floor(R() * 3), takeoff: 4 + Math.floor(R() * 4) };
+  }
+  // Buyers for one good in one quarter, before shocks and before coal burned by works.
+  function demandBase(s, g, round) {
+    const m = s.mkt, r = Math.max(0, round - 1), k = m.grow[g];
+    let d;
+    if (g === 'coal') d = 6 + 1.8 * r * k;
+    else if (g === 'cloth') d = 12 + 4.2 * r * k;
+    else if (g === 'steel') d = (12 + 3.6 * r * k) * (1 + 0.22 * Math.sin(2 * Math.PI * (r + m.phase) / m.period));
+    else d = 10.5 + 0.8 * r + (round > m.takeoff ? 5.5 * (round - m.takeoff) * k : 0);
+    return d * (1 + 0.06 * (2 * rng(s.seed, 'dem', g, round)() - 1));
+  }
+  // A guess at future buyers from the trend so far. This is all the computer players get.
+  function forecast(s, g, round, sight) {
+    if (sight === 'true') return demandBase(s, g, round); // hard rivals read the market perfectly
+    const now = demandBase(s, g, s.round), back = sight === 'now' ? 0 : Math.min(2, s.round - 1); // easy rivals ignore the trend
+    const slope = back ? (now - demandBase(s, g, s.round - back)) / back : 0;
+    return Math.max(4, now + slope * (round - s.round));
+  }
+  // Upkeep grows with size: each extra running works costs more to keep than the last.
+  const upkeepFor = (n) => n * (CFG.upkeep + CFG.upkeepStep * Math.max(0, n - 1));
   function traitText(s, cid) {
     const T = s.traits && s.traits[cid];
     if (!T || s.ai[cid] !== 'rival') return '';
@@ -435,7 +486,9 @@
       for (const type of Object.keys(CFG.shockOdds)) {
         if (x < CFG.shockOdds[type]) {
           const sh = { round, type };
-          if (type === 'boom' || type === 'strike') sh.good = pick(R, GOODS);
+          if (type === 'boom' || type === 'strike' || type === 'tariff') sh.good = pick(R, GOODS);
+          if (type === 'blockade') sh.town = pick(R, TOWNS.filter((t) => t.exchange)).id;
+          if (type === 'unrest') sh.town = pick(R, TOWNS.filter((t) => !t.exchange)).id;
           out.push(sh);
           break;
         }
@@ -452,15 +505,21 @@
     const rest = shuffle(R, GOODS.filter((g) => g !== playerGood));
     const startGood = [playerGood, rest[0], rest[1], rest[2]];
     const ai = opts.ai || { 0: 'human', 1: 'rival', 2: 'rival', 3: 'rival' };
+    const valley = opts.classic ? null : rollValley(seed);
+    const difficulty = CFG.levels[opts.difficulty] ? opts.difficulty : 'normal', L = CFG.levels[difficulty];
+    const cash0 = (id) => (ai[id] === 'rival' ? L.rivalCash : CFG.startCash);
+    const skill0 = (g) => { const k = { coal: 0, steel: 0, cloth: 0, glass: 0 }; k[g] = CFG.skillHome; return k; };
     const s = {
-      v: 2, seed, round: 1, over: false, ai, traits: rollTraits(seed),
+      v: 5, seed, round: 1, over: false, ai, traits: rollTraits(seed), mkt: rollMarkets(seed), valley, difficulty, newsTruth: L.truth,
       companies: CO.map((m) => ({
-        id: m.id, cash: CFG.startCash, debt: 0,
-        works: [{ good: startGood[m.id], town: START_TOWN[startGood[m.id]], ready: 1 }],
+        id: m.id, cash: cash0(m.id), debt: 0,
+        works: [{ good: startGood[m.id], town: startTown(valley, startGood[m.id]), ready: 1 }],
+        skill: skill0(startGood[m.id]),
         price: { coal: 'med', steel: 'med', cloth: 'med', glass: 'med' },
         ads: { coal: 0, steel: 0, cloth: 0, glass: 0 },
         poached: 0, poachNext: 0, boost: 0, boostNext: 0,
-        shares: {}, bankrupt: false, bankruptRound: null, prevBook: CFG.startCash + CFG.worksValue,
+        shares: {}, bankrupt: false, bankruptRound: null, prevBook: cash0(m.id) + CFG.worksValue,
+        anger: { coal: 0, steel: 0, cloth: 0, glass: 0 },
         lastMoves: [],
       })),
       lines: {},
@@ -476,7 +535,7 @@
 
   // ---------- conditions (shocks in force during a round) ----------
   function conditions(s, round) {
-    const c = { demand: {}, output: {}, cart: 1, rate: CFG.rate, notes: [] };
+    const c = { demand: {}, output: {}, town: {}, tax: {}, closed: null, windfall: false, cart: 1, rate: CFG.rate, notes: [] };
     GOODS.forEach((g) => { c.demand[g] = 1; c.output[g] = 1; });
     for (const sh of s.shocks) {
       if (sh.type === 'boom' && (round === sh.round || round === sh.round + 1)) c.demand[sh.good] *= CFG.boomMult;
@@ -484,6 +543,10 @@
       if (sh.type === 'strike' && round === sh.round) c.output[sh.good] *= CFG.strikeMult;
       if (sh.type === 'flood' && round === sh.round) c.cart *= CFG.floodMult;
       if (sh.type === 'rate' && round >= sh.round) c.rate += CFG.rateRise;
+      if (sh.type === 'blockade' && round === sh.round) c.closed = sh.town;
+      if (sh.type === 'unrest' && (round === sh.round || round === sh.round + 1)) c.town[sh.town] = (c.town[sh.town] || 1) * CFG.unrestMult;
+      if (sh.type === 'tariff' && (round === sh.round || round === sh.round + 1)) c.tax[sh.good] = CFG.tariffRate;
+      if (sh.type === 'windfall' && round === sh.round) c.windfall = true;
     }
     return c;
   }
@@ -500,20 +563,36 @@
     if (sh.type === 'strike') return 'Strike in the ' + GOOD[sh.good].name + ' trade: output down 40% this quarter.';
     if (sh.type === 'rate') return 'Rate rise: loan interest up 2 points for the rest of the game.';
     if (sh.type === 'flood') return 'Floods: cart roads cost double this quarter. Lines are fine.';
+    if (sh.type === 'blockade') return 'Shipping lanes cut: the Exchange at ' + TOWN[sh.town].name + ' is closed this quarter. All goods must reach the other Exchange.';
+    if (sh.type === 'unrest') return 'Civil unrest in ' + TOWN[sh.town].name + ': works there make half as much for 2 quarters.';
+    if (sh.type === 'tariff') return 'New law: the council takes 15% of all ' + GOOD[sh.good].name.toLowerCase() + ' sales for 2 quarters.';
+    if (sh.type === 'windfall') return 'Windfall tax: the richest company pays 10% of its cash to the council.';
     return '';
   }
 
   // ---------- map ----------
+  // Lasting effects the player can know for sure at the start of this quarter.
+  function activeNotes(s) {
+    const out = [];
+    for (const sh of s.shocks) {
+      if (sh.round + 1 !== s.round) continue;
+      if (sh.type === 'boom') out.push('The ' + GOOD[sh.good].name.toLowerCase() + ' boom lasts one more quarter.');
+      if (sh.type === 'slump') out.push('The slump lasts one more quarter.');
+      if (sh.type === 'unrest') out.push('Unrest in ' + TOWN[sh.town].name + ' lasts one more quarter: works there make half.');
+      if (sh.type === 'tariff') out.push('The 15% tax on ' + GOOD[sh.good].name.toLowerCase() + ' sales lasts one more quarter.');
+    }
+    return out;
+  }
   function usedSlots(s, townId) {
     let n = 0;
     for (const c of s.companies) if (!c.bankrupt) for (const w of c.works) if (w.town === townId) n++;
     return n;
   }
-  const freeSlots = (s, townId) => TOWN[townId].slots - usedSlots(s, townId);
+  const freeSlots = (s, townId) => townSlots(s, townId) - usedSlots(s, townId);
 
   // Cheapest way to an Exchange for one company. Own and public lines are free,
   // a rival's line costs a toll, a bare road costs cartage.
-  function route(s, cid, townId, cartMult, lines) {
+  function route(s, cid, townId, cartMult, lines, closed) {
     lines = lines || s.lines;
     const dist = {}, prev = {}, done = {};
     TOWNS.forEach((t) => { dist[t.id] = Infinity; });
@@ -523,7 +602,7 @@
       for (const t of TOWNS) if (!done[t.id] && dist[t.id] < Infinity && (u === null || dist[t.id] < dist[u])) u = t.id;
       if (u === null) break;
       done[u] = true;
-      if (TOWN[u].exchange) {
+      if (TOWN[u].exchange && u !== closed) {
         const edges = [];
         let cost = 0, x = u;
         while (prev[x]) { edges.push(prev[x].e); cost += prev[x].w; x = prev[x].from; }
@@ -540,9 +619,16 @@
     }
     return { cost: 0, edges: [], to: townId };
   }
-  // Know-how: every extra running works of the same good makes that good cheaper for you to make.
-  const knowHow = (n) => Math.min(CFG.knowCap, CFG.knowStep * Math.max(0, n - 1));
-  const prodCost = (good, townId) => GOOD[good].cost * (TOWN[townId].spec === good ? 1 - CFG.specDiscount : 1);
+  // Skill: a company is good at its home trade and clumsy at a new one. Every quarter
+  // it runs a works of a good, it gets a little better at that good.
+  // Making cost runs from +15% (new to it) down to -15% (master).
+  const skillOf = (c, g) => (c.skill && c.skill[g]) || 0;
+  const skillMult = (c, g, plus) => 1 + CFG.skillStart - CFG.skillStep * Math.min(CFG.skillMax, skillOf(c, g) + (plus || 0));
+  function skillName(c, g) {
+    const k = skillOf(c, g);
+    return k >= CFG.skillMax ? 'Master' : k >= CFG.skillHome ? 'Skilled' : k > 0 ? 'Learning' : 'New to it';
+  }
+  const prodCost = (good, townId, s) => GOOD[good].cost * (townSpec(s, townId) === good ? 1 - CFG.specDiscount : 1);
 
   // ---------- money ----------
   function book(s, cid) {
@@ -581,7 +667,7 @@
       for (const c of s.companies) {
         if (c.bankrupt) continue;
         let n = 0;
-        for (const w of c.works) if (w.good === g && w.ready <= round) n++;
+        for (const w of c.works) if (w.good === g && w.ready <= round) n += (cond.town && cond.town[w.town]) || 1; // unrest halves a town's works
         const pm = opts.future ? 1 : (1 - c.poached) * (1 + c.boost);
         const cap = n * CFG.output * cond.output[g] * pm;
         caps[c.id] = cap; S += cap;
@@ -589,24 +675,40 @@
         if (c.price[g] === 'high') highCap += cap;
       }
       if (opts.extra && opts.extra[g]) { caps.x = opts.extra[g]; S += opts.extra[g]; }
-      const D = GOOD[g].demand * cond.demand[g] + (g === 'coal' ? burners * CFG.coalUse : 0);
+      const D = (opts.dem ? opts.dem[g] : demandBase(s, g, round)) * cond.demand[g] + (g === 'coal' ? burners * CFG.coalUse : 0);
       let price = GOOD[g].base * CFG.priceHi;
       const sold = {}, rev = {};
       if (S > 0) {
         const t = D / S;
         const mood = 1 - CFG.lowDrag * (lowCap / S) + CFG.highLift * (highCap / S);
-        price = GOOD[g].base * clamp(Math.pow(t, CFG.elasticity) * mood, CFG.priceLo, CFG.priceHi);
-        let C = 0; const claim = {};
-        for (const id in caps) {
+        price = GOOD[g].base * clamp(Math.pow(t, GOOD[g].elastic) * mood, CFG.priceLo, CFG.priceHi);
+        // Who sells what. Some buyers are loyal and split by size. The rest shop on price:
+        // they buy from Low sellers first, then Medium, then High. So a rival's price
+        // cut in your good takes your sales whenever there are not enough buyers for all.
+        const ids = Object.keys(caps).filter((id) => caps[id] > 0), can = {}, wgt = {};
+        let canAll = 0;
+        for (const id of ids) {
           const c = s.companies[id];
-          const tier = c ? CFG.tier[c.price[g]] : CFG.tier.med;
-          const ads = c ? CFG.adsMult[c.ads[g]] : 1;
-          claim[id] = caps[id] * Math.min(1, t * tier.m * ads);
-          C += claim[id];
+          const calm = c && c.anger && !opts.future ? 1 - CFG.angerCut * c.anger[g] : 1; // angry buyers walk away
+          can[id] = caps[id] * calm; canAll += can[id];
+          wgt[id] = can[id] * (c ? CFG.adsMult[c.ads[g]] : 1);
+          sold[id] = 0;
         }
-        const k = C > D * CFG.glutCap ? (D * CFG.glutCap) / C : 1;
-        for (const id in caps) {
-          sold[id] = claim[id] * k;
+        let left = D;
+        const loyal = Math.min(1, (D * CFG.loyal) / Math.max(canAll, 1e-9));
+        for (const id of ids) { sold[id] = can[id] * loyal; left -= sold[id]; }
+        for (const level of ['low', 'med', 'high']) {
+          const grp = ids.filter((id) => (s.companies[id] ? s.companies[id].price[g] : 'med') === level);
+          // share out what is left among this tier, by size and ads, never above what each can sell
+          for (let pass = 0; pass < 3 && left > 1e-9; pass++) {
+            const open = grp.filter((id) => can[id] - sold[id] > 1e-9);
+            let W = 0; for (const id of open) W += wgt[id];
+            if (!open.length || W <= 0) break;
+            const pot = left;
+            for (const id of open) { const give = Math.min(can[id] - sold[id], pot * wgt[id] / W); sold[id] += give; left -= give; }
+          }
+        }
+        for (const id of ids) {
           const c = s.companies[id];
           rev[id] = sold[id] * price * (c ? CFG.tier[c.price[g]].p * (1 + CFG.adsPrem[c.ads[g]]) : 1);
         }
@@ -619,7 +721,8 @@
   // ---------- moves ----------
   function describeMove(m) {
     if (!m || m.t === 'pass') return 'Do nothing';
-    if (m.t === 'build') return 'Build ' + GOOD[m.good].name + ' works in ' + TOWN[m.town].name;
+    if (m.t === 'build') return 'Build ' + GOOD[m.good].name + ' works in ' + TOWN[m.town].name + (m.bid ? ' (bid +$' + m.bid + 'k)' : '');
+    if (m.t === 'sell') return 'Sell ' + GOOD[m.good].name + ' works in ' + TOWN[m.town].name;
     if (m.t === 'line') return 'Lay line ' + TOWN[EDGES[m.edge][0]].name + '–' + TOWN[EDGES[m.edge][1]].name;
     if (m.t === 'price') return 'Price ' + GOOD[m.good].name + ' ' + m.level;
     if (m.t === 'ads') return 'Advertise ' + GOOD[m.good].name;
@@ -631,7 +734,8 @@
   const sameMove = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
   // Checks a move and, if it is allowed, applies it to s (a private copy).
-  function applyMove(s, cid, m, sp) {
+  const bidOf = (m) => clamp(Math.round(+(m && m.bid) || 0), 0, CFG.maxBid);
+  function applyMove(s, cid, m, sp, ctx) {
     const c = s.companies[cid];
     if (!m || m.t === 'pass') return { ok: true };
     if (m.t === 'loan') {
@@ -645,11 +749,20 @@
     }
     if (m.t === 'build') {
       if (!GOOD[m.good] || !TOWN[m.town]) return { ok: false, why: 'bad move' };
-      if (c.cash < CFG.worksCost) return { ok: false, why: 'not enough cash' };
-      if (freeSlots(s, m.town) < 1) return { ok: false, why: 'no free site, a rival got there first' };
-      c.cash -= CFG.worksCost;
+      // In a bidding war the winners pay their bid on top. If nobody else wanted the site, the bid is not charged.
+      const fought = !!(ctx && ctx.fought), extra = fought ? bidOf(m) : 0;
+      if (freeSlots(s, m.town) < 1) return { ok: false, why: fought ? 'outbid for the last site' : 'no free site' };
+      if (c.cash < CFG.worksCost + extra) return { ok: false, why: 'not enough cash' };
+      c.cash -= CFG.worksCost + extra;
       c.works.push({ good: m.good, town: m.town, ready: s.round + CFG.buildDelay });
-      return { ok: true, capex: CFG.worksCost };
+      return { ok: true, capex: CFG.worksCost + extra, paid: extra, fought };
+    }
+    if (m.t === 'sell') {
+      // Sold for scrap before this quarter's goods are made. The site is free again.
+      const i = c.works.findIndex((w) => w.good === m.good && w.town === m.town && w.ready <= s.round);
+      if (i < 0) return { ok: false, why: 'no running works like that to sell' };
+      c.works.splice(i, 1); c.cash += CFG.sellValue;
+      return { ok: true, sale: CFG.sellValue };
     }
     if (m.t === 'line') {
       if (!EDGES[m.edge]) return { ok: false, why: 'bad move' };
@@ -660,12 +773,16 @@
     }
     if (m.t === 'price') {
       if (!GOOD[m.good] || !CFG.tier[m.level]) return { ok: false, why: 'bad move' };
+      // putting a price up annoys buyers at once
+      const rank = { low: 0, med: 1, high: 2 };
+      if (c.anger && rank[m.level] > rank[c.price[m.good]]) c.anger[m.good] = Math.min(CFG.angerMax, c.anger[m.good] + 1);
       c.price[m.good] = m.level; return { ok: true };
     }
     if (m.t === 'ads') {
       if (!GOOD[m.good]) return { ok: false, why: 'bad move' };
       if (c.cash < CFG.adsCost) return { ok: false, why: 'not enough cash' };
       c.cash -= CFG.adsCost; c.ads[m.good] = 2;
+      if (c.anger) c.anger[m.good] = Math.max(0, c.anger[m.good] - CFG.adsCalm); // ads win buyers back
       return { ok: true, expense: CFG.adsCost };
     }
     if (m.t === 'poach') {
@@ -694,6 +811,7 @@
     if (c.bankrupt) return out;
     if (c.cash >= CFG.worksCost) for (const t of TOWNS) if (freeSlots(s, t.id) > 0) for (const g of GOODS) out.push({ t: 'build', good: g, town: t.id });
     if (c.cash >= CFG.lineCost) for (let e = 0; e < EDGES.length; e++) if (s.lines[e] === undefined) out.push({ t: 'line', edge: e });
+    { const seen = {}; for (const w of c.works) if (w.ready <= s.round && !seen[w.good + w.town]) { seen[w.good + w.town] = 1; out.push({ t: 'sell', good: w.good, town: w.town }); } }
     for (const g of GOODS) for (const level of ['low', 'med', 'high']) if (c.price[g] !== level) out.push({ t: 'price', good: g, level });
     if (c.cash >= CFG.adsCost) for (const g of GOODS) if (c.works.some((w) => w.good === g)) out.push({ t: 'ads', good: g });
     if (c.debt + CFG.loanStep <= CFG.maxDebt) out.push({ t: 'loan', dir: 'take' });
@@ -716,18 +834,27 @@
     };
     for (const c of alive(s)) {
       c.prevBook = book(s, c.id); sp[c.id] = sharePrice(s, c.id);
-      rep.cos[c.id] = { moves: [], rev: 0, prod: 0, coal: 0, ship: 0, tolls: 0, upkeep: 0, overhead: 0, interest: 0, expense: 0, capex: 0, invest: 0, forced: 0, goods: {} };
+      rep.cos[c.id] = { moves: [], rev: 0, prod: 0, coal: 0, ship: 0, tolls: 0, upkeep: 0, overhead: 0, interest: 0, tax: 0, div: 0, divPaid: 0, expense: 0, capex: 0, invest: 0, forced: 0, goods: {} };
     }
     const order = shuffle(rng(s.seed, 'prio', round), alive(s).map((c) => c.id));
-    for (const phase of ['loan', 'rest']) for (const cid of order) {
-      const ms = (movesBy[cid] || []).slice(0, 2);
-      ms.forEach((m, i) => {
-        if (((m && m.t === 'loan') ? 'loan' : 'rest') !== phase) return;
-        const res = applyMove(s, cid, m, sp);
-        const R = rep.cos[cid];
-        R.moves[i] = { m: m || { t: 'pass' }, ok: res.ok, why: res.why || '' };
-        R.expense += res.expense || 0; R.capex += res.capex || 0; R.invest += res.invest || 0;
-      });
+    // Loans first, then building, then the rest. When more companies want a town's
+    // sites than it has free, it is a bidding war: the highest bids win and pay their bid.
+    const phaseOf = (m) => (m && m.t === 'loan' ? 'loan' : m && m.t === 'build' && TOWN[m.town] ? 'build' : 'rest');
+    const done = (cid, i, m, res) => {
+      const R = rep.cos[cid];
+      R.moves[i] = { m: m || { t: 'pass' }, ok: res.ok, why: res.why || '' };
+      if (res.fought) { R.moves[i].fought = true; R.moves[i].paid = res.paid || 0; }
+      R.expense += res.expense || 0; R.capex += res.capex || 0; R.invest += res.invest || 0;
+    };
+    for (const phase of ['loan', 'build', 'rest']) {
+      const todo = [];
+      for (const cid of order) (movesBy[cid] || []).slice(0, 2).forEach((m, i) => { if (phaseOf(m) === phase) todo.push({ cid, i, m }); });
+      if (phase !== 'build') { for (const x of todo) done(x.cid, x.i, x.m, applyMove(s, x.cid, x.m, sp)); continue; }
+      const want = {}, fought = {};
+      for (const x of todo) want[x.m.town] = (want[x.m.town] || 0) + 1;
+      for (const t in want) fought[t] = want[t] > freeSlots(s, t);
+      todo.map((x, k) => ({ x, k })).sort((a, b) => (bidOf(b.x.m) - bidOf(a.x.m)) || (a.k - b.k))
+        .forEach((y) => done(y.x.cid, y.x.i, y.x.m, applyMove(s, y.x.cid, y.x.m, sp, { fought: fought[y.x.m.town] })));
     }
     for (const c of alive(s)) { const R = rep.cos[c.id]; for (let i = 0; i < 2; i++) if (!R.moves[i]) R.moves[i] = { m: { t: 'pass' }, ok: true, why: '' }; c.lastMoves = R.moves; }
 
@@ -749,6 +876,7 @@
         R.goods[g] = { made: r1(cap), sold: r1(sold), price: r1(mk[g].price * CFG.tier[c.price[g]].p * (1 + CFG.adsPrem[c.ads[g]])) };
         R.rev += rev;
         let n = 0, costs = 0;
+        const tx = rev * (cond.tax[g] || 0); R.tax += tx; costs += tx;
         for (const w of c.works) {
           if (w.good !== g || w.ready > round) continue;
           n++;
@@ -756,9 +884,9 @@
         const per = cap / n;
         for (const w of c.works) {
           if (w.good !== g || w.ready > round) continue;
-          const pc = per * prodCost(g, w.town) * (1 - knowHow(n)); R.prod += pc; costs += pc;
+          const pc = per * prodCost(g, w.town, s) * skillMult(c, g); R.prod += pc; costs += pc;
           if (g !== 'coal') { const cc = CFG.coalUse * mk.coal.price; R.coal += cc; costs += cc; }
-          const rt = route(s, c.id, w.town, cond.cart);
+          const rt = route(s, c.id, w.town, cond.cart, null, cond.closed);
           const units = per * frac;
           for (const e of rt.edges) {
             const o = s.lines[e];
@@ -766,11 +894,10 @@
             R.ship += wgt * units; costs += wgt * units;
             if (o !== undefined && o !== c.id && o !== -1 && rep.cos[o]) rep.cos[o].tolls += wgt * units;
           }
-          costs += CFG.upkeep;
         }
         gp[g].profit += rev - costs; gp[g].works += n;
       }
-      R.upkeep = c.works.filter((w) => w.ready <= round).length * CFG.upkeep;
+      R.upkeep = upkeepFor(c.works.filter((w) => w.ready <= round).length);
       R.overhead = CFG.overhead;
       R.interest = c.debt * cond.rate;
     }
@@ -778,10 +905,23 @@
     for (const g of GOODS) s.lastGoodProfit[g] = gp[g].works ? gp[g].profit / gp[g].works : null;
 
     // cash, forced loans, bankruptcy
+    const richest = alive(s).slice().sort((a, b) => b.prevBook - a.prevBook)[0];
     for (const c of alive(s)) {
       const R = rep.cos[c.id];
-      R.profit = R.rev + R.tolls - R.prod - R.coal - R.ship - R.upkeep - R.overhead - R.interest - R.expense;
-      c.cash += R.rev + R.tolls - R.prod - R.coal - R.ship - R.upkeep - R.overhead - R.interest;
+      if (cond.windfall && richest && c.id === richest.id) R.tax += Math.max(0, c.cash) * CFG.windfallRate;
+      R.profit = R.rev + R.tolls - R.prod - R.coal - R.ship - R.upkeep - R.overhead - R.interest - R.tax - R.expense;
+      c.cash += R.rev + R.tolls - R.prod - R.coal - R.ship - R.upkeep - R.overhead - R.interest - R.tax;
+    }
+    // dividends: a company that made a profit pays half of each shareholder's cut in cash
+    const earned = {}; for (const c of alive(s)) earned[c.id] = Math.max(0, rep.cos[c.id].profit);
+    for (const c of alive(s)) for (const t in c.shares) {
+      if (!rep.cos[t] || s.companies[t].bankrupt) continue;
+      const d = c.shares[t] * earned[t] * CFG.dividend;
+      rep.cos[c.id].div += d; rep.cos[t].divPaid += d; c.cash += d; s.companies[t].cash -= d;
+    }
+    for (const c of alive(s)) {
+      const R = rep.cos[c.id];
+      R.profit += R.div - R.divPaid;
       while (c.cash < 0 && c.debt + CFG.loanStep <= CFG.maxDebt) { c.debt += CFG.loanStep; c.cash += CFG.loanStep; R.forced += CFG.loanStep; }
       c.cash = Math.round(c.cash * 10) / 10;
     }
@@ -793,12 +933,15 @@
     }
     for (const c of s.companies) {
       GOODS.forEach((g) => { c.ads[g] = Math.max(0, c.ads[g] - 1); });
+      if (!c.bankrupt && c.skill) for (const g of GOODS) if (c.works.some((w) => w.good === g && w.ready <= round)) c.skill[g] = Math.min(CFG.skillMax, c.skill[g] + CFG.skillGain);
+      // a quarter at a high price makes buyers angrier; a fair or low price wins them back
+      if (!c.bankrupt && c.anger) for (const g of GOODS) if (c.works.some((w) => w.good === g && w.ready <= round)) c.anger[g] = clamp(c.anger[g] + (c.price[g] === 'high' ? 1 : c.price[g] === 'med' ? -1 : -2), 0, CFG.angerMax);
       c.poached = c.poachNext; c.poachNext = 0; c.boost = c.boostNext; c.boostNext = 0;
       for (const t in c.shares) if (s.companies[t].bankrupt) delete c.shares[t];
     }
     for (const c of s.companies) {
       const R = rep.cos[c.id];
-      if (R) { R.cash = Math.round(c.cash); R.debt = c.debt; R.net = netWorth(s, c.id); for (const k of ['rev', 'prod', 'coal', 'ship', 'tolls', 'interest', 'profit']) R[k] = Math.round(R[k]); }
+      if (R) { R.cash = Math.round(c.cash); R.debt = c.debt; R.net = netWorth(s, c.id); for (const k of ['rev', 'prod', 'coal', 'ship', 'tolls', 'interest', 'tax', 'div', 'divPaid', 'profit']) R[k] = Math.round(R[k]); }
     }
     s.log.push(rep);
     s.round = round + 1;
@@ -825,29 +968,60 @@
   }
 
   // ---------- news ----------
-  function rumourText(sh) {
-    if (!sh) return 'Traders foresee a calm quarter ahead.';
-    if (sh.type === 'boom') return 'Merchants expect a rush on ' + GOOD[sh.good].name.toLowerCase() + ' next quarter.';
-    if (sh.type === 'slump') return 'Bankers mutter about hard times next quarter.';
-    if (sh.type === 'strike') return 'Angry meetings in the ' + GOOD[sh.good].name.toLowerCase() + ' trade. A walkout may come next quarter.';
-    if (sh.type === 'rate') return 'The Bank is said to favour dearer money next quarter.';
-    if (sh.type === 'flood') return 'Old hands predict heavy rain on the cart roads next quarter.';
-    return '';
+  const newsTruth = (s) => (s && s.newsTruth) || CFG.newsTruth;
+  const levelOf = (s) => CFG.levels[s.difficulty] || CFG.levels.normal;
+  // Headlines are written fresh each time: a source, then one of several wordings.
+  const any = (R, list) => (R ? pick(R, list) : list[0]);
+  const SOURCES = ['', '', 'Dockside talk: ', 'Heard at the Exchange: ', 'The Gazette learns: ', 'A clerk lets slip: ', 'Tavern gossip: ', 'From the telegraph office: ', 'A carter swears: ', 'Word from the council steps: '];
+  const lower = (t) => t.charAt(0).toLowerCase() + t.slice(1);
+  const sourced = (R, t) => { const src = any(R, SOURCES); return src ? src + (/^(Bramwell|Mimbury|Greaves|Highmarket|Sootholm|Forgewick|Loomstead|Anvilton|Glazebrook|Weftbury|Cinderby|Varnsey|The Bank)/.test(t) ? t : lower(t)) : t; };
+  function rumourText(sh, R) {
+    const g = sh && sh.good ? GOOD[sh.good].name.toLowerCase() : '', tn = sh && sh.town ? TOWN[sh.town].name : '';
+    let list;
+    if (!sh) list = ['Traders foresee a calm quarter ahead.', 'Nothing stirs. Old hands expect a quiet quarter next.', 'No storms in sight for next quarter, say the brokers.', 'The valley looks set for a dull, steady quarter next.'];
+    else if (sh.type === 'boom') list = ['Merchants expect a rush on ' + g + ' next quarter.', 'A big order for ' + g + ' is said to be coming next quarter.', 'Buyers from the coast are asking about ' + g + '. A rush may come next quarter.', 'Warehouses are clearing space for ' + g + ' next quarter.'];
+    else if (sh.type === 'slump') list = ['Bankers mutter about hard times next quarter.', 'Shops are cutting their orders. A slump may bite next quarter.', 'Fewer buyers at every stall. Hard times next quarter, some say.', 'Pawnbrokers are busy. A lean quarter may follow.'];
+    else if (sh.type === 'strike') list = ['Angry meetings in the ' + g + ' trade. A walkout may come next quarter.', 'The ' + g + ' hands want more pay. They may down tools next quarter.', 'Union men are touring the ' + g + ' works. A strike may come next quarter.'];
+    else if (sh.type === 'rate') list = ['The Bank is said to favour dearer money next quarter.', 'The Bank may raise the price of loans next quarter.', 'Lenders are nervous. Loans may cost more from next quarter.'];
+    else if (sh.type === 'flood') list = ['Old hands predict heavy rain on the cart roads next quarter.', 'The river is rising. Cart roads may flood next quarter.', 'Black clouds over the hills. Carters fear mud next quarter.'];
+    else if (sh.type === 'blockade') list = ['Sailors warn the shipping lanes to ' + tn + ' may be cut next quarter.', 'A quarrel over harbour dues may shut the Exchange at ' + tn + ' next quarter.', 'Gunboats were seen off the coast. ' + tn + ' may be closed to trade next quarter.', 'Dockers at ' + tn + ' threaten to block every ship next quarter.'];
+    else if (sh.type === 'unrest') list = ['Angry crowds are gathering in ' + tn + '. Trouble may start next quarter.', 'Bread is dear in ' + tn + ' and tempers are short. Riots may come next quarter.', 'Posters in ' + tn + ' call for a march on the works next quarter.', 'The constables in ' + tn + ' have asked for more men next quarter.'];
+    else if (sh.type === 'tariff') list = ['The council is said to be drafting a tax on ' + g + ' sales for next quarter.', 'A councillor wants ' + g + ' makers to pay their share. A sales tax may pass next quarter.', 'The ' + g + ' trade may be taxed from next quarter, clerks say.'];
+    else if (sh.type === 'windfall') list = ['Councillors talk of making the richest company pay up next quarter.', 'An election is near. The richest company may be taxed next quarter.', 'Speakers in the square want the biggest purse in the valley emptied next quarter.'];
+    else return '';
+    return sourced(R, any(R, list));
   }
-  function planText(cid, m) {
+  function planText(cid, m, R) {
     const n = CO[cid].short;
-    if (!m || m.t === 'pass') return 'All quiet at ' + n + ' this quarter.';
-    if (m.t === 'build') return n + ' agents seen buying land for a ' + GOOD[m.good].name.toLowerCase() + ' works in ' + TOWN[m.town].name + '.';
-    if (m.t === 'line') return 'Surveyors for ' + n + ' spotted on the ' + TOWN[EDGES[m.edge][0]].name + '–' + TOWN[EDGES[m.edge][1]].name + ' road.';
-    if (m.t === 'price') return m.level === 'low' ? n + ' salesmen whisper of a ' + GOOD[m.good].name.toLowerCase() + ' price cut.'
-      : m.level === 'high' ? n + ' plans to hold out for dearer ' + GOOD[m.good].name.toLowerCase() + '.'
-      : n + ' is settling on a middling ' + GOOD[m.good].name.toLowerCase() + ' price.';
-    if (m.t === 'ads') return n + ' has booked every billboard for its ' + GOOD[m.good].name.toLowerCase() + '.';
-    if (m.t === 'loan') return m.dir === 'take' ? n + ' directors were seen at the bank, asking for credit.' : n + ' is said to be paying down its debts.';
-    const whose = m.target === 0 ? 'your' : CO[m.target] ? CO[m.target].short : '';
-    if (m.t === 'poach') return n + ' foremen are offering double wages to ' + whose + ' hands.';
-    if (m.t === 'shares') return n + ' brokers are quietly bidding for ' + whose + ' stock.';
-    return '';
+    const g = m && m.good ? GOOD[m.good].name.toLowerCase() : '', tn = m && m.town ? TOWN[m.town].name : '';
+    let list;
+    if (!m || m.t === 'pass') list = ['All quiet at ' + n + ' this quarter.', n + ' seems to be sitting on its hands.', 'No lights on late at the ' + n + ' office.'];
+    else if (m.t === 'build') list = [n + ' agents seen buying land for a ' + g + ' works in ' + tn + '.', n + ' has ordered bricks and boilers for ' + tn + '. A ' + g + ' works, they say.', 'Masons in ' + tn + ' say ' + n + ' has hired them for a ' + g + ' works.', n + ' is said to be bidding for a site in ' + tn + ' to make ' + g + '.'];
+    else if (m.t === 'sell') list = [n + ' is said to be looking for a buyer for its ' + g + ' works in ' + tn + '.', n + ' may shut its ' + g + ' works in ' + tn + '.', 'Scrap dealers were seen at the ' + n + ' ' + g + ' works in ' + tn + '.'];
+    else if (m.t === 'line') { const road = TOWN[EDGES[m.edge][0]].name + '–' + TOWN[EDGES[m.edge][1]].name; list = ['Surveyors for ' + n + ' spotted on the ' + road + ' road.', n + ' has bought rails. The ' + road + ' road is the talk.', 'Navvies say ' + n + ' will lay track on the ' + road + ' road.']; }
+    else if (m.t === 'price') list = m.level === 'low' ? [n + ' salesmen whisper of a ' + g + ' price cut.', n + ' means to undercut everyone on ' + g + '.', 'Cheap ' + g + ' from ' + n + ' is coming, buyers are told.']
+      : m.level === 'high' ? [n + ' plans to hold out for dearer ' + g + '.', n + ' will ask more for its ' + g + '.', n + ' thinks ' + g + ' buyers can pay more.']
+      : [n + ' is settling on a middling ' + g + ' price.', n + ' will sell ' + g + ' at the going rate.'];
+    else if (m.t === 'ads') list = [n + ' has booked every billboard for its ' + g + '.', 'Handbills for ' + n + ' ' + g + ' are at the printers.', n + ' is paying criers to shout about its ' + g + '.'];
+    else if (m.t === 'loan') list = m.dir === 'take' ? [n + ' directors were seen at the bank, asking for credit.', n + ' is borrowing again.', 'The bank is counting out notes for ' + n + '.'] : [n + ' is said to be paying down its debts.', n + ' has sent a strongbox to the bank.'];
+    else {
+      const whose = m.target === 0 ? 'your' : CO[m.target] ? CO[m.target].short : '';
+      if (m.t === 'poach') list = [n + ' foremen are offering double wages to ' + whose + ' hands.', n + ' men were seen outside ' + whose + ' gates at knocking-off time.', 'Skilled hands at ' + whose + ' works have had letters from ' + n + '.'];
+      else if (m.t === 'shares') list = [n + ' brokers are quietly bidding for ' + whose + ' stock.', n + ' wants a seat at ' + whose + ' table. Its brokers are buying.', 'Someone is buying ' + whose + ' shares. Fingers point at ' + n + '.'];
+      else return '';
+    }
+    return sourced(R, any(R, list));
+  }
+  // A market tip: where buyers of one good are heading next quarter.
+  function trendNews(s, R) {
+    const moves = GOODS.map((g) => ({ g, ch: demandBase(s, g, s.round + 1) / demandBase(s, g, s.round) - 1 }));
+    const real = moves.slice().sort((a, b) => Math.abs(b.ch) - Math.abs(a.ch))[0];
+    const truth = R() < newsTruth(s);
+    const g = truth ? real.g : pick(R, GOODS), up = truth ? real.ch > 0 : !(moves.find((x) => x.g === g).ch > 0);
+    const n = GOOD[g].name.toLowerCase();
+    const list = up ? ['More ' + n + ' buyers are on their way next quarter.', 'Order books for ' + n + ' are filling up for next quarter.', 'Agents report ' + n + ' buyers arriving by every train next quarter.', 'Talk is that ' + n + ' will be wanted badly next quarter.']
+      : ['Fewer ' + n + ' buyers are expected next quarter.', 'Orders for ' + n + ' are drying up for next quarter.', n.charAt(0).toUpperCase() + n.slice(1) + ' buyers are packing their bags, agents say.', 'Talk is that ' + n + ' will be hard to shift next quarter.'];
+    return { kind: 'tip', good: g, up, text: sourced(R, any(R, list)), truth, forRound: s.round + 1 };
   }
   function fakeMove(s, cid, real, R) {
     const others = alive(s).filter((c) => c.id !== cid).map((c) => c.id);
@@ -869,24 +1043,30 @@
     // 1. rumour about next quarter's shock
     if (s.round < CFG.rounds) {
       const real = s.shocks.find((x) => x.round === s.round + 1) || null;
-      const truth = R() < CFG.newsTruth;
+      const truth = R() < newsTruth(s);
       let told = real;
       if (!truth) {
-        const pool = [null, { type: 'slump' }, { type: 'rate' }, { type: 'flood' }]
+        const pool = [null, { type: 'slump' }, { type: 'rate' }, { type: 'flood' }, { type: 'windfall' }, { type: 'blockade', town: pick(R, TOWNS.filter((t) => t.exchange)).id }, { type: 'unrest', town: pick(R, TOWNS.filter((t) => !t.exchange)).id }, { type: 'tariff', good: pick(R, GOODS) }]
           .concat(GOODS.map((g) => ({ type: 'boom', good: g })), GOODS.map((g) => ({ type: 'strike', good: g })))
           .filter((x) => (x ? x.type : 'none') !== (real ? real.type : 'none') || (x && real && x.good !== real.good));
         told = pick(R, pool);
       }
-      news.push({ kind: 'shock', text: rumourText(told), truth, forRound: s.round + 1 });
+      news.push({ kind: 'shock', text: rumourText(told, R), truth, forRound: s.round + 1 });
+      news.push(trendNews(s, R));
     }
     // 2. two rumours about rival plans this quarter
-    const rivals = shuffle(R, alive(s).filter((c) => s.ai[c.id] !== 'human' && c.id !== 0).map((c) => c.id)).slice(0, 2);
+    // A board seat (15% of a rival) means its headline is always there and always true.
+    const seat = (cid) => (s.companies[0].shares[cid] || 0) + 1e-9 >= CFG.boardSeat && !s.companies[0].bankrupt;
+    const pool = shuffle(R, alive(s).filter((c) => s.ai[c.id] !== 'human' && c.id !== 0).map((c) => c.id));
+    const rivals = pool.filter(seat).concat(pool.filter((cid) => !seat(cid))).slice(0, 2);
     for (const cid of rivals) {
       const real = (s.pending.ai[cid] || []).filter((m) => m && m.t !== 'pass');
-      const truth = R() < CFG.newsTruth;
+      const truth = R() < newsTruth(s);
+      const inside = seat(cid);
+      if (inside) { news.push({ kind: 'plan', who: cid, text: 'From your board seat: ' + planText(cid, real.length ? pick(R, real) : { t: 'pass' }), truth: true, bluff: false, inside: true, forRound: s.round }); continue; }
       const m = truth ? (real.length ? pick(R, real) : { t: 'pass' }) : fakeMove(s, cid, real, R);
       const bluff = !truth && !!(s.traits && s.traits[cid] && s.traits[cid].sly); // sly rivals plant stories on purpose
-      news.push({ kind: 'plan', who: cid, text: planText(cid, m), truth, bluff, forRound: s.round });
+      news.push({ kind: 'plan', who: cid, text: planText(cid, m, R), truth, bluff, forRound: s.round });
     }
     return news;
   }
@@ -899,7 +1079,8 @@
     const R = fuzzy ? rng(s.seed, 'site', s.round, cid, good) : null;
     for (const t of TOWNS) {
       if (freeSlots(s, t.id) < 1) continue;
-      const unit = prodCost(good, t.id) + route(s, cid, t.id, cart).cost + (R ? R() * 0.9 : 0);
+      // computer players add a hunch, and shy away from sites everyone will fight over
+      const unit = prodCost(good, t.id, s) + route(s, cid, t.id, cart).cost + (R ? R() * 3.5 + 1.4 * (alive(s).length - 1) / freeSlots(s, t.id) : 0);
       if (!best || unit < best.unit - 1e-6) best = { town: t.id, unit };
     }
     return best;
@@ -909,13 +1090,21 @@
   function buildValue(s, cid, good, townId) {
     const open = s.round + CFG.buildDelay, n = CFG.rounds - open + 1;
     if (n <= 0) return -CFG.worksCost;
-    const extra = {}; extra[good] = CFG.output * 1.6;
-    const f = marketCalc(s, open, { cond: knownConditions(s, s.round), extra, future: true });
-    const M = f[good];
-    const sell = Math.min(1, (M.D / M.S) * CFG.tier.med.m);
-    const have = s.companies[cid].works.filter((w) => w.good === good).length;
-    const unit = prodCost(good, townId) * (1 - knowHow(have + 1)) + route(s, cid, townId, 1).cost * sell + (good === 'coal' ? 0 : CFG.coalUse * f.coal.price / CFG.output);
-    const profit = CFG.output * (M.price * sell - unit) - CFG.upkeep;
+    const c = s.companies[cid];
+    const extra = {}; extra[good] = CFG.output * CFG.aiCrowd;
+    // judge the market when the works opens and again a little later, from the trend so far
+    let profit = 0;
+    const whens = [open, Math.min(CFG.rounds, open + 2)];
+    for (const when of whens) {
+      const sight = s.ai[cid] === 'rival' ? levelOf(s).sight : 'trend';
+      const dem = {}; GOODS.forEach((g) => { dem[g] = forecast(s, g, when, sight); });
+      const f = marketCalc(s, open, { cond: knownConditions(s, s.round), extra, future: true, dem });
+      const M = f[good];
+      const sell = Math.min(1, (M.D / M.S) * CFG.tier.med.m);
+      const unit = prodCost(good, townId, s) * skillMult(c, good, 1) + route(s, cid, townId, 1).cost * sell + (good === 'coal' ? 0 : CFG.coalUse * f.coal.price / CFG.output);
+      profit += CFG.output * (M.price * sell - unit) / whens.length;
+    }
+    profit -= upkeepFor(c.works.length + 1) - upkeepFor(c.works.length);
     return profit * n * 0.75 - (CFG.worksCost - CFG.worksValue);
   }
   function shipBill(s, cid, lines) {
@@ -977,7 +1166,12 @@
       v *= mood();
       if (v <= 0) continue;
       const m = { t: 'build', good: g, town: bt.town };
-      out.push({ moves: [m], v, cost: CFG.worksCost });
+      // how hard it will fight for the site: more for a last site, more if it loves building, plus a mood
+      let bid = (freeSlots(s, bt.town) === 1 ? 50 : 0) + (loves('builder') ? 50 : 0) + (T && J() < 0.3 ? 50 : 0);
+      if (hates('builder') || !T) bid = Math.min(bid, 50);
+      bid = Math.min(bid, 100, Math.max(0, Math.floor(v / 4 / 50) * 50));
+      if (bid > 0) m.bid = bid;
+      out.push({ moves: [m], v, cost: CFG.worksCost + bid });
       if (c.debt + CFG.loanStep <= CFG.maxDebt && !hates('borrower')) {
         const v2 = v - CFG.loanStep * rate * left * (loves('borrower') ? 0.5 : 1) - (loves('borrower') ? 0 : 30);
         if (v2 > 0) out.push({ moves: [{ t: 'loan', dir: 'take' }, m], v: v2, cost: CFG.worksCost - CFG.loanStep, combo: true });
@@ -1002,7 +1196,10 @@
         let best = null;
         for (const level of ['low', 'med', 'high']) {
           if (level === c.price[g] || (level === 'low' && hates('cutter'))) continue;
-          const v = (expectedRev(s, cid, g, level) - cur) * 1.6 * mood();
+          let v = (expectedRev(s, cid, g, level) - cur) * 1.6 * mood();
+          const ang = c.anger ? c.anger[g] : 0;
+          if (level === 'high') v -= cur * CFG.angerCut * (ang + 1) * 1.5;       // a high price costs buyers later
+          else if (c.price[g] === 'high') v += cur * CFG.angerCut * (ang + 1);   // coming down wins them back
           if (v > 4 && (!best || v > best.v)) best = { moves: [{ t: 'price', good: g, level }], v, cost: 0 };
         }
         if (loves('copier')) {
@@ -1018,9 +1215,19 @@
         if (best) out.push(best);
       }
       if (c.ads[g] === 0 && !hates('adman')) {
-        const v = ((expectedRev(s, cid, g, c.price[g], 2) - cur) * 1.5 * w('adman') - CFG.adsCost) * mood();
+        const v = ((expectedRev(s, cid, g, c.price[g], 2) - cur) * 1.5 * w('adman') + cur * CFG.angerCut * Math.min(CFG.adsCalm, c.anger ? c.anger[g] : 0) * 2 - CFG.adsCost) * mood();
         if (v > 0) out.push({ moves: [{ t: 'ads', good: g }], v, cost: CFG.adsCost });
       }
+    }
+    // sell: get out of a good that lost money last quarter and is still flooded
+    if (left >= 3 && c.works.filter((x) => x.ready <= s.round).length > 1) for (const g of GOODS) {
+      const loss = s.lastGoodProfit && s.lastGoodProfit[g] !== null ? -s.lastGoodProfit[g] : 0;
+      if (!active[g] || loss < 15 || tight(g) > 0.8) continue;
+      const mineHere = c.works.filter((x) => x.good === g && x.ready <= s.round);
+      // sell the one that costs most to run
+      const worst = mineHere.slice().sort((a, b) => (prodCost(g, b.town, s) + route(s, cid, b.town, 1).cost) - (prodCost(g, a.town, s) + route(s, cid, a.town, 1).cost))[0];
+      const v = (loss * Math.min(left, 4) * 0.6 - (CFG.worksValue - CFG.sellValue)) * mood();
+      if (v > 0) out.push({ moves: [{ t: 'sell', good: g, town: worst.town }], v, cost: 0 });
     }
     // repay
     if (c.debt >= CFG.loanStep) out.push({ moves: [{ t: 'loan', dir: 'repay' }], v: (CFG.loanStep * rate * left + 4) * (hates('borrower') ? 2 : loves('borrower') ? 0.5 : 1), cost: CFG.loanStep + 120 });
@@ -1032,7 +1239,8 @@
       const price = sharePrice(s, o.id), fair = price / (1 + CFG.sharePremium);
       if ((c.shares[o.id] || 0) + CFG.shareBlock <= CFG.maxShare + 1e-9 && !hates('investor')) {
         const growth = clamp((book(s, o.id) - o.prevBook) / Math.max(200, o.prevBook), -0.1, 0.25);
-        let v = fair * growth * left * 0.6 - (price - fair) - 4;
+        const lastP = last && last.cos[o.id] ? Math.max(0, last.cos[o.id].profit) : 0;
+        let v = fair * growth * left * 0.6 + CFG.shareBlock * lastP * CFG.dividend * left * 0.7 - (price - fair) - 4;
         if (v > 0) v = v * w('investor') + (loves('investor') ? 20 : 0);
         if (raiding && o === leader) v = Math.max(v, 100);
         v *= mood();
@@ -1064,6 +1272,7 @@
       if (k.moves.some((m) => m.t === 'price' && chosen.some((x) => x.t === 'price' && x.good === m.good))) continue;
       if (k.moves.some((m) => m.t === 'loan') && chosen.some((x) => x.t === 'loan')) continue;
       if (k.moves.some((m) => m.t === 'poach') && chosen.some((x) => x.t === 'poach')) continue;
+      if (k.moves.some((m) => m.t === 'sell') && chosen.some((x) => x.t === 'sell' || (x.t === 'price' && k.moves.some((y) => y.good === x.good)))) continue;
       if (k.moves.some((m) => m.t === 'build') && chosen.some((x) => x.t === 'build' && freeSlots(s, x.town) < 2 && k.moves.some((y) => y.town === x.town))) continue;
       k.moves.forEach((m) => chosen.push(m));
       cashLeft -= k.cost;
@@ -1082,7 +1291,7 @@
     const persona = s.ai[cid], R = rng(s.seed, 'ai', s.round, cid);
     if (persona === 'random') return randomMoves(s, cid, R);
     const moves = planMoves(s, cid, persona);
-    if (R() < CFG.aiNoise) {
+    if (R() < (persona === 'rival' ? levelOf(s).noise : CFG.aiNoise)) {
       const legal = legalMoves(s, cid).filter((m) => m.t !== 'pass');
       if (legal.length) { const types = Array.from(new Set(legal.map((m) => m.t))); const t = pick(R, types); moves[Math.floor(R() * 2)] = pick(R, legal.filter((m) => m.t === t)); }
     }
@@ -1090,8 +1299,8 @@
   }
 
   // Plays a whole game with no human. Used by the tests and the balance runs.
-  function playGame(seed, ai) {
-    let s = newGame(seed, { ai });
+  function playGame(seed, ai, opts) {
+    let s = newGame(seed, Object.assign({ ai }, opts || {}));
     while (!s.over) s = resolve(s, s.pending.ai);
     return s;
   }
@@ -1129,7 +1338,7 @@
   }
 
   root.Engine = {
-    CFG, GOODS, GOOD, TOWNS, TOWN, EDGES, CO, TRAITS, traitText, knowHow,
+    CFG, GOODS, GOOD, TOWNS, TOWN, EDGES, CO, TRAITS, traitText, skillOf, skillMult, skillName, townSpec, townSlots, newsTruth, demandBase, forecast, upkeepFor, activeNotes,
     newGame, step, resolve, playGame, legalMoves, describeMove, sameMove,
     conditions, knownConditions, shockText, marketCalc, route, prodCost, freeSlots, usedSlots,
     book, netWorth, sharePrice, shareValue, ranking, buildValue, lineValue, bestTown, debriefRound, rng,
@@ -1159,7 +1368,10 @@
   // Everything about a town or a cost goes through these, so a shuffled valley just works.
   const tSpec = (s, id) => { try { if (E.townSpec) return E.townSpec(s, id); } catch (e) { /* old save */ } return E.TOWN[id].spec; };
   const tSlots = (s, id) => { try { if (E.townSlots) return E.townSlots(s, id); } catch (e) { /* old save */ } return E.TOWN[id].slots; };
-  const pCost = (s, g, id) => E.prodCost(g, id, s);
+  const pCost = (s, g, id) => E.prodCost(g, id, s) * E.skillMult(s.companies[0], g);
+  const angerLine = (s, g) => { const a = (s.companies[0].anger || {})[g] || 0; return a ? 'Buyer anger for your ' + E.GOOD[g].name.toLowerCase() + ': ' + a + ' of ' + C.angerMax + ' (' + Math.round(a * C.angerCut * 100) + '% unsold).' : 'Your ' + E.GOOD[g].name.toLowerCase() + ' buyers are happy.'; };
+  // one line on how good you are at making a good
+  const skillLine = (s, g) => { const c = s.companies[0], d = Math.round((E.skillMult(c, g) - 1) * 100); return 'Your ' + E.GOOD[g].name.toLowerCase() + ' skill: ' + E.skillName(c, g) + ' (' + (d > 0 ? '+' : d < 0 ? '−' : '±') + Math.abs(d) + '% cost).'; };
   const truthRate = (s) => (E.newsTruth ? E.newsTruth(s) : (s && s.newsTruth) || C.newsTruth);
   const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   const dailySeed = (d) => (E.dailySeed ? E.dailySeed(d) : 'daily-' + d);
@@ -1185,6 +1397,7 @@
   const ICON = {
     pass: S('<circle cx="8" cy="8" r="5.5"/><path d="M4.2 11.8 11.8 4.2"/>'),
     build: S('<path d="M2 14V7.5l4 2.500V7.5l4 2.500V3h3v11z"/><path d="M5 12h1M9 12h1"/>'),
+    sell: S('<path d="M2 14V9l3.500 2.200V9L9 11.200V14z"/><path d="M8 4.500h6M11.500 2l2.500 2.500L11.500 7"/>'),
     line: S('<path d="M4.500 2v12M11.500 2v12M4.500 4.500h7M4.500 8h7M4.500 11.500h7"/>'),
     price: S('<path d="M2.500 2.500h5l6 6-5 5-6-6z"/><circle cx="5.500" cy="5.500" r=".9"/>'),
     ads: S('<path d="M2.500 6.500v3H5l5 3v-9l-5 3zM12.300 6.300c.9.9.9 2.500 0 3.400"/>'),
@@ -1213,7 +1426,7 @@
   // Rival styles are new every game and hidden until the end. These helpers show
   // what a rival has done so far, which is how the player reads its style.
   function habits(s, cid) {
-    const n = {}, label = { build: 'built', line: 'lines', price: 'price changes', ads: 'ads', loan: 'loans', poach: 'poached', shares: 'shares' };
+    const n = {}, label = { build: 'built', sell: 'sold', line: 'lines', price: 'price changes', ads: 'ads', loan: 'loans', poach: 'poached', shares: 'shares' };
     for (const r of s.log) if (r.cos[cid]) for (const x of r.cos[cid].moves) if (x.ok && x.m.t !== 'pass') n[x.m.t] = (n[x.m.t] || 0) + 1;
     const a = Object.keys(n).sort((x, y) => n[y] - n[x]).map((t) => label[t] + ' ' + n[t]);
     return a.length ? a.join(' · ') : 'nothing yet';
@@ -1221,24 +1434,25 @@
   const styleOf = (s, cid) => (s.over && E.traitText(s, cid)) || 'Style hidden';
 
   // ---------- plain-word move guide (all numbers come from the rules) ----------
-  const TYPES = [['build', 'Build'], ['line', 'Line'], ['price', 'Price'], ['ads', 'Ads'], ['loan', 'Loan'], ['poach', 'Poach'], ['shares', 'Shares'], ['pass', 'Skip']];
-  const NAME = { build: 'Build a works', line: 'Lay a line', price: 'Set price', ads: 'Buy ads', loan: 'Loan', poach: 'Poach staff', shares: 'Buy shares', pass: 'Do nothing' };
+  const TYPES = [['build', 'Build'], ['sell', 'Sell'], ['line', 'Line'], ['price', 'Price'], ['ads', 'Ads'], ['loan', 'Loan'], ['poach', 'Poach'], ['shares', 'Shares'], ['pass', 'Skip']];
+  const NAME = { build: 'Build a works', sell: 'Sell a works', line: 'Lay a line', price: 'Set price', ads: 'Buy ads', loan: 'Loan', poach: 'Poach staff', shares: 'Buy shares', pass: 'Do nothing' };
   const hiP = Math.round((C.tier.high.p - 1) * 100), loP = Math.round((1 - C.tier.low.p) * 100);
   const INFO = {
-    build: { cost: money(C.worksCost), does: 'A works (factory) makes ' + C.output + ' units a quarter. More works of one good make it ' + pct(C.knowStep) + ' cheaper each (up to ' + pct(C.knowCap) + ').', when: 'Early, in a good with few sellers. Catch: too many flood the market. Opens in ' + C.buildDelay + ' quarters.' },
+    build: { cost: money(C.worksCost), does: 'A works (factory) makes ' + C.output + ' units a quarter. The longer you make a good, the cheaper you make it.', when: 'In a good you know, when buyers are growing. Catch: a new good costs more to make at first. Opens in ' + C.buildDelay + ' quarters.' },
+    sell: { cost: '+' + money(C.sellValue), does: 'Close one running works and get ' + money(C.sellValue) + ' cash. Its upkeep stops and the site is free again.', when: 'When a good is flooded and losing money. Catch: it counted as ' + money(C.worksValue) + ', and it stops earning for good.' },
     line: { cost: money(C.lineCost), does: 'Your goods ride free. Rivals pay you ' + k1(C.toll) + ' a unit. Counts as ' + money(C.lineValue) + ' at the end.', when: 'On roads your goods or rival goods travel. Catch: an empty road earns nothing.' },
-    price: { cost: 'Free', does: 'High: +' + hiP + '% a unit, sells last. Low: −' + loP + '%, sells first.', when: 'High when goods are short. Low when there are too many.' },
-    ads: { cost: money(C.adsCost), does: 'Buyers pay you ' + pct(C.adsPrem[2]) + ' more now and ' + pct(C.adsPrem[1]) + ' more next quarter. You also sell first in a glut.', when: 'When you sell a lot of one good. Catch: it wears off.' },
+    price: { cost: 'Free', does: 'High: +' + hiP + '% a unit, sells last. Low: −' + loP + '%, sells first.', when: 'High for a quarter or two when goods are short. Catch: each quarter at High angers buyers, and each anger point leaves ' + pct(C.angerCut) + ' of your goods unsold. A fair or low price wins them back.' },
+    ads: { cost: money(C.adsCost), does: 'Buyers pay you ' + pct(C.adsPrem[2]) + ' more now and ' + pct(C.adsPrem[1]) + ' more next quarter. You sell first in a glut. Calms ' + C.adsCalm + ' points of buyer anger.', when: 'When you sell a lot of one good, or after a spell of high prices. Catch: it wears off.' },
     loan: { cost: '±' + money(C.loanStep), does: 'Borrow or repay ' + money(C.loanStep) + '. Debt costs interest each quarter.', when: 'Borrow early to build. Repay before the end.' },
     poach: { cost: money(C.poachCost), does: 'That rival makes ' + pct(C.poachCut) + ' less next quarter. You make ' + pct(C.poachBoost) + ' more.', when: 'When you have many works, or on a rival who sells what you sell. Catch: extra goods are wasted in a glut.' },
-    shares: { cost: '5% stake', does: 'Own 5% of a rival: worth 5% of their value at the end. You pay ' + pct(C.sharePremium) + ' over its worth today.', when: 'On a rival you expect to grow. Catch: you lose money if they do not.' },
+    shares: { cost: '5% stake', does: 'Own 5% of a rival. They pay you a cut of their profit every quarter, and it is worth 5% of them at the end. At ' + pct(C.boardSeat) + ' you get a board seat: true news of their plans.', when: 'On a rival who is growing, or one you need to read. Catch: you pay ' + pct(C.sharePremium) + ' over, and lose if they shrink.' },
     pass: { cost: '', does: 'Skip this move and keep your cash.', when: 'When nothing is worth buying.' },
   };
 
   // ---------- save / load ----------
   function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { /* storage full or off */ } }
   function load() {
-    try { const g = JSON.parse(localStorage.getItem(KEY)); if (g && g.view && (g.view === 'start' || (g.state && g.state.v === 2))) return g; } catch (e) { /* ignore */ }
+    try { const g = JSON.parse(localStorage.getItem(KEY)); if (g && g.view && (g.view === 'start' || (g.state && g.state.v === 5))) return g; } catch (e) { /* ignore */ }
     return null;
   }
   const tutDone = () => { try { return localStorage.getItem(TKEY) === 'done'; } catch (e) { return true; } };
@@ -1390,7 +1604,7 @@
     const i = G.active || 0, cur = G.picks[i];
     if (tg && E.freeSlots(s, tg.dataset.town) > 0) {
       const good = cur.t === 'build' ? cur.good : s.companies[0].works[0] ? s.companies[0].works[0].good : 'coal';
-      G.picks[i] = { t: 'build', good, town: tg.dataset.town };
+      G.picks[i] = { t: 'build', good, town: tg.dataset.town, bid: 0 };
     } else if (eg && s.lines[+eg.dataset.edge] === undefined) G.picks[i] = { t: 'line', edge: +eg.dataset.edge };
     else return false;
     if (G.picks[1 - i].t === 'pass') G.active = 1 - i;
@@ -1442,7 +1656,7 @@
       const D = now[g].D, S1 = now[g].S, ratio = S1 / Math.max(D, 1);
       const st = ratio < 0.92 ? ['short', 'SHORT'] : ratio > 1.08 ? ['glut', 'GLUT'] : ['even', 'EVEN'];
       const base = E.GOOD[g].base;
-      h += '<div class="mk" style="--g:' + gcol(g) + '"><div class="mkh"><span class="gi">' + ic(g) + '</span><b>' + E.GOOD[g].name + '</b><span class="st ' + st[0] + '" title="' + (st[0] === 'short' ? 'More buyers than goods. Prices run high.' : st[0] === 'glut' ? 'More goods than buyers. Prices fall and some goods go unsold.' : 'Buyers and goods are about even.') + '">' + st[1] + '</span>'
+      h += '<div class="mk" style="--g:' + gcol(g) + '"><div class="mkh"><span class="gi">' + ic(g) + '</span><b title="' + esc(E.GOOD[g].kind + '. ' + E.GOOD[g].tip) + '">' + E.GOOD[g].name + '</b><span class="st ' + st[0] + '" title="' + (st[0] === 'short' ? 'More buyers than goods. Prices run high.' : st[0] === 'glut' ? 'More goods than buyers. Prices fall and some goods go unsold.' : 'Buyers and goods are about even.') + '">' + st[1] + '</span>'
         + '<span class="price num">' + k1(p) + '</span><span class="chg ' + (d > 0.05 ? 'up' : d < -0.05 ? 'down' : 'dim') + '">' + (d > 0.05 ? '▲' : d < -0.05 ? '▼' : '') + (Math.abs(d) > 0.05 ? Math.abs(d).toFixed(1) : '–') + '</span></div>'
         + '<div class="chart"><div class="yl"><span>' + Math.round(base * C.priceHi) + '</span><span>' + base + '</span><span>' + Math.round(base * C.priceLo) + '</span></div>' + spark(g, hist) + '</div>'
         + balance(g, D, S1, soon1, soon2)
@@ -1507,6 +1721,7 @@
     const myGoods = E.GOODS.filter((g) => c.works.some((w) => w.good === g));
     if (type === 'build') return { a: E.GOODS.map((g) => [g]), b: E.TOWNS.filter((t) => E.freeSlots(s, t.id) > 0).map((t) => [t.id]) };
     if (type === 'line') return { a: E.EDGES.map((e, i) => [i]).filter((x) => s.lines[x[0]] === undefined) };
+    if (type === 'sell') { const seen = {}; return { a: c.works.filter((w) => w.ready <= s.round && !seen[w.good + '|' + w.town] && (seen[w.good + '|' + w.town] = 1)).map((w) => [w.good + '|' + w.town]) }; }
     if (type === 'price') return { a: (myGoods.length ? myGoods : E.GOODS).map((g) => [g]), b: [['low'], ['med'], ['high']] };
     if (type === 'ads') return { a: myGoods.map((g) => [g]) };
     if (type === 'loan') return { a: [['take'], ['repay']] };
@@ -1522,9 +1737,10 @@
       if (!o.b.length) return PASS();
       let vb = b;
       if (!has(o.b, b)) { const bt = E.bestTown(s, 0, va, 1); vb = bt ? bt.town : o.b[0][0]; }
-      return { t: 'build', good: va, town: vb };
+      return { t: 'build', good: va, town: vb, bid: 0 };
     }
     if (type === 'line') return { t: 'line', edge: +va };
+    if (type === 'sell') return { t: 'sell', good: String(va).split('|')[0], town: String(va).split('|')[1] };
     if (type === 'price') { if (a === undefined) va = (o.a.find((x) => s.companies[0].works.some((w) => w.good === x[0] && w.ready <= s.round)) || o.a[0])[0]; return { t: 'price', good: va, level: has(o.b, b) ? b : (s.companies[0].price[va] === 'high' ? 'med' : 'high') }; }
     if (type === 'ads') return { t: 'ads', good: va };
     if (type === 'loan') return { t: 'loan', dir: a === undefined && s.companies[0].debt + C.loanStep > C.maxDebt ? 'repay' : va };
@@ -1532,12 +1748,13 @@
     if (type === 'shares') return { t: 'shares', target: +va };
     return PASS();
   }
-  const partA = (m) => (m.t === 'build' || m.t === 'price' || m.t === 'ads' ? m.good : m.t === 'line' ? m.edge : m.t === 'loan' ? m.dir : m.target);
+  const partA = (m) => (m.t === 'sell' ? m.good + '|' + m.town : m.t === 'build' || m.t === 'price' || m.t === 'ads' ? m.good : m.t === 'line' ? m.edge : m.t === 'loan' ? m.dir : m.target);
   const partB = (m) => (m.t === 'build' ? m.town : m.level);
   function moveCost(s, m) {
-    if (m.t === 'build') return C.worksCost; if (m.t === 'line') return C.lineCost; if (m.t === 'ads') return C.adsCost;
+    if (m.t === 'build') return C.worksCost + (+m.bid || 0); if (m.t === 'line') return C.lineCost; if (m.t === 'ads') return C.adsCost;
     if (m.t === 'poach') return C.poachCost; if (m.t === 'shares') return E.sharePrice(s, m.target);
     if (m.t === 'loan') return m.dir === 'take' ? -C.loanStep : C.loanStep;
+    if (m.t === 'sell') return -C.sellValue;
     return 0;
   }
   function typeOff(s, type, avail) {
@@ -1560,14 +1777,16 @@
   function optsHtml(s, m, avail) {
     const c = s.companies[0], o = options(s, m.t);
     const gb = (list, cur, tight) => list.map((x) => '<button class="ob' + (x[0] === cur ? ' on' : '') + '" data-a="' + x[0] + '" aria-pressed="' + (x[0] === cur) + '" aria-label="' + E.GOOD[x[0]].name + '" style="--oc:' + gcol(x[0]) + '" title="' + E.GOOD[x[0]].name + ': sells near ' + k1(E.GOOD[x[0]].base) + ', costs ' + k1(E.GOOD[x[0]].cost) + ' to make">' + ic(x[0]) + (x[0] === cur || !tight ? E.GOOD[x[0]].name : LETTER[x[0]]) + '</button>').join('');
-    if (m.t === 'build') return gb(o.a, m.good, true) + '<span class="sep"></span><select data-k="b" aria-label="Town to build in" title="Where to build. You can also click a town on the map.">' + o.b.map((x) => { const t = E.TOWN[x[0]]; return '<option value="' + t.id + '"' + (t.id === m.town ? ' selected' : '') + '>' + t.name + ' · make ' + k1(pCost(s, m.good, t.id)) + ' · ship ' + k1(E.route(s, 0, t.id, 1).cost) + '</option>'; }).join('') + '</select>';
+    if (m.t === 'build') return gb(o.a, m.good, true) + '<span class="sep"></span><select data-k="b" aria-label="Town to build in" title="Where to build. You can also click a town on the map.">' + o.b.map((x) => { const t = E.TOWN[x[0]]; return '<option value="' + t.id + '"' + (t.id === m.town ? ' selected' : '') + '>' + t.name + ' · make ' + k1(pCost(s, m.good, t.id)) + ' · ship ' + k1(E.route(s, 0, t.id, 1).cost) + '</option>'; }).join('') + '</select>'
+      + '<select data-k="bid" aria-label="Extra bid for the site" title="Your extra bid if a rival wants the same site this quarter. The highest bids win and pay their bid. If nobody else wants it, you pay nothing extra." style="flex:0 0 auto;width:auto">' + [0, 50, 100, 150].map((b) => '<option value="' + b + '"' + ((+m.bid || 0) === b ? ' selected' : '') + '>' + (b ? 'Bid +' + money(b) : 'No bid') + '</option>').join('') + '</select>';
     if (m.t === 'line') return '<select data-k="a" aria-label="Road to lay a line on" title="Which road. You can also click a road on the map.">' + o.a.map((x) => '<option value="' + x[0] + '"' + (x[0] === m.edge ? ' selected' : '') + '>' + E.TOWN[E.EDGES[x[0]][0]].name + ' – ' + E.TOWN[E.EDGES[x[0]][1]].name + '</option>').join('') + '</select>';
     if (m.t === 'price') return gb(o.a, m.good, true) + '<span class="sep"></span>' + [['low', 'Low'], ['med', 'Mid'], ['high', 'High']].map((x) => '<button class="ob' + (x[0] === m.level ? ' on' : '') + '" data-b="' + x[0] + '"' + ' title="' + (x[0] === 'low' ? loP + '% under the market price. You sell first.' : x[0] === 'high' ? hiP + '% over the market price. You sell last.' : 'The market price.') + (c.price[m.good] === x[0] ? ' This is your price now.' : '') + '">' + x[1] + (c.price[m.good] === x[0] ? ' ✓' : '') + '</button>').join('');
+    if (m.t === 'sell') return '<select data-k="a" aria-label="Works to sell" title="Which of your running works to sell.">' + o.a.map((x) => { const p = x[0].split('|'); return '<option value="' + x[0] + '"' + (x[0] === partA(m) ? ' selected' : '') + '>' + E.GOOD[p[0]].name + ' works in ' + E.TOWN[p[1]].name + '</option>'; }).join('') + '</select><span class="say">You get ' + money(C.sellValue) + '</span>';
     if (m.t === 'ads') return gb(o.a, m.good);
     if (m.t === 'loan') return '<button class="ob' + (m.dir === 'take' ? ' on' : '') + '" data-a="take"' + (c.debt + C.loanStep > C.maxDebt ? ' disabled' : '') + '>Borrow ' + money(C.loanStep) + '</button><button class="ob' + (m.dir === 'repay' ? ' on' : '') + '" data-a="repay"' + (c.debt < C.loanStep ? ' disabled' : '') + '>Repay ' + money(C.loanStep) + '</button><span class="say">Debt ' + money(c.debt) + ' of ' + money(C.maxDebt) + ' · ' + pct(E.knownConditions(s, s.round).rate) + ' a quarter</span>';
     if (m.t === 'poach') return o.a.map((x) => '<button class="ob' + (x[0] === m.target ? ' on' : '') + '" data-a="' + x[0] + '" style="--oc:' + E.CO[x[0]].color + '">' + ic('poach') + E.CO[x[0]].short + '</button>').join('');
     if (m.t === 'shares') return o.a.map((x) => { const maxed = (c.shares[x[0]] || 0) + C.shareBlock > C.maxShare + 1e-9; return '<button class="ob' + (x[0] === m.target ? ' on' : '') + '" data-a="' + x[0] + '" style="--oc:' + E.CO[x[0]].color + '"' + (maxed ? ' disabled' : '') + ' title="You hold ' + pct(c.shares[x[0]] || 0) + '. Limit ' + pct(C.maxShare) + '.">' + E.CO[x[0]].short + '&nbsp;<b class="num">' + money(E.sharePrice(s, x[0])) + '</b></button>'; }).join('');
-    return '<span class="say">Choose one of the 8 buttons above, or click the map.</span>';
+    return '<span class="say">Choose one of the 9 buttons above, or click the map.</span>';
   }
   function renderDock() {
     const s = G.state;
@@ -1575,11 +1794,11 @@
     const cash = s.companies[0].cash, costs = G.picks.map((m) => moveCost(s, m));
     let h = '';
     G.picks.forEach((m, i) => {
-      const avail = cash - costs[1 - i], inf = INFO[m.t];
+      const avail = cash - costs[1 - i], inf = INFO[m.t], does = m.t === 'build' ? skillLine(s, m.good) + ' ' + inf.does : m.t === 'price' ? angerLine(s, m.good) + ' ' + inf.does : inf.does;
       h += '<div class="mv' + ((G.active || 0) === i ? ' active' : '') + (m.t === 'pass' ? ' none' : '') + '" data-slot="' + i + '" role="group" aria-label="Secret move ' + (i + 1) + '"><div class="mvh"><span class="medal">' + ic(m.t) + '</span><div class="txt"><div class="n">Secret move ' + (i + 1) + '</div><div class="sum">' + esc(summary(m)) + '</div></div>'
         + (m.t === 'pass' ? '' : '<span class="cost num ' + (costs[i] > 0 ? '' : 'up') + '">' + (costs[i] > 0 ? '−' + money(costs[i]) : costs[i] < 0 ? '+' + money(-costs[i]) : 'Free') + '</span>') + '</div><div class="types">'
         + TYPES.map((t) => '<button class="tb' + (t[0] === m.t ? ' on' : '') + '" data-type="' + t[0] + '" aria-pressed="' + (t[0] === m.t) + '" aria-label="Move ' + (i + 1) + ': ' + NAME[t[0]] + '"' + (t[0] !== m.t && typeOff(s, t[0], avail) ? ' disabled' : '') + ' title="' + esc(NAME[t[0]] + '. ' + INFO[t[0]].does + ' ' + INFO[t[0]].when) + '">' + ic(t[0]) + '<span>' + t[1] + '</span><em>' + (t[0] === 'shares' ? '5%' : t[0] === 'loan' ? '±' + C.loanStep + 'k' : t[0] === 'price' ? 'free' : t[0] === 'pass' ? '' : INFO[t[0]].cost) + '</em></button>').join('')
-        + '</div><div class="opts">' + optsHtml(s, m, avail) + '</div><div class="why"><div title="' + esc(inf.does) + '"><b>What it does:</b> ' + inf.does + '</div><div title="' + esc(inf.when) + '"><b>When to use it:</b> ' + inf.when + '</div></div></div>';
+        + '</div><div class="opts">' + optsHtml(s, m, avail) + '</div><div class="why"><div title="' + esc(does) + '"><b>What it does:</b> ' + does + '</div><div title="' + esc(inf.when) + '"><b>When to use it:</b> ' + inf.when + '</div></div></div>';
     });
     const spend = costs[0] + costs[1], over = spend > cash;
     h += '<div class="endbox"><div class="budget' + (over ? ' over' : '') + '" title="' + (over ? 'You cannot pay for both. A move you cannot pay for fails.' : 'What your two moves cost, and the cash you have.') + '"><span>' + (over ? 'Too dear!' : spend < 0 ? 'Gain' : 'Spend') + '</span><b class="num">' + money(Math.abs(spend)) + '</b><span>of ' + money(cash) + '</span></div>'
@@ -1607,7 +1826,8 @@
     const card = ev.target.closest('.mv'); if (!card) return;
     const i = +card.dataset.slot, m = G.picks[i], b = ev.target.closest('button');
     if (b && b.dataset.type) return setPick(i, makeMove(s, b.dataset.type));
-    if (b && b.dataset.a !== undefined) return setPick(i, makeMove(s, m.t, b.dataset.a, partB(m)));
+    if (b && b.dataset.bid !== undefined) return setPick(i, Object.assign({}, m, { bid: +b.dataset.bid }));
+    if (b && b.dataset.a !== undefined) { const nm = makeMove(s, m.t, b.dataset.a, partB(m)); if (nm.t === 'build' && m.t === 'build') nm.bid = +m.bid || 0; return setPick(i, nm); }
     if (b && b.dataset.b !== undefined) return setPick(i, makeMove(s, m.t, partA(m), b.dataset.b));
     if (ev.target.closest('select')) { G.active = i; return; }
     if ((G.active || 0) !== i) { G.active = i; save(); renderDock(); }
@@ -1615,7 +1835,10 @@
   $('dock').addEventListener('change', (ev) => {
     const el = ev.target, card = el.closest('.mv'); if (!card || !el.dataset.k) return;
     const i = +card.dataset.slot, m = G.picks[i];
-    setPick(i, el.dataset.k === 'a' ? makeMove(G.state, m.t, el.value, partB(m)) : makeMove(G.state, m.t, partA(m), el.value));
+    if (el.dataset.k === 'bid') return setPick(i, Object.assign({}, m, { bid: +el.value }));
+    const nm = el.dataset.k === 'a' ? makeMove(G.state, m.t, el.value, partB(m)) : makeMove(G.state, m.t, partA(m), el.value);
+    if (nm.t === 'build' && m.t === 'build') nm.bid = +m.bid || 0; // keep the bid when the good or town changes
+    setPick(i, nm);
   });
 
   // ---------- start / help ----------
@@ -1625,9 +1848,9 @@
   function helpHtml() {
     return '<div class="two"><div><h3>The goal</h3><ul class="rules"><li>Be the richest company after ' + C.rounds + ' turns. A turn is called a quarter.</li><li>You start with ' + money(C.startCash) + ' and one works (a factory).</li></ul>'
       + '<h3>How you make money</h3><ul class="rules"><li>Each works makes ' + C.output + ' units every quarter. You sell them.</li><li>Lots for sale = cheap. Few for sale = dear.</li><li>Goods must travel to an Exchange (gold diamond). Each road hop costs ' + k1(C.cart) + ' a unit.</li><li>Steel, cloth and glass works burn coal. More of them means dearer coal.</li></ul></div>'
-      + '<div><h3>Each quarter</h3><ul class="rules"><li>Pick 2 secret moves. Rivals pick theirs at the same time.</li><li>All moves are shown at once. Then goods are sold.</li><li>You pay ' + money(C.overhead) + ' overhead and ' + money(C.upkeep) + ' per works every quarter.</li><li>No cash and no credit left means you are bankrupt and out.</li></ul>'
-      + '<h3>News and shocks</h3><ul class="rules"><li>Some quarters bring a shock, such as a boom, a slump, a strike, floods or dearer loans.</li><li>Headlines hint at what is coming. About ' + Math.round(truthRate(G.state) * 10) + ' in 10 are true.</li></ul></div></div>'
-      + '<h3>Your 7 moves</h3>' + movesTable()
+      + '<div><h3>Each quarter</h3><ul class="rules"><li>Pick 2 secret moves. Rivals pick theirs at the same time.</li><li>All moves are shown at once. Then goods are sold.</li><li>You pay ' + money(C.overhead) + ' overhead every quarter. Upkeep is ' + money(C.upkeep) + ' for your first works, and each extra works costs ' + money(2 * C.upkeepStep) + ' more than the one before.</li><li>No cash and no credit left means you are bankrupt and out.</li></ul>'
+      + '<h3>News and shocks</h3><ul class="rules"><li>Some quarters bring a shock, such as a boom, a slump, a strike, floods or dearer loans.</li><li>Politics too: shipping lanes cut to one Exchange, civil unrest in a town, a new sales tax, or a windfall tax on the richest company.</li><li>Each good is different: ' + E.GOODS.map((g) => '<b style="color:' + gcol(g) + '">' + E.GOOD[g].name + '</b> ' + E.GOOD[g].kind.toLowerCase()).join(', ') + '.</li><li>Buyers grow over the game, so building late can pay. Upkeep rises with every works you run.</li><li><b>Skill:</b> you start skilled at your first good. A new good costs ' + pct(C.skillStart) + ' more to make. Each quarter you make a good you get better, down to ' + pct(C.skillStart) + ' cheaper as a master.</li><li><b>Bidding:</b> if more companies want a town than it has free sites, the highest bids win and pay their bid. If nobody else wants the site, your bid costs nothing.</li><li>The valley is different every game: cheap goods and the number of sites move around.</li><li>Headlines hint at what is coming. About ' + Math.round(truthRate(G.state) * 10) + ' in 10 are true.</li></ul></div></div>'
+      + '<h3>Your 8 moves</h3>' + movesTable()
       + '<h3>Your rivals</h3><ul class="rules">' + '<li>Each rival gets a <b>new style every game</b>: two things it loves and one it avoids.</li><li>Styles are hidden. Watch each rival\'s moves and the news to work them out.</li><li>The final screen shows what each style really was.</li></ul>';
   }
   function miniMap(ps) {
@@ -1654,7 +1877,7 @@
       + '<button data-mode="random" class="' + (su.mode === 'random' ? 'on' : '') + '" aria-pressed="' + (su.mode === 'random') + '">' + (su.mode === 'random' ? 'Another random valley' : 'Random valley') + '<small>' + (su.mode === 'random' ? 'Click to shuffle again' : 'A fresh one each time') + '</small></button></div>'
       + '<h3>2. How hard?</h3><div class="seg" role="group" aria-label="Difficulty">' + DIFFS.map((d) => '<button data-diff="' + d[0] + '" class="' + (su.difficulty === d[0] ? 'on' : '') + '" aria-pressed="' + (su.difficulty === d[0]) + '">' + d[1] + '<small>' + d[2] + '</small></button>').join('') + '</div>'
       + '<h3>3. Pick your first works (factory) to start</h3><div class="pick">'
-      + E.GOODS.map((g) => '<button data-start="' + g + '" style="--g:' + gcol(g) + '"><b>' + ic(g) + E.GOOD[g].name + '</b>Sells near ' + k1(E.GOOD[g].base) + ', costs ' + k1(E.GOOD[g].cost) + '<br>Starts in ' + E.TOWN[starts[g]].name + '</button>').join('')
+      + E.GOODS.map((g) => '<button data-start="' + g + '" style="--g:' + gcol(g) + '"><b>' + ic(g) + E.GOOD[g].name + '</b>' + E.GOOD[g].kind + '<br>Sells near ' + k1(E.GOOD[g].base) + ', costs ' + k1(E.GOOD[g].cost) + '<br>Starts in ' + E.TOWN[starts[g]].name + '</button>').join('')
       + '</div><p class="dim" style="font-size:12.5px">New here? A short tutorial starts with your first game.</p></div></div>'
       + '<details class="rulesbox"><summary>How to play</summary>' + helpHtml() + '</details>'
       + (G.state ? '<div class="foot"><button class="btn" data-act="close">Back to my game</button></div>' : '');
@@ -1716,11 +1939,11 @@
     h += '</ul></div></div>';
     const me = rep.cos[0];
     if (me) {
+      // the full cost breakdown: every line that adds up to profit
+      const rows = [['Sales', me.rev, 'up']].concat(me.tolls ? [['Tolls', me.tolls, 'up']] : [],  [['Making', me.prod, 'cost'], ['Coal', me.coal, 'cost'], ['Shipping', me.ship, 'cost'], ['Upkeep', me.upkeep, 'cost'], ['Overhead', me.overhead, 'cost']],
+        me.div ? [['Dividends in', me.div, 'up']] : [], me.interest ? [['Interest', me.interest, 'cost']] : [], me.tax ? [['Taxes', me.tax, 'cost']] : [], me.divPaid ? [['Dividends out', me.divPaid, 'cost']] : [], me.expense ? [['Ads, poaching', me.expense, 'cost']] : [], [['Profit', me.profit, me.profit >= 0 ? 'b up' : 'b down']]);
       h += '<h3>Your books</h3><div class="cochips">' + Object.keys(me.goods).map((g) => '<span class="chip" style="color:' + gcol(g) + '">' + ic(g) + 'sold ' + me.goods[g].sold + ' of ' + me.goods[g].made + ' at ' + k1(me.goods[g].price) + '</span>').join('') + '</div>'
-        + '<div class="cochips" style="margin-top:6px"><span class="chip up">Sales ' + money(me.rev) + '</span>' + (me.tolls ? '<span class="chip up">Tolls ' + money(me.tolls) + '</span>' : '')
-        + '<span class="chip">Making −' + money(me.prod + me.coal) + '</span><span class="chip">Shipping −' + money(me.ship) + '</span><span class="chip">Upkeep −' + money(me.upkeep + me.overhead) + '</span>'
-        + (me.interest ? '<span class="chip">Interest −' + money(me.interest) + '</span>' : '') + (me.expense ? '<span class="chip">Ads, poaching −' + money(me.expense) + '</span>' : '')
-        + '<span class="chip" style="background:#3b2f17;color:var(--brass)">Profit ' + money(me.profit) + '</span></div>' + (me.forced ? '<p class="fail">You ran out of cash and were forced to borrow ' + money(me.forced) + '.</p>' : '');
+        + '<table class="books" style="margin-top:6px"><tr>' + rows.map((x) => '<th class="r">' + x[0] + '</th>').join('') + '</tr><tr>' + rows.map((x) => '<td class="r num ' + x[2] + '">' + (x[2] === 'cost' ? '−' : '') + money(x[1]) + '</td>').join('') + '</tr></table>' + (me.forced ? '<p class="fail">You ran out of cash and were forced to borrow ' + money(me.forced) + '.</p>' : '');
     }
     return h + '<div class="foot"><button class="btn primary" data-act="next">' + (s.over ? 'See final rankings' : 'Start quarter ' + s.round) + '</button></div>';
   }
@@ -1732,6 +1955,7 @@
     loan: 'Cash put to work early earns more than the interest. Debt held late only costs you.',
     poach: 'It would have slowed a rival at the right moment and lifted your own output.',
     shares: 'That rival grew faster than your spare cash did.',
+    sell: 'That works was losing money every quarter. The cash was worth more than keeping it.',
     pass: 'The move you made cost more than it earned.',
   };
   // Fallback scores, used only when the rules engine does not provide Engine.skillScores.
