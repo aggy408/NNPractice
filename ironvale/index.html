@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ironvale — Mills & Lines</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #12151a; --panel: #1b2027; --panel2: #232a33; --line: #323b47; --text: #e6e2d8; --dim: #98a1ad;
+    --brass: #e8b04a; --good: #7ccf8a; --bad: #ef7d6c;
+    --coal: #a9afb8; --steel: #6fb1e0; --cloth: #e092c8; --glass: #6fd6bd;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 12.5px/1.35 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; overflow: hidden; }
+  header { height: 40px; display: flex; align-items: center; gap: 14px; padding: 0 12px; border-bottom: 1px solid var(--line); }
+  header h1 { font: 600 17px Georgia, serif; color: var(--brass); margin: 0; letter-spacing: .5px; }
+  header .round { font-weight: 600; }
+  header .cond { color: var(--dim); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 5px 10px; cursor: pointer; }
+  button:hover { border-color: var(--brass); }
+  button.primary { background: var(--brass); color: #1a1408; border-color: var(--brass); font-weight: 700; }
+  button.primary:hover { filter: brightness(1.1); }
+  main { height: calc(100vh - 40px); display: grid; grid-template-columns: 35fr 29fr 36fr; gap: 8px; padding: 8px; }
+  .col { display: flex; flex-direction: column; gap: 8px; min-height: 0; min-width: 0; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; min-height: 0; overflow: hidden; }
+  .panel h2 { margin: 0 0 4px; font-size: 11px; line-height: 1.2; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--brass); display: flex; justify-content: space-between; }
+  .panel h2 span { font-size: 11px; color: var(--dim); text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .grow { flex: 1; }
+  .dim { color: var(--dim); } .up { color: var(--good); } .down { color: var(--bad); } .b { font-weight: 700; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  #map { display: flex; flex-direction: column; }
+  #map svg { flex: 1; min-height: 0; width: 100%; }
+  #map text { fill: var(--text); font-size: 3.3px; }
+  #map .tn { font-weight: 700; font-size: 3.6px; }
+  #map .sp { fill: var(--dim); font-size: 2.6px; }
+  #map .lt { font-size: 2.5px; font-weight: 700; fill: #10131a; text-anchor: middle; }
+  .legend { display: flex; flex-wrap: wrap; gap: 3px 10px; color: var(--dim); font-size: 11px; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+
+  #news ul { margin: 0; padding: 0; list-style: none; }
+  #news li { padding: 3px 0 3px 8px; border-left: 3px solid var(--line); margin-bottom: 4px; }
+  #news li.shock { border-color: var(--brass); } #news li.old { color: var(--dim); } #news li.fact { border-color: var(--good); }
+
+  .mk { display: grid; grid-template-columns: 78px 1fr; gap: 2px 8px; align-items: center; padding: 5px 0; border-top: 1px solid var(--line); flex: 1; min-height: 0; }
+  .mk:first-of-type { border-top: 0; }
+  #markets { display: flex; flex-direction: column; }
+  .mk .name { font-weight: 700; } .mk .price { font-size: 17px; font-weight: 700; }
+  .mk svg { width: 100%; height: clamp(30px, 7.5vh, 70px); display: block; }
+  .mk .facts { grid-column: 1 / 3; color: var(--dim); font-size: 11.5px; }
+  .mk .facts b { color: var(--text); font-weight: 600; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 4px; }
+  .stat { background: var(--panel2); border-radius: 5px; padding: 3px 7px; }
+  .stat .k { color: var(--dim); font-size: 10.5px; } .stat .v { font-size: 15px; font-weight: 700; }
+  .row { margin-top: 2px; } .row .k { color: var(--dim); }
+  .rival { border-top: 1px solid var(--line); padding: 4px 0; }
+  .rival:first-of-type { border-top: 0; padding-top: 0; }
+  .rival .top { display: flex; justify-content: space-between; gap: 8px; }
+  .rival .nm { font-weight: 700; } .rival .habit { color: var(--dim); font-weight: 400; }
+  .rival .last { color: var(--dim); }
+  .tag { display: inline-block; padding: 0 5px; border-radius: 3px; background: var(--panel2); margin-right: 3px; }
+
+  .slot { display: flex; gap: 5px; align-items: center; margin-bottom: 5px; }
+  .slot .n { width: 14px; color: var(--brass); font-weight: 700; }
+  select { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 3px 4px; min-width: 0; max-width: 100%; }
+  .slot select.type { width: 118px; flex: none; } .slot select.p { flex: 1; }
+  .hint { color: var(--dim); font-size: 11.5px; min-height: 16px; margin-bottom: 4px; }
+  @media (max-height: 720px) { body { font-size: 11.5px; } .stat .v { font-size: 13px; } .mk .price { font-size: 15px; } .panel { padding: 5px 8px; } }
+  .go { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .go .warn { color: var(--bad); flex: 1; } .go .ok { color: var(--dim); flex: 1; }
+  .go button { padding: 7px 18px; font-size: 14px; }
+
+  .veil { position: fixed; inset: 0; background: rgba(8, 10, 13, .78); display: flex; align-items: center; justify-content: center; z-index: 10; }
+  .modal { background: var(--panel); border: 1px solid var(--brass); border-radius: 9px; padding: 16px 20px; width: min(940px, 94vw); max-height: 92vh; overflow: auto; }
+  .modal h2 { font: 600 19px Georgia, serif; color: var(--brass); margin: 0 0 8px; }
+  .modal h3 { font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--brass); margin: 12px 0 4px; }
+  .modal table { width: 100%; border-collapse: collapse; }
+  .modal td, .modal th { text-align: left; padding: 4px 8px 4px 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .modal th { color: var(--dim); font-weight: 400; border-top: 0; }
+  .modal td.r, .modal th.r { text-align: right; }
+  .modal .foot { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+  .modal ul, .modal ol { margin: 4px 0; padding-left: 20px; } .modal li { margin-bottom: 3px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 26px; }
+  .pick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 10px 0; }
+  .pick button { padding: 10px; text-align: left; } .pick button b { display: block; font-size: 15px; }
+  .fail { color: var(--bad); }
+  .lesson { background: var(--panel2); border-left: 3px solid var(--brass); padding: 7px 10px; margin: 6px 0; border-radius: 0 5px 5px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ironvale</h1>
+  <span class="round" id="hRound"></span>
+  <span class="cond" id="hCond"></span>
+  <button id="bHelp">How to play</button>
+  <button id="bNew">New game</button>
+</header>
+<main>
+  <div class="col">
+    <div class="panel grow" id="map"></div>
+    <div class="panel" id="news"></div>
+  </div>
+  <div class="col">
+    <div class="panel grow" id="markets"></div>
+  </div>
+  <div class="col">
+    <div class="panel" id="me"></div>
+    <div class="panel grow" id="rivals"></div>
+    <div class="panel" id="picker"></div>
+  </div>
+</main>
+<div id="modal"></div>
+<script id="engine">
+/* =====================================================================
+   IRONVALE rules engine. Pure functions only: no DOM, no storage, no clock.
+   Every function takes a state and returns a new one. All randomness comes
+   from the game seed, so the same seed and moves always replay the same game.
+   ===================================================================== */
+(function (root) {
+  'use strict';
+
+  const CFG = {
+    rounds: 12, startCash: 1000,
+    worksCost: 300, worksValue: 200, buildDelay: 2, output: 10,
+    overhead: 40, upkeep: 15, coalUse: 2, specDiscount: 0.15,
+    lineCost: 130, lineValue: 80, cart: 2.0, toll: 0.8,
+    maxDebt: 600, loanStep: 200, rate: 0.04, rateRise: 0.02,
+    adsCost: 80, adsMult: [1, 1.25, 1.5],
+    poachCost: 100, poachCut: 0.3, poachCap: 0.5, poachBoost: 0.1,
+    shareBlock: 0.05, maxShare: 0.2, minSharePrice: 20,
+    elasticity: 0.8, priceLo: 0.5, priceHi: 1.5, glutCap: 1.15,
+    lowDrag: 0.08, highLift: 0.04,
+    tier: { low: { p: 0.85, m: 1.45 }, med: { p: 1.0, m: 1.15 }, high: { p: 1.15, m: 0.9 } },
+    shockOdds: { boom: 0.14, slump: 0.09, strike: 0.09, rate: 0.07, flood: 0.08 },
+    boomMult: 1.4, slumpMult: 0.75, strikeMult: 0.6, floodMult: 2,
+    newsTruth: 0.7, aiNoise: 0.15, raidRound: 5,
+  };
+
+  const GOODS = ['coal', 'steel', 'cloth', 'glass'];
+  const GOOD = {
+    coal:  { name: 'Coal',  base: 9,  demand: 28, cost: 4 },
+    steel: { name: 'Steel', base: 20, demand: 40, cost: 8 },
+    cloth: { name: 'Cloth', base: 12, demand: 48, cost: 5 },
+    glass: { name: 'Glass', base: 15, demand: 42, cost: 6.5 },
+  };
+
+  // An invented valley. Exchanges are where goods are sold.
+  const TOWNS = [
+    { id: 'highmarket', name: 'Highmarket', x: 12, y: 16, slots: 1, exchange: true,  spec: null },
+    { id: 'sootholm',   name: 'Sootholm',   x: 44, y: 10, slots: 3, exchange: false, spec: 'coal' },
+    { id: 'forgewick',  name: 'Forgewick',  x: 82, y: 14, slots: 3, exchange: false, spec: 'steel' },
+    { id: 'loomstead',  name: 'Loomstead',  x: 10, y: 52, slots: 3, exchange: false, spec: 'cloth' },
+    { id: 'anvilton',   name: 'Anvilton',   x: 44, y: 46, slots: 3, exchange: false, spec: 'steel' },
+    { id: 'glazebrook', name: 'Glazebrook', x: 78, y: 48, slots: 3, exchange: false, spec: 'glass' },
+    { id: 'weftbury',   name: 'Weftbury',   x: 22, y: 86, slots: 3, exchange: false, spec: 'cloth' },
+    { id: 'cinderby',   name: 'Cinderby',   x: 56, y: 82, slots: 3, exchange: false, spec: 'coal' },
+    { id: 'varnsey',    name: 'Varnsey',    x: 90, y: 84, slots: 1, exchange: true,  spec: 'glass' },
+  ];
+  const TOWN = {}; TOWNS.forEach((t, i) => { t.i = i; TOWN[t.id] = t; });
+  const EDGES = [
+    ['highmarket', 'sootholm'], ['highmarket', 'loomstead'], ['sootholm', 'anvilton'],
+    ['sootholm', 'forgewick'], ['loomstead', 'anvilton'], ['loomstead', 'weftbury'],
+    ['anvilton', 'glazebrook'], ['anvilton', 'cinderby'], ['anvilton', 'weftbury'],
+    ['forgewick', 'glazebrook'], ['weftbury', 'cinderby'], ['glazebrook', 'varnsey'],
+    ['cinderby', 'varnsey'],
+  ];
+  const START_TOWN = { coal: 'sootholm', steel: 'anvilton', cloth: 'loomstead', glass: 'glazebrook' };
+
+  const CO = [
+    { id: 0, name: 'You', short: 'You', habit: '', color: '#e8b04a' },
+    { id: 1, name: 'Bramwell & Pike', short: 'Bramwell', habit: 'The Cutter', color: '#e06c5a' },
+    { id: 2, name: 'Mimbury Works', short: 'Mimbury', habit: 'The Copycat', color: '#5aa9e0' },
+    { id: 3, name: 'Greaves Holdings', short: 'Greaves', habit: 'The Raider', color: '#9ccf6a' },
+  ];
+
+  // ---------- helpers ----------
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const r1 = (x) => Math.round(x * 10) / 10;
+  function hash() {
+    let h = 2166136261;
+    for (let k = 0; k < arguments.length; k++) {
+      const s = String(arguments[k]);
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      h ^= 124; h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function rng() {
+    let a = hash.apply(null, arguments);
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  const pick = (R, arr) => arr[Math.floor(R() * arr.length)];
+  function shuffle(R, arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  const alive = (s) => s.companies.filter((c) => !c.bankrupt);
+
+  // ---------- setup ----------
+  function rollShocks(seed) {
+    const out = [];
+    for (let round = 2; round <= CFG.rounds; round++) {
+      const R = rng(seed, 'shock', round);
+      let x = R();
+      for (const type of Object.keys(CFG.shockOdds)) {
+        if (x < CFG.shockOdds[type]) {
+          const sh = { round, type };
+          if (type === 'boom' || type === 'strike') sh.good = pick(R, GOODS);
+          out.push(sh);
+          break;
+        }
+        x -= CFG.shockOdds[type];
+      }
+    }
+    return out;
+  }
+
+  function newGame(seed, opts) {
+    opts = opts || {};
+    const R = rng(seed, 'setup');
+    const playerGood = opts.playerGood || pick(R, GOODS);
+    const rest = shuffle(R, GOODS.filter((g) => g !== playerGood));
+    const startGood = [playerGood, rest[0], rest[1], rest[2]];
+    const ai = opts.ai || { 0: 'human', 1: 'cutter', 2: 'copycat', 3: 'raider' };
+    const s = {
+      v: 1, seed, round: 1, over: false, ai,
+      companies: CO.map((m) => ({
+        id: m.id, cash: CFG.startCash, debt: 0,
+        works: [{ good: startGood[m.id], town: START_TOWN[startGood[m.id]], ready: 1 }],
+        price: { coal: 'med', steel: 'med', cloth: 'med', glass: 'med' },
+        ads: { coal: 0, steel: 0, cloth: 0, glass: 0 },
+        poached: 0, poachNext: 0, boost: 0, boostNext: 0,
+        shares: {}, bankrupt: false, bankruptRound: null, prevBook: CFG.startCash + CFG.worksValue,
+        lastMoves: [],
+      })),
+      lines: {},
+      shocks: rollShocks(seed),
+      priceHist: { coal: [], steel: [], cloth: [], glass: [] },
+      lastGoodProfit: null,
+      log: [], pending: null, final: null,
+    };
+    const m0 = marketCalc(s, 1);
+    GOODS.forEach((g) => s.priceHist[g].push(r1(m0[g].price)));
+    return prepare(s);
+  }
+
+  // ---------- conditions (shocks in force during a round) ----------
+  function conditions(s, round) {
+    const c = { demand: {}, output: {}, cart: 1, rate: CFG.rate, notes: [] };
+    GOODS.forEach((g) => { c.demand[g] = 1; c.output[g] = 1; });
+    for (const sh of s.shocks) {
+      if (sh.type === 'boom' && (round === sh.round || round === sh.round + 1)) c.demand[sh.good] *= CFG.boomMult;
+      if (sh.type === 'slump' && (round === sh.round || round === sh.round + 1)) GOODS.forEach((g) => { c.demand[g] *= CFG.slumpMult; });
+      if (sh.type === 'strike' && round === sh.round) c.output[sh.good] *= CFG.strikeMult;
+      if (sh.type === 'flood' && round === sh.round) c.cart *= CFG.floodMult;
+      if (sh.type === 'rate' && round >= sh.round) c.rate += CFG.rateRise;
+    }
+    return c;
+  }
+  // What a player can know for sure at the start of a round: only effects that
+  // began in an earlier round (second round of a boom or slump, past rate rises).
+  function knownConditions(s, round) {
+    const t = { shocks: s.shocks.filter((sh) => sh.round < round) };
+    return conditions(t, round);
+  }
+  function shockText(sh) {
+    if (!sh) return 'A calm quarter. No shock.';
+    if (sh.type === 'boom') return 'Boom in ' + GOOD[sh.good].name + ': demand up 40% for 2 quarters.';
+    if (sh.type === 'slump') return 'Slump: demand for everything down 25% for 2 quarters.';
+    if (sh.type === 'strike') return 'Strike in the ' + GOOD[sh.good].name + ' trade: output down 40% this quarter.';
+    if (sh.type === 'rate') return 'Rate rise: loan interest up 2 points for the rest of the game.';
+    if (sh.type === 'flood') return 'Floods: cart roads cost double this quarter. Lines are fine.';
+    return '';
+  }
+
+  // ---------- map ----------
+  function usedSlots(s, townId) {
+    let n = 0;
+    for (const c of s.companies) if (!c.bankrupt) for (const w of c.works) if (w.town === townId) n++;
+    return n;
+  }
+  const freeSlots = (s, townId) => TOWN[townId].slots - usedSlots(s, townId);
+
+  // Cheapest way to an Exchange for one company. Own and public lines are free,
+  // a rival's line costs a toll, a bare road costs cartage.
+  function route(s, cid, townId, cartMult, lines) {
+    lines = lines || s.lines;
+    const dist = {}, prev = {}, done = {};
+    TOWNS.forEach((t) => { dist[t.id] = Infinity; });
+    dist[townId] = 0;
+    for (;;) {
+      let u = null;
+      for (const t of TOWNS) if (!done[t.id] && dist[t.id] < Infinity && (u === null || dist[t.id] < dist[u])) u = t.id;
+      if (u === null) break;
+      done[u] = true;
+      if (TOWN[u].exchange) {
+        const edges = [];
+        let cost = 0, x = u;
+        while (prev[x]) { edges.push(prev[x].e); cost += prev[x].w; x = prev[x].from; }
+        return { cost, edges, to: u };
+      }
+      for (let e = 0; e < EDGES.length; e++) {
+        const a = EDGES[e][0], b = EDGES[e][1];
+        const v = a === u ? b : b === u ? a : null;
+        if (!v || done[v]) continue;
+        const o = lines[e];
+        const w = o === undefined ? CFG.cart * cartMult : (o === cid || o === -1) ? 0 : CFG.toll;
+        if (dist[u] + w + 0.001 < dist[v]) { dist[v] = dist[u] + w + 0.001; prev[v] = { from: u, e, w }; }
+      }
+    }
+    return { cost: 0, edges: [], to: townId };
+  }
+  const prodCost = (good, townId) => GOOD[good].cost * (TOWN[townId].spec === good ? 1 - CFG.specDiscount : 1);
+
+  // ---------- money ----------
+  function book(s, cid) {
+    const c = s.companies[cid];
+    if (c.bankrupt) return 0;
+    let lines = 0;
+    for (const e in s.lines) if (s.lines[e] === cid) lines++;
+    return c.cash + c.works.length * CFG.worksValue + lines * CFG.lineValue - c.debt;
+  }
+  function shareValue(s, cid) {
+    const c = s.companies[cid];
+    let v = 0;
+    for (const t in c.shares) v += c.shares[t] * Math.max(0, book(s, +t));
+    return v;
+  }
+  const netWorth = (s, cid) => (s.companies[cid].bankrupt ? 0 : Math.round(book(s, cid) + shareValue(s, cid)));
+  const sharePrice = (s, target) => Math.max(CFG.minSharePrice, Math.round(book(s, target) * CFG.shareBlock));
+  function ranking(s) {
+    return s.companies.map((c) => ({ id: c.id, net: netWorth(s, c.id), bankruptRound: c.bankruptRound }))
+      .sort((a, b) => (b.net - a.net) || ((b.bankruptRound || 99) - (a.bankruptRound || 99)));
+  }
+
+  // ---------- market ----------
+  // Works out capacity, demand, price and sales for every good in one round.
+  // opts.extra adds pretend capacity (used by the computer players to look ahead).
+  function marketCalc(s, round, opts) {
+    opts = opts || {};
+    const cond = opts.cond || conditions(s, round);
+    const out = {};
+    let burners = 0;
+    for (const c of s.companies) if (!c.bankrupt) for (const w of c.works) if (w.ready <= round && w.good !== 'coal') burners++;
+    if (opts.extra) GOODS.forEach((g) => { if (g !== 'coal' && opts.extra[g]) burners += opts.extra[g] / CFG.output; });
+    for (const g of GOODS) {
+      const caps = {}; let S = 0, lowCap = 0, highCap = 0;
+      for (const c of s.companies) {
+        if (c.bankrupt) continue;
+        let n = 0;
+        for (const w of c.works) if (w.good === g && w.ready <= round) n++;
+        const pm = opts.future ? 1 : (1 - c.poached) * (1 + c.boost);
+        const cap = n * CFG.output * cond.output[g] * pm;
+        caps[c.id] = cap; S += cap;
+        if (c.price[g] === 'low') lowCap += cap;
+        if (c.price[g] === 'high') highCap += cap;
+      }
+      if (opts.extra && opts.extra[g]) { caps.x = opts.extra[g]; S += opts.extra[g]; }
+      const D = GOOD[g].demand * cond.demand[g] + (g === 'coal' ? burners * CFG.coalUse : 0);
+      let price = GOOD[g].base * CFG.priceHi;
+      const sold = {}, rev = {};
+      if (S > 0) {
+        const t = D / S;
+        const mood = 1 - CFG.lowDrag * (lowCap / S) + CFG.highLift * (highCap / S);
+        price = GOOD[g].base * clamp(Math.pow(t, CFG.elasticity) * mood, CFG.priceLo, CFG.priceHi);
+        let C = 0; const claim = {};
+        for (const id in caps) {
+          const c = s.companies[id];
+          const tier = c ? CFG.tier[c.price[g]] : CFG.tier.med;
+          const ads = c ? CFG.adsMult[c.ads[g]] : 1;
+          claim[id] = caps[id] * Math.min(1, t * tier.m * ads);
+          C += claim[id];
+        }
+        const k = C > D * CFG.glutCap ? (D * CFG.glutCap) / C : 1;
+        for (const id in caps) {
+          sold[id] = claim[id] * k;
+          const c = s.companies[id];
+          rev[id] = sold[id] * price * (c ? CFG.tier[c.price[g]].p : 1);
+        }
+      }
+      out[g] = { D, S, price, caps, sold, rev };
+    }
+    return out;
+  }
+
+  // ---------- moves ----------
+  function describeMove(m) {
+    if (!m || m.t === 'pass') return 'Do nothing';
+    if (m.t === 'build') return 'Build ' + GOOD[m.good].name + ' works in ' + TOWN[m.town].name;
+    if (m.t === 'line') return 'Lay line ' + TOWN[EDGES[m.edge][0]].name + '–' + TOWN[EDGES[m.edge][1]].name;
+    if (m.t === 'price') return 'Price ' + GOOD[m.good].name + ' ' + m.level;
+    if (m.t === 'ads') return 'Advertise ' + GOOD[m.good].name;
+    if (m.t === 'loan') return m.dir === 'take' ? 'Borrow $' + CFG.loanStep + 'k' : 'Repay $' + CFG.loanStep + 'k';
+    if (m.t === 'poach') return 'Poach staff from ' + CO[m.target].short;
+    if (m.t === 'shares') return 'Buy 5% of ' + CO[m.target].short;
+    return '?';
+  }
+  const sameMove = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  // Checks a move and, if it is allowed, applies it to s (a private copy).
+  function applyMove(s, cid, m, sp) {
+    const c = s.companies[cid];
+    if (!m || m.t === 'pass') return { ok: true };
+    if (m.t === 'loan') {
+      if (m.dir === 'take') {
+        if (c.debt + CFG.loanStep > CFG.maxDebt) return { ok: false, why: 'loan limit reached' };
+        c.debt += CFG.loanStep; c.cash += CFG.loanStep; return { ok: true };
+      }
+      if (c.debt < CFG.loanStep) return { ok: false, why: 'no debt to repay' };
+      if (c.cash < CFG.loanStep) return { ok: false, why: 'not enough cash' };
+      c.debt -= CFG.loanStep; c.cash -= CFG.loanStep; return { ok: true };
+    }
+    if (m.t === 'build') {
+      if (!GOOD[m.good] || !TOWN[m.town]) return { ok: false, why: 'bad move' };
+      if (c.cash < CFG.worksCost) return { ok: false, why: 'not enough cash' };
+      if (freeSlots(s, m.town) < 1) return { ok: false, why: 'no free site, a rival got there first' };
+      c.cash -= CFG.worksCost;
+      c.works.push({ good: m.good, town: m.town, ready: s.round + CFG.buildDelay });
+      return { ok: true, capex: CFG.worksCost };
+    }
+    if (m.t === 'line') {
+      if (!EDGES[m.edge]) return { ok: false, why: 'bad move' };
+      if (s.lines[m.edge] !== undefined) return { ok: false, why: 'line already laid by a rival' };
+      if (c.cash < CFG.lineCost) return { ok: false, why: 'not enough cash' };
+      c.cash -= CFG.lineCost; s.lines[m.edge] = cid;
+      return { ok: true, capex: CFG.lineCost };
+    }
+    if (m.t === 'price') {
+      if (!GOOD[m.good] || !CFG.tier[m.level]) return { ok: false, why: 'bad move' };
+      c.price[m.good] = m.level; return { ok: true };
+    }
+    if (m.t === 'ads') {
+      if (!GOOD[m.good]) return { ok: false, why: 'bad move' };
+      if (c.cash < CFG.adsCost) return { ok: false, why: 'not enough cash' };
+      c.cash -= CFG.adsCost; c.ads[m.good] = 2;
+      return { ok: true, expense: CFG.adsCost };
+    }
+    if (m.t === 'poach') {
+      const t = s.companies[m.target];
+      if (!t || t.id === cid || t.bankrupt) return { ok: false, why: 'no such rival' };
+      if (c.cash < CFG.poachCost) return { ok: false, why: 'not enough cash' };
+      c.cash -= CFG.poachCost;
+      t.poachNext = Math.min(CFG.poachCap, t.poachNext + CFG.poachCut);
+      c.boostNext = CFG.poachBoost;
+      return { ok: true, expense: CFG.poachCost };
+    }
+    if (m.t === 'shares') {
+      const t = s.companies[m.target];
+      if (!t || t.id === cid || t.bankrupt) return { ok: false, why: 'no such rival' };
+      if ((c.shares[m.target] || 0) + CFG.shareBlock > CFG.maxShare + 1e-9) return { ok: false, why: 'already hold 20%' };
+      if (c.cash < sp[m.target]) return { ok: false, why: 'not enough cash' };
+      c.cash -= sp[m.target];
+      c.shares[m.target] = r1(((c.shares[m.target] || 0) + CFG.shareBlock) * 100) / 100;
+      return { ok: true, invest: sp[m.target] };
+    }
+    return { ok: false, why: 'bad move' };
+  }
+
+  function legalMoves(s, cid) {
+    const c = s.companies[cid], out = [{ t: 'pass' }];
+    if (c.bankrupt) return out;
+    if (c.cash >= CFG.worksCost) for (const t of TOWNS) if (freeSlots(s, t.id) > 0) for (const g of GOODS) out.push({ t: 'build', good: g, town: t.id });
+    if (c.cash >= CFG.lineCost) for (let e = 0; e < EDGES.length; e++) if (s.lines[e] === undefined) out.push({ t: 'line', edge: e });
+    for (const g of GOODS) for (const level of ['low', 'med', 'high']) if (c.price[g] !== level) out.push({ t: 'price', good: g, level });
+    if (c.cash >= CFG.adsCost) for (const g of GOODS) if (c.works.some((w) => w.good === g)) out.push({ t: 'ads', good: g });
+    if (c.debt + CFG.loanStep <= CFG.maxDebt) out.push({ t: 'loan', dir: 'take' });
+    if (c.debt >= CFG.loanStep && c.cash >= CFG.loanStep) out.push({ t: 'loan', dir: 'repay' });
+    for (const o of s.companies) {
+      if (o.id === cid || o.bankrupt) continue;
+      if (c.cash >= CFG.poachCost) out.push({ t: 'poach', target: o.id });
+      if ((c.shares[o.id] || 0) + CFG.shareBlock <= CFG.maxShare + 1e-9 && c.cash >= sharePrice(s, o.id)) out.push({ t: 'shares', target: o.id });
+    }
+    return out;
+  }
+
+  // ---------- one round ----------
+  function resolve(state, movesBy) {
+    const s = clone(state), round = s.round, cond = conditions(s, round);
+    const sp = {};
+    const rep = {
+      round, shock: s.shocks.find((x) => x.round === round) || null,
+      news: s.pending ? s.pending.news : [], prices: {}, cos: {}, bankrupt: [],
+    };
+    for (const c of alive(s)) {
+      c.prevBook = book(s, c.id); sp[c.id] = sharePrice(s, c.id);
+      rep.cos[c.id] = { moves: [], rev: 0, prod: 0, coal: 0, ship: 0, tolls: 0, upkeep: 0, overhead: 0, interest: 0, expense: 0, capex: 0, invest: 0, forced: 0, goods: {} };
+    }
+    const order = shuffle(rng(s.seed, 'prio', round), alive(s).map((c) => c.id));
+    for (const phase of ['loan', 'rest']) for (const cid of order) {
+      const ms = (movesBy[cid] || []).slice(0, 2);
+      ms.forEach((m, i) => {
+        if (((m && m.t === 'loan') ? 'loan' : 'rest') !== phase) return;
+        const res = applyMove(s, cid, m, sp);
+        const R = rep.cos[cid];
+        R.moves[i] = { m: m || { t: 'pass' }, ok: res.ok, why: res.why || '' };
+        R.expense += res.expense || 0; R.capex += res.capex || 0; R.invest += res.invest || 0;
+      });
+    }
+    for (const c of alive(s)) { const R = rep.cos[c.id]; for (let i = 0; i < 2; i++) if (!R.moves[i]) R.moves[i] = { m: { t: 'pass' }, ok: true, why: '' }; c.lastMoves = R.moves; }
+
+    // market
+    const mk = marketCalc(s, round, { cond });
+    const gp = {};
+    for (const g of GOODS) {
+      const M = mk[g];
+      rep.prices[g] = { before: s.priceHist[g][s.priceHist[g].length - 1], after: r1(M.price), D: r1(M.D), S: r1(M.S) };
+      s.priceHist[g].push(r1(M.price));
+      gp[g] = { profit: 0, works: 0 };
+    }
+    for (const c of alive(s)) {
+      const R = rep.cos[c.id];
+      for (const g of GOODS) {
+        const cap = mk[g].caps[c.id] || 0;
+        if (cap <= 0) continue;
+        const sold = mk[g].sold[c.id] || 0, frac = sold / cap, rev = mk[g].rev[c.id] || 0;
+        R.goods[g] = { made: r1(cap), sold: r1(sold), price: r1(mk[g].price * CFG.tier[c.price[g]].p) };
+        R.rev += rev;
+        let n = 0, costs = 0;
+        for (const w of c.works) {
+          if (w.good !== g || w.ready > round) continue;
+          n++;
+        }
+        const per = cap / n;
+        for (const w of c.works) {
+          if (w.good !== g || w.ready > round) continue;
+          const pc = per * prodCost(g, w.town); R.prod += pc; costs += pc;
+          if (g !== 'coal') { const cc = CFG.coalUse * mk.coal.price; R.coal += cc; costs += cc; }
+          const rt = route(s, c.id, w.town, cond.cart);
+          const units = per * frac;
+          for (const e of rt.edges) {
+            const o = s.lines[e];
+            const wgt = o === undefined ? CFG.cart * cond.cart : (o === c.id || o === -1) ? 0 : CFG.toll;
+            R.ship += wgt * units; costs += wgt * units;
+            if (o !== undefined && o !== c.id && o !== -1 && rep.cos[o]) rep.cos[o].tolls += wgt * units;
+          }
+          costs += CFG.upkeep;
+        }
+        gp[g].profit += rev - costs; gp[g].works += n;
+      }
+      R.upkeep = c.works.filter((w) => w.ready <= round).length * CFG.upkeep;
+      R.overhead = CFG.overhead;
+      R.interest = c.debt * cond.rate;
+    }
+    s.lastGoodProfit = {};
+    for (const g of GOODS) s.lastGoodProfit[g] = gp[g].works ? gp[g].profit / gp[g].works : null;
+
+    // cash, forced loans, bankruptcy
+    for (const c of alive(s)) {
+      const R = rep.cos[c.id];
+      R.profit = R.rev + R.tolls - R.prod - R.coal - R.ship - R.upkeep - R.overhead - R.interest - R.expense;
+      c.cash += R.rev + R.tolls - R.prod - R.coal - R.ship - R.upkeep - R.overhead - R.interest;
+      while (c.cash < 0 && c.debt + CFG.loanStep <= CFG.maxDebt) { c.debt += CFG.loanStep; c.cash += CFG.loanStep; R.forced += CFG.loanStep; }
+      c.cash = Math.round(c.cash * 10) / 10;
+    }
+    for (const c of alive(s)) {
+      if (c.cash >= 0) continue;
+      c.bankrupt = true; c.bankruptRound = round; c.works = []; c.shares = {}; c.cash = 0;
+      for (const e in s.lines) if (s.lines[e] === c.id) s.lines[e] = -1;
+      rep.bankrupt.push(c.id);
+    }
+    for (const c of s.companies) {
+      GOODS.forEach((g) => { c.ads[g] = Math.max(0, c.ads[g] - 1); });
+      c.poached = c.poachNext; c.poachNext = 0; c.boost = c.boostNext; c.boostNext = 0;
+      for (const t in c.shares) if (s.companies[t].bankrupt) delete c.shares[t];
+    }
+    for (const c of s.companies) {
+      const R = rep.cos[c.id];
+      if (R) { R.cash = Math.round(c.cash); R.debt = c.debt; R.net = netWorth(s, c.id); for (const k of ['rev', 'prod', 'coal', 'ship', 'tolls', 'interest', 'profit']) R[k] = Math.round(R[k]); }
+    }
+    s.log.push(rep);
+    s.round = round + 1;
+    s.pending = null;
+    if (s.round > CFG.rounds || alive(s).length <= 1 || (s.ai[0] === 'human' && s.companies[0].bankrupt)) {
+      s.over = true; s.final = ranking(s);
+      return s;
+    }
+    return prepare(s);
+  }
+
+  // The computer players lock in their moves at the start of the round, before
+  // the human picks. They never see the human's current move.
+  function prepare(s) {
+    s.pending = { ai: {}, news: [] };
+    for (const c of alive(s)) if (s.ai[c.id] !== 'human') s.pending.ai[c.id] = aiMoves(s, c.id);
+    s.pending.news = makeNews(s);
+    return s;
+  }
+  function step(state, playerMoves) {
+    const mv = Object.assign({}, state.pending.ai);
+    if (state.ai[0] === 'human') mv[0] = playerMoves || [];
+    return resolve(state, mv);
+  }
+
+  // ---------- news ----------
+  function rumourText(sh) {
+    if (!sh) return 'Traders foresee a calm quarter ahead.';
+    if (sh.type === 'boom') return 'Merchants expect a rush on ' + GOOD[sh.good].name.toLowerCase() + ' next quarter.';
+    if (sh.type === 'slump') return 'Bankers mutter about hard times next quarter.';
+    if (sh.type === 'strike') return 'Angry meetings in the ' + GOOD[sh.good].name.toLowerCase() + ' trade. A walkout may come next quarter.';
+    if (sh.type === 'rate') return 'The Bank is said to favour dearer money next quarter.';
+    if (sh.type === 'flood') return 'Old hands predict heavy rain on the cart roads next quarter.';
+    return '';
+  }
+  function planText(cid, m) {
+    const n = CO[cid].short;
+    if (!m || m.t === 'pass') return 'All quiet at ' + n + ' this quarter.';
+    if (m.t === 'build') return n + ' agents seen buying land for a ' + GOOD[m.good].name.toLowerCase() + ' works in ' + TOWN[m.town].name + '.';
+    if (m.t === 'line') return 'Surveyors for ' + n + ' spotted on the ' + TOWN[EDGES[m.edge][0]].name + '–' + TOWN[EDGES[m.edge][1]].name + ' road.';
+    if (m.t === 'price') return m.level === 'low' ? n + ' salesmen whisper of a ' + GOOD[m.good].name.toLowerCase() + ' price cut.'
+      : m.level === 'high' ? n + ' plans to hold out for dearer ' + GOOD[m.good].name.toLowerCase() + '.'
+      : n + ' is settling on a middling ' + GOOD[m.good].name.toLowerCase() + ' price.';
+    if (m.t === 'ads') return n + ' has booked every billboard for its ' + GOOD[m.good].name.toLowerCase() + '.';
+    if (m.t === 'loan') return m.dir === 'take' ? n + ' directors were seen at the bank, asking for credit.' : n + ' is said to be paying down its debts.';
+    const whose = m.target === 0 ? 'your' : CO[m.target] ? CO[m.target].short : '';
+    if (m.t === 'poach') return n + ' foremen are offering double wages to ' + whose + ' hands.';
+    if (m.t === 'shares') return n + ' brokers are quietly bidding for ' + whose + ' stock.';
+    return '';
+  }
+  function fakeMove(s, cid, real, R) {
+    const others = alive(s).filter((c) => c.id !== cid).map((c) => c.id);
+    for (let i = 0; i < 20; i++) {
+      const k = pick(R, ['build', 'build', 'price', 'poach', 'shares', 'line', 'loan']);
+      let m;
+      if (k === 'build') m = { t: 'build', good: pick(R, GOODS), town: pick(R, TOWNS.filter((t) => !t.exchange)).id };
+      if (k === 'price') m = { t: 'price', good: pick(R, GOODS), level: pick(R, ['low', 'high']) };
+      if (k === 'poach') m = { t: 'poach', target: pick(R, others) };
+      if (k === 'shares') m = { t: 'shares', target: pick(R, others) };
+      if (k === 'line') m = { t: 'line', edge: Math.floor(R() * EDGES.length) };
+      if (k === 'loan') m = { t: 'loan', dir: 'take' };
+      if (!real.some((x) => x.t === m.t && (x.good === m.good || x.target === m.target))) return m;
+    }
+    return { t: 'pass' };
+  }
+  function makeNews(s) {
+    const R = rng(s.seed, 'news', s.round), news = [];
+    // 1. rumour about next quarter's shock
+    if (s.round < CFG.rounds) {
+      const real = s.shocks.find((x) => x.round === s.round + 1) || null;
+      const truth = R() < CFG.newsTruth;
+      let told = real;
+      if (!truth) {
+        const pool = [null, { type: 'slump' }, { type: 'rate' }, { type: 'flood' }]
+          .concat(GOODS.map((g) => ({ type: 'boom', good: g })), GOODS.map((g) => ({ type: 'strike', good: g })))
+          .filter((x) => (x ? x.type : 'none') !== (real ? real.type : 'none') || (x && real && x.good !== real.good));
+        told = pick(R, pool);
+      }
+      news.push({ kind: 'shock', text: rumourText(told), truth, forRound: s.round + 1 });
+    }
+    // 2. two rumours about rival plans this quarter
+    const rivals = shuffle(R, alive(s).filter((c) => s.ai[c.id] !== 'human' && c.id !== 0).map((c) => c.id)).slice(0, 2);
+    for (const cid of rivals) {
+      const real = (s.pending.ai[cid] || []).filter((m) => m && m.t !== 'pass');
+      const truth = R() < CFG.newsTruth;
+      const m = truth ? (real.length ? pick(R, real) : { t: 'pass' }) : fakeMove(s, cid, real, R);
+      const bluff = !truth && cid !== 2; // the Cutter and the Raider plant stories on purpose
+      news.push({ kind: 'plan', who: cid, text: planText(cid, m), truth, bluff, forRound: s.round });
+    }
+    return news;
+  }
+
+  // ---------- computer players ----------
+  const roundsLeft = (s) => CFG.rounds - s.round + 1;
+
+  function bestTown(s, cid, good, cart, fuzzy) {
+    let best = null;
+    const R = fuzzy ? rng(s.seed, 'site', s.round, cid, good) : null;
+    for (const t of TOWNS) {
+      if (freeSlots(s, t.id) < 1) continue;
+      const unit = prodCost(good, t.id) + route(s, cid, t.id, cart).cost + (R ? R() * 0.9 : 0);
+      if (!best || unit < best.unit - 1e-6) best = { town: t.id, unit };
+    }
+    return best;
+  }
+  // Rough worth of a new works: profit once it opens, for the quarters left,
+  // minus the part of the price you never get back.
+  function buildValue(s, cid, good, townId) {
+    const open = s.round + CFG.buildDelay, n = CFG.rounds - open + 1;
+    if (n <= 0) return -CFG.worksCost;
+    const extra = {}; extra[good] = CFG.output * 1.6;
+    const f = marketCalc(s, open, { cond: knownConditions(s, s.round), extra, future: true });
+    const M = f[good];
+    const sell = Math.min(1, (M.D / M.S) * CFG.tier.med.m);
+    const unit = prodCost(good, townId) + route(s, cid, townId, 1).cost * sell + (good === 'coal' ? 0 : CFG.coalUse * f.coal.price / CFG.output);
+    const profit = CFG.output * (M.price * sell - unit) - CFG.upkeep;
+    return profit * n * 0.75 - (CFG.worksCost - CFG.worksValue);
+  }
+  function shipBill(s, cid, lines) {
+    let total = 0;
+    for (const w of s.companies[cid].works) total += route(s, cid, w.town, 1, lines).cost * CFG.output;
+    return total;
+  }
+  function lineValue(s, cid, e) {
+    const lines = Object.assign({}, s.lines); lines[e] = cid;
+    let gain = shipBill(s, cid) - shipBill(s, cid, lines);
+    for (const o of alive(s)) {
+      if (o.id === cid) continue;
+      for (const w of o.works) if (route(s, o.id, w.town, 1, lines).edges.indexOf(e) >= 0) gain += CFG.toll * CFG.output;
+    }
+    return gain * roundsLeft(s) * 0.85 - (CFG.lineCost - CFG.lineValue);
+  }
+  function expectedRev(s, cid, good, level, adsLevel) {
+    const c = s.companies[cid], p0 = c.price[good], a0 = c.ads[good];
+    c.price[good] = level;
+    if (adsLevel !== undefined) c.ads[good] = adsLevel;
+    const M = marketCalc(s, s.round, { cond: knownConditions(s, s.round) })[good];
+    c.price[good] = p0; c.ads[good] = a0;
+    return M.rev[cid] || 0;
+  }
+
+  function candidates(s, cid, persona) {
+    const c = s.companies[cid], left = roundsLeft(s), out = [];
+    const rate = knownConditions(s, s.round).rate;
+    const mine = {}; c.works.forEach((w) => { mine[w.good] = (mine[w.good] || 0) + 1; });
+    const active = {}; c.works.forEach((w) => { if (w.ready <= s.round) active[w.good] = true; });
+    const contested = (g) => s.companies.some((o) => o.id !== cid && !o.bankrupt && o.works.some((w) => w.good === g && w.ready <= s.round + 1));
+    const humanIn = (g) => s.companies[0].id !== cid && !s.companies[0].bankrupt && s.companies[0].works.some((w) => w.good === g);
+    const mk0 = marketCalc(s, s.round, { cond: knownConditions(s, s.round) });
+    const tight = (g) => (mk0[g].S > 0 ? mk0[g].D / mk0[g].S : 9);
+    const raiding = persona === 'raider' && s.round >= CFG.raidRound;
+
+    // build
+    let copyGood = null;
+    if (persona === 'copycat' && s.lastGoodProfit) {
+      let bestP = -Infinity;
+      for (const g of GOODS) if (s.lastGoodProfit[g] !== null && s.lastGoodProfit[g] > bestP) { bestP = s.lastGoodProfit[g]; copyGood = g; }
+    }
+    for (const g of GOODS) {
+      const bt = bestTown(s, cid, g, 1, true);
+      if (!bt) continue;
+      let v = buildValue(s, cid, g, bt.town);
+      if (persona === 'cutter') v = v > 0 ? v * (mine[g] ? 1.3 : 0.7) : v;
+      if (persona === 'copycat') v = g === copyGood ? (left > 3 && v > -60 ? Math.max(v, 70) + 15 : v) : v * 0.5;
+      if (persona === 'raider') v = raiding ? v * 0.25 : v * 0.6 - 40;
+      if (v <= 0) continue;
+      const m = { t: 'build', good: g, town: bt.town };
+      out.push({ moves: [m], v, cost: CFG.worksCost });
+      if (c.debt + CFG.loanStep <= CFG.maxDebt && persona !== 'raider') {
+        const v2 = v - CFG.loanStep * rate * left - 30;
+        if (v2 > 0) out.push({ moves: [{ t: 'loan', dir: 'take' }, m], v: v2, cost: CFG.worksCost - CFG.loanStep, combo: true });
+      }
+    }
+    // line
+    let bl = null;
+    for (let e = 0; e < EDGES.length; e++) {
+      if (s.lines[e] !== undefined) continue;
+      let v = lineValue(s, cid, e);
+      if (persona === 'raider') v = v * 0.6 - 20;
+      if (v > 0 && (!bl || v > bl.v)) bl = { moves: [{ t: 'line', edge: e }], v, cost: CFG.lineCost };
+    }
+    if (bl) out.push(bl);
+    // price and ads
+    for (const g of GOODS) {
+      if (!active[g]) continue;
+      const cur = expectedRev(s, cid, g, c.price[g]);
+      if (persona === 'cutter' && contested(g) && tight(g) < 1.12) {
+        if (c.price[g] !== 'low') out.push({ moves: [{ t: 'price', good: g, level: 'low' }], v: humanIn(g) ? 95 : 65, cost: 0 });
+      } else {
+        let best = null;
+        for (const level of ['low', 'med', 'high']) {
+          if (level === c.price[g]) continue;
+          const v = (expectedRev(s, cid, g, level) - cur) * 1.6;
+          if (v > 4 && (!best || v > best.v)) best = { moves: [{ t: 'price', good: g, level }], v, cost: 0 };
+        }
+        if (persona === 'copycat') {
+          // copy the price of whoever earned most from this good last quarter
+          const last = s.log[s.log.length - 1];
+          let top = null;
+          if (last) for (const o of alive(s)) if (o.id !== cid && last.cos[o.id] && last.cos[o.id].goods[g]) {
+            const r = last.cos[o.id].goods[g].sold * last.cos[o.id].goods[g].price;
+            if (!top || r > top.r) top = { r, level: o.price[g] };
+          }
+          if (top && top.level !== c.price[g]) best = { moves: [{ t: 'price', good: g, level: top.level }], v: 35, cost: 0 };
+          else if (top) best = null;
+        }
+        if (best) out.push(best);
+      }
+      if (c.ads[g] === 0) {
+        let v = (expectedRev(s, cid, g, c.price[g], 2) - cur) * 1.5 - CFG.adsCost;
+        if (persona === 'cutter' && contested(g) && humanIn(g)) v += 45;
+        if (v > 0) out.push({ moves: [{ t: 'ads', good: g }], v, cost: CFG.adsCost });
+      }
+    }
+    // repay
+    if (c.debt >= CFG.loanStep) out.push({ moves: [{ t: 'loan', dir: 'repay' }], v: CFG.loanStep * rate * left + 4, cost: CFG.loanStep + 120 });
+    // shares and poaching
+    const rivals = alive(s).filter((o) => o.id !== cid);
+    const leader = rivals.slice().sort((a, b) => netWorth(s, b.id) - netWorth(s, a.id))[0];
+    for (const o of rivals) {
+      const price = sharePrice(s, o.id);
+      if ((c.shares[o.id] || 0) + CFG.shareBlock <= CFG.maxShare + 1e-9) {
+        const growth = clamp((book(s, o.id) - o.prevBook) / Math.max(200, o.prevBook), -0.1, 0.25);
+        let v = price * growth * left * 0.5 - 6;
+        if (raiding) v = o === leader ? 130 : 45;
+        if (v > 0) out.push({ moves: [{ t: 'shares', target: o.id }], v, cost: price + (raiding ? 0 : 80) });
+      }
+      if (raiding && o === leader && o.works.some((w) => w.ready <= s.round + 1) && o.poachNext === 0)
+        out.push({ moves: [{ t: 'poach', target: o.id }], v: s.round >= CFG.rounds ? 0 : 140, cost: CFG.poachCost });
+    }
+    return out.filter((x) => x.v > 0);
+  }
+
+  function planMoves(s, cid, persona) {
+    const c = s.companies[cid];
+    const reserve = persona === 'raider' ? 150 : 70;
+    let cashLeft = c.cash - reserve;
+    const cands = candidates(s, cid, persona).sort((a, b) => b.v - a.v);
+    const chosen = [];
+    for (const k of cands) {
+      if (chosen.length + k.moves.length > 2) continue;
+      if (k.cost > cashLeft) continue;
+      if (k.moves.some((m) => chosen.some((x) => x.t === m.t && x.good === m.good && x.target === m.target && x.edge === m.edge && x.dir === m.dir))) continue;
+      if (k.moves.some((m) => m.t === 'price' && chosen.some((x) => x.t === 'price' && x.good === m.good))) continue;
+      if (k.moves.some((m) => m.t === 'loan') && chosen.some((x) => x.t === 'loan')) continue;
+      if (k.moves.some((m) => m.t === 'build') && chosen.some((x) => x.t === 'build' && freeSlots(s, x.town) < 2 && k.moves.some((y) => y.town === x.town))) continue;
+      k.moves.forEach((m) => chosen.push(m));
+      cashLeft -= k.cost;
+      if (chosen.length >= 2) break;
+    }
+    while (chosen.length < 2) chosen.push({ t: 'pass' });
+    return chosen;
+  }
+  function randomMoves(s, cid, R) {
+    const legal = legalMoves(s, cid), out = [];
+    const types = Array.from(new Set(legal.map((m) => m.t)));
+    for (let i = 0; i < 2; i++) { const t = pick(R, types); out.push(pick(R, legal.filter((m) => m.t === t))); }
+    return out;
+  }
+  function aiMoves(s, cid) {
+    const persona = s.ai[cid], R = rng(s.seed, 'ai', s.round, cid);
+    if (persona === 'random') return randomMoves(s, cid, R);
+    const moves = planMoves(s, cid, persona);
+    if (R() < CFG.aiNoise) {
+      const legal = legalMoves(s, cid).filter((m) => m.t !== 'pass');
+      if (legal.length) { const types = Array.from(new Set(legal.map((m) => m.t))); const t = pick(R, types); moves[Math.floor(R() * 2)] = pick(R, legal.filter((m) => m.t === t)); }
+    }
+    return moves;
+  }
+
+  // Plays a whole game with no human. Used by the tests and the balance runs.
+  function playGame(seed, ai) {
+    let s = newGame(seed, { ai });
+    while (!s.over) s = resolve(s, s.pending.ai);
+    return s;
+  }
+
+  // ---------- debrief ----------
+  // For one round, try swapping each of the player's two moves for other moves,
+  // replay the rest of the game with the player's real later moves, and report
+  // the swap that would have raised final net worth the most.
+  function debriefRound(snaps, actual, r, finalNet) {
+    const base = snaps[r - 1];
+    if (!base || base.over || base.companies[0].bankrupt) return null;
+    const mine = actual[r - 1] || [];
+    const seen = {}, cands = [];
+    const push = (m) => { const k = JSON.stringify(m); if (!seen[k]) { seen[k] = 1; cands.push(m); } };
+    for (const g of GOODS) { const bt = bestTown(base, 0, g, 1); if (bt) push({ t: 'build', good: g, town: bt.town }); }
+    const le = [];
+    for (let e = 0; e < EDGES.length; e++) if (base.lines[e] === undefined) le.push({ e, v: lineValue(base, 0, e) });
+    le.sort((a, b) => b.v - a.v).slice(0, 2).forEach((x) => push({ t: 'line', edge: x.e }));
+    for (const m of legalMoves(base, 0)) {
+      if (m.t === 'build' || m.t === 'line') continue;
+      if ((m.t === 'price') && !base.companies[0].works.some((w) => w.good === m.good && w.ready <= r)) continue;
+      push(m);
+    }
+    let best = null;
+    for (let slot = 0; slot < 2; slot++) for (const alt of cands) {
+      if (sameMove(alt, mine[slot] || { t: 'pass' })) continue;
+      const mv = [mine[0] || { t: 'pass' }, mine[1] || { t: 'pass' }]; mv[slot] = alt;
+      let s = step(base, mv);
+      if (!s.log[s.log.length - 1].cos[0].moves[slot].ok) continue;
+      for (let q = r + 1; q <= CFG.rounds && !s.over; q++) s = step(s, actual[q - 1] || []);
+      const gain = netWorth(s, 0) - finalNet;
+      if (!best || gain > best.gain) best = { round: r, slot, was: mine[slot] || { t: 'pass' }, better: alt, gain };
+    }
+    return best;
+  }
+
+  root.Engine = {
+    CFG, GOODS, GOOD, TOWNS, TOWN, EDGES, CO,
+    newGame, step, resolve, playGame, legalMoves, describeMove, sameMove,
+    conditions, knownConditions, shockText, marketCalc, route, prodCost, freeSlots, usedSlots,
+    book, netWorth, sharePrice, shareValue, ranking, buildValue, lineValue, bestTown, debriefRound, rng,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script id="ui">
+/* Screen code. It only reads the engine's state and calls Engine.step. */
+(function () {
+  'use strict';
+  const E = Engine, C = E.CFG, KEY = 'ironvale-save-v1';
+  const $ = (id) => document.getElementById(id);
+  const money = (x) => (x < 0 ? '-$' : '$') + Math.abs(Math.round(x)).toLocaleString('en-US') + 'k';
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const gcol = (g) => 'var(--' + g + ')';
+  const coName = (id) => (id === 0 ? 'You' : E.CO[id].short);
+  const PASS = () => ({ t: 'pass' });
+  let G = null;
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch (e) { /* storage full or off */ } }
+  function load() {
+    try { const g = JSON.parse(localStorage.getItem(KEY)); if (g && g.view && (g.view === 'start' || (g.state && g.state.v === 1))) return g; } catch (e) { /* ignore */ }
+    return null;
+  }
+  function startGame(good) {
+    const seed = Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    G = { view: 'play', state: E.newGame(seed, { playerGood: good }), snaps: [], actual: [], picks: [PASS(), PASS()], debrief: null, help: false };
+    save(); render();
+  }
+
+  // ---------- header ----------
+  function conditionNotes(s) {
+    const r = s.round, notes = [];
+    for (const sh of s.shocks) {
+      if (sh.round + 1 === r && sh.type === 'boom') notes.push(E.GOOD[sh.good].name + ' boom, last quarter');
+      if (sh.round + 1 === r && sh.type === 'slump') notes.push('Slump, last quarter');
+    }
+    notes.push('Loan rate ' + Math.round(E.knownConditions(s, r).rate * 100) + '% a quarter');
+    return notes;
+  }
+  function renderHeader() {
+    const s = G.state;
+    if (!s) { $('hRound').textContent = ''; $('hCond').textContent = ''; return; }
+    $('hRound').textContent = s.over ? 'Game over' : 'Quarter ' + s.round + ' of ' + C.rounds;
+    $('hCond').textContent = s.over ? '' : conditionNotes(s).join('  ·  ');
+  }
+
+  // ---------- map ----------
+  const mx = (t) => 11 + t.x * 1.16, my = (t) => 6 + t.y * 0.86;
+  function renderMap() {
+    const s = G.state;
+    let h = '<h2>The valley <span>sell at an Exchange · roads cost $' + C.cart + 'k a unit per hop</span></h2><svg viewBox="0 0 134 92" preserveAspectRatio="xMidYMid meet">';
+    E.EDGES.forEach((e, i) => {
+      const a = E.TOWN[e[0]], b = E.TOWN[e[1]], o = s.lines[i];
+      const tip = a.name + '–' + b.name + ': ' + (o === undefined ? 'cart road' : o === -1 ? 'public line, free' : coName(o) + (o === 0 ? 'r line, free for you' : "'s line, toll $" + C.toll + 'k a unit'));
+      h += '<line x1="' + mx(a) + '" y1="' + my(a) + '" x2="' + mx(b) + '" y2="' + my(b) + '" stroke="' + (o === undefined ? '#4a5563' : o === -1 ? '#ddd' : E.CO[o].color)
+        + '" stroke-width="' + (o === undefined ? 0.6 : 1.7) + '"' + (o === undefined ? ' stroke-dasharray="1.6 1.4"' : '') + '><title>' + esc(tip) + '</title></line>';
+    });
+    for (const t of E.TOWNS) {
+      const x = mx(t), y = my(t);
+      h += t.exchange ? '<rect x="' + (x - 3) + '" y="' + (y - 3) + '" width="6" height="6" fill="#e8b04a" stroke="#12151a" stroke-width=".5" transform="rotate(45 ' + x + ' ' + y + ')"/>'
+        : '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#232a33" stroke="#98a1ad" stroke-width=".6"/>';
+      h += '<text class="tn" x="' + x + '" y="' + (y - 4.6) + '" text-anchor="middle">' + t.name + '</text>';
+      const sites = [];
+      for (const c of s.companies) if (!c.bankrupt) for (const w of c.works) if (w.town === t.id) sites.push({ c: c.id, w });
+      const x0 = x - (t.slots * 5.4) / 2 + 0.4;
+      for (let i = 0; i < t.slots; i++) {
+        const k = sites[i], bx = x0 + i * 5.4, by = y + 4.2;
+        if (!k) { h += '<rect x="' + bx + '" y="' + by + '" width="4.6" height="4.6" rx=".7" fill="none" stroke="#4a5563" stroke-width=".4"><title>Free site</title></rect>'; continue; }
+        const building = k.w.ready > s.round;
+        h += '<rect x="' + bx + '" y="' + by + '" width="4.6" height="4.6" rx=".7" fill="' + E.CO[k.c].color + '" opacity="' + (building ? 0.4 : 1) + '"' + (building ? ' stroke="' + E.CO[k.c].color + '" stroke-dasharray="1 .7" stroke-width=".5"' : '')
+          + '><title>' + esc(coName(k.c) + ': ' + E.GOOD[k.w.good].name + ' works' + (building ? ', opens quarter ' + k.w.ready : '')) + '</title></rect>'
+          + '<text class="lt" x="' + (bx + 2.3) + '" y="' + (by + 3.2) + '" opacity="' + (building ? 0.75 : 1) + '">' + E.GOOD[k.w.good].name.slice(0, 2) + '</text>';
+      }
+      h += '<text class="sp" x="' + x + '" y="' + (y + 12.4) + '" text-anchor="middle">' + (t.exchange ? 'Exchange' : '') + (t.exchange && t.spec ? ' · ' : '') + (t.spec ? 'cheap ' + t.spec : '') + '</text>';
+    }
+    h += '</svg><div class="legend">' + E.CO.map((c) => '<span><i class="dot" style="background:' + c.color + '"></i>' + (c.id === 0 ? 'You' : c.short) + '</span>').join('')
+      + '<span>Co coal · St steel · Cl cloth · Gl glass</span><span>empty box = free site</span><span>faded = still building</span><span>thick = rail line</span></div>';
+    $('map').innerHTML = h;
+  }
+
+  // ---------- news ----------
+  function renderNews() {
+    const s = G.state;
+    let h = '<h2>News <span>about 7 in 10 headlines are true</span></h2><ul>';
+    const last = s.log[s.log.length - 1];
+    const old = last && last.news.find((n) => n.kind === 'shock');
+    if (old && !s.over) h += '<li class="old">Last quarter\'s rumour, due now: ' + esc(old.text) + '</li>';
+    if (s.pending) for (const n of s.pending.news) h += '<li class="' + (n.kind === 'shock' ? 'shock' : '') + '">' + esc(n.text) + '</li>';
+    h += '</ul>';
+    $('news').innerHTML = h;
+  }
+
+  // ---------- markets ----------
+  function spark(g, hist) {
+    const W = 200, H = 60, lo = E.GOOD[g].base * C.priceLo, hi = E.GOOD[g].base * C.priceHi;
+    const X = (i) => 4 + (i / C.rounds) * (W - 8), Y = (p) => H - 5 - ((p - lo) / (hi - lo)) * (H - 10);
+    const pts = hist.map((p, i) => X(i).toFixed(1) + ',' + Y(p).toFixed(1)).join(' ');
+    const lx = X(hist.length - 1), ly = Y(hist[hist.length - 1]);
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none"><line x1="0" x2="' + W + '" y1="' + Y(E.GOOD[g].base) + '" y2="' + Y(E.GOOD[g].base) + '" stroke="#4a5563" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"><title>Normal price $' + E.GOOD[g].base + 'k</title></line>'
+      + '<polyline points="' + pts + '" fill="none" stroke="' + gcol(g) + '" stroke-width="2" vector-effect="non-scaling-stroke"/><circle cx="' + lx + '" cy="' + ly + '" r="2.5" fill="' + gcol(g) + '"/></svg>';
+  }
+  function renderMarkets() {
+    const s = G.state, r = Math.min(s.round, C.rounds);
+    const now = E.marketCalc(s, r, { cond: E.knownConditions(s, r) });
+    let h = '<h2>Markets <span>price per unit · dashed = normal price</span></h2>';
+    for (const g of E.GOODS) {
+      const hist = s.priceHist[g], p = hist[hist.length - 1], prev = hist.length > 1 ? hist[hist.length - 2] : p;
+      let soon1 = 0, soon2 = 0; const makers = [];
+      for (const c of s.companies) {
+        if (c.bankrupt) continue;
+        let n = 0;
+        for (const w of c.works) if (w.good === g) { if (w.ready <= r) n++; else if (w.ready === r + 1) soon1++; else soon2++; }
+        if (n) makers.push('<span style="color:' + E.CO[c.id].color + '">' + coName(c.id) + ' ' + n + (c.price[g] !== 'med' ? ' ' + c.price[g] : '') + '</span>');
+      }
+      const arrow = p > prev + 0.05 ? '<span class="up">▲</span>' : p < prev - 0.05 ? '<span class="down">▼</span>' : '';
+      h += '<div class="mk"><div><div class="name" style="color:' + gcol(g) + '">' + E.GOOD[g].name + '</div><div class="price num">$' + p.toFixed(1) + 'k ' + arrow + '</div></div>' + spark(g, hist)
+        + '<div class="facts">Buyers <b>' + Math.round(now[g].D) + '</b> · for sale <b>' + Math.round(now[g].S) + '</b>'
+        + (soon1 || soon2 ? ' · coming <b>+' + soon1 * C.output + '</b> next qtr, <b>+' + soon2 * C.output + '</b> after' : ' · nothing being built')
+        + ' · costs $' + E.GOOD[g].cost + 'k to make<br>Works: ' + (makers.join(', ') || 'nobody') + '</div></div>';
+    }
+    $('markets').innerHTML = h;
+  }
+
+  // ---------- my company and rivals ----------
+  function worksText(s, c) {
+    const run = {}, bld = [];
+    for (const w of c.works) { if (w.ready <= s.round) run[w.good] = (run[w.good] || 0) + 1; else bld.push(E.GOOD[w.good].name + ' in ' + E.TOWN[w.town].name + ' (opens Q' + w.ready + ')'); }
+    const a = E.GOODS.filter((g) => run[g]).map((g) => '<span class="tag" style="color:' + gcol(g) + '">' + E.GOOD[g].name + ' ×' + run[g] + (c.price[g] !== 'med' ? ' · ' + c.price[g] : '') + '</span>').join('');
+    return { run: a || '<span class="dim">none</span>', bld };
+  }
+  function holdings(s, c) {
+    const a = Object.keys(c.shares).map((t) => Math.round(c.shares[t] * 100) + '% of ' + (+t === 0 ? 'you' : coName(+t)));
+    let lines = 0; for (const e in s.lines) if (s.lines[e] === c.id) lines++;
+    return { shares: a.join(', '), lines };
+  }
+  function renderMe() {
+    const s = G.state, c = s.companies[0], w = worksText(s, c), hd = holdings(s, c);
+    const rank = E.ranking(s).findIndex((x) => x.id === 0) + 1;
+    let h = '<h2>Your company <span>rank ' + rank + ' of 4</span></h2><div class="stats">'
+      + '<div class="stat"><div class="k">Cash</div><div class="v num">' + money(c.cash) + '</div></div>'
+      + '<div class="stat"><div class="k">Debt</div><div class="v num">' + money(c.debt) + '</div></div>'
+      + '<div class="stat"><div class="k">Net worth</div><div class="v num" style="color:var(--brass)">' + money(E.netWorth(s, 0)) + '</div></div>'
+      + '<div class="stat"><div class="k">Last profit</div><div class="v num">' + (s.log.length && s.log[s.log.length - 1].cos[0] ? money(s.log[s.log.length - 1].cos[0].profit) : '–') + '</div></div></div>'
+      + '<div class="row"><span class="k">Works running:</span> ' + w.run + '</div>'
+      + '<div class="row"><span class="k">Being built:</span> ' + (w.bld.join(', ') || '<span class="dim">nothing</span>') + '</div>'
+      + '<div class="row"><span class="k">Lines:</span> ' + hd.lines + ' &nbsp; <span class="k">Shares:</span> ' + (hd.shares || 'none')
+      + (c.poached ? ' &nbsp; <span class="down">Staff poached: output −' + Math.round(c.poached * 100) + '% this quarter</span>' : '') + '</div>';
+    $('me').innerHTML = h;
+  }
+  function renderRivals() {
+    const s = G.state;
+    let h = '<h2>Rivals <span>last moves shown after each quarter</span></h2>';
+    for (const c of s.companies.slice(1)) {
+      const m = E.CO[c.id];
+      if (c.bankrupt) { h += '<div class="rival"><span class="nm" style="color:' + m.color + '">' + m.name + '</span> <span class="down">bankrupt in quarter ' + c.bankruptRound + '</span></div>'; continue; }
+      const w = worksText(s, c), hd = holdings(s, c);
+      h += '<div class="rival"><div class="top"><span class="nm" style="color:' + m.color + '">' + m.name + ' <span class="habit">' + m.habit + '</span></span>'
+        + '<span class="num">Net <b>' + money(E.netWorth(s, c.id)) + '</b> · cash ' + money(c.cash) + ' · debt ' + money(c.debt) + '</span></div>'
+        + '<div>' + w.run + '<span class="dim">' + hd.lines + ' line' + (hd.lines === 1 ? '' : 's') + (hd.shares ? ' · holds ' + hd.shares : '') + '</span></div>'
+        + (w.bld.length ? '<div class="dim">Building: ' + w.bld.join(', ') + '</div>' : '')
+        + '<div class="last">Last: ' + (c.lastMoves.length ? c.lastMoves.map((x) => (x.ok ? '' : '<span class="fail">failed: </span>') + esc(E.describeMove(x.m))).join(' + ') : 'no moves yet') + '</div></div>';
+    }
+    $('rivals').innerHTML = h;
+  }
+
+  // ---------- move picker ----------
+  const TYPES = [['pass', 'Do nothing'], ['build', 'Build works'], ['line', 'Lay a line'], ['price', 'Set price'], ['ads', 'Buy ads'], ['loan', 'Loan'], ['poach', 'Poach staff'], ['shares', 'Buy shares']];
+  function options(s, type) {
+    const c = s.companies[0], rivals = s.companies.filter((o) => o.id !== 0 && !o.bankrupt);
+    const myGoods = E.GOODS.filter((g) => c.works.some((w) => w.good === g));
+    if (type === 'build') return {
+      a: E.GOODS.map((g) => [g, E.GOOD[g].name]),
+      b: E.TOWNS.filter((t) => E.freeSlots(s, t.id) > 0).map((t) => [t.id, t.name + ' · ' + E.freeSlots(s, t.id) + ' free']),
+    };
+    if (type === 'line') return { a: E.EDGES.map((e, i) => [i, E.TOWN[e[0]].name + ' – ' + E.TOWN[e[1]].name]).filter((x) => s.lines[x[0]] === undefined) };
+    if (type === 'price') return { a: (myGoods.length ? myGoods : E.GOODS).map((g) => [g, E.GOOD[g].name + ' (now ' + c.price[g] + ')']), b: [['low', 'Low: 15% under, sells first'], ['med', 'Medium: market price'], ['high', 'High: 15% over, sells last']] };
+    if (type === 'ads') return { a: myGoods.map((g) => [g, E.GOOD[g].name]) };
+    if (type === 'loan') return { a: [['take', 'Borrow $' + C.loanStep + 'k'], ['repay', 'Repay $' + C.loanStep + 'k']] };
+    if (type === 'poach') return { a: rivals.map((o) => [o.id, E.CO[o.id].short]) };
+    if (type === 'shares') return { a: rivals.map((o) => [o.id, E.CO[o.id].short + ' · ' + money(E.sharePrice(s, o.id)) + ' · you hold ' + Math.round((c.shares[o.id] || 0) * 100) + '%']) };
+    return {};
+  }
+  function makeMove(s, type, a, b) {
+    const o = options(s, type);
+    const va = o.a && o.a.length ? (o.a.some((x) => String(x[0]) === String(a)) ? a : o.a[0][0]) : undefined;
+    const vb = o.b && o.b.length ? (o.b.some((x) => String(x[0]) === String(b)) ? b : o.b[0][0]) : undefined;
+    if (type !== 'pass' && o.a && !o.a.length) return PASS();
+    if (type === 'build') return vb === undefined ? PASS() : { t: 'build', good: va, town: vb };
+    if (type === 'line') return { t: 'line', edge: +va };
+    if (type === 'price') return { t: 'price', good: va, level: vb };
+    if (type === 'ads') return { t: 'ads', good: va };
+    if (type === 'loan') return { t: 'loan', dir: va };
+    if (type === 'poach') return { t: 'poach', target: +va };
+    if (type === 'shares') return { t: 'shares', target: +va };
+    return PASS();
+  }
+  const partA = (m) => (m.t === 'build' || m.t === 'price' || m.t === 'ads' ? m.good : m.t === 'line' ? m.edge : m.t === 'loan' ? m.dir : m.target);
+  const partB = (m) => (m.t === 'build' ? m.town : m.level);
+  function moveCost(s, m) {
+    if (m.t === 'build') return C.worksCost; if (m.t === 'line') return C.lineCost; if (m.t === 'ads') return C.adsCost;
+    if (m.t === 'poach') return C.poachCost; if (m.t === 'shares') return E.sharePrice(s, m.target);
+    if (m.t === 'loan') return m.dir === 'take' ? -C.loanStep : C.loanStep;
+    return 0;
+  }
+  function moveHint(s, m) {
+    if (m.t === 'build') {
+      const ship = E.route(s, 0, m.town, 1).cost, make = E.prodCost(m.good, m.town);
+      return 'Costs ' + money(C.worksCost) + '. Opens in quarter ' + (s.round + C.buildDelay) + ' and makes ' + C.output + ' units a quarter. Making costs $' + make.toFixed(1) + 'k a unit here, shipping $' + ship.toFixed(1) + 'k.';
+    }
+    if (m.t === 'line') return 'Costs ' + money(C.lineCost) + '. Works at once. You ship free on it; rivals pay you $' + C.toll + 'k a unit.';
+    if (m.t === 'price') return 'Free. Stays until you change it. High earns more when goods are short. Low keeps you selling in a glut.';
+    if (m.t === 'ads') return 'Costs ' + money(C.adsCost) + '. You sell up to 50% more this quarter and 25% more next. Only helps when there are more goods than buyers.';
+    if (m.t === 'loan') return 'Limit ' + money(C.maxDebt) + '. Interest is ' + Math.round(E.knownConditions(s, s.round).rate * 100) + '% of your debt every quarter.';
+    if (m.t === 'poach') return 'Costs ' + money(C.poachCost) + '. That rival makes 30% less next quarter. You make 10% more.';
+    if (m.t === 'shares') return 'Buys 5% of that rival. It is worth 5% of whatever they are worth at the end. Limit 20% each.';
+    return 'Skip this move.';
+  }
+  function renderPicker() {
+    const s = G.state;
+    let h = '<h2>Your 2 secret moves <span>rivals have already locked theirs</span></h2>';
+    let spend = 0;
+    G.picks.forEach((m, i) => {
+      const o = options(s, m.t);
+      h += '<div class="slot"><span class="n">' + (i + 1) + '</span><select class="type" data-i="' + i + '" data-k="t">'
+        + TYPES.map((t) => '<option value="' + t[0] + '"' + (t[0] === m.t ? ' selected' : '') + '>' + t[1] + '</option>').join('') + '</select>';
+      for (const k of ['a', 'b']) if (o[k]) {
+        const cur = k === 'a' ? partA(m) : partB(m);
+        h += '<select class="p" data-i="' + i + '" data-k="' + k + '">' + o[k].map((x) => '<option value="' + x[0] + '"' + (String(x[0]) === String(cur) ? ' selected' : '') + '>' + esc(x[1]) + '</option>').join('') + '</select>';
+      }
+      h += '</div><div class="hint">' + moveHint(s, m) + '</div>';
+      spend += moveCost(s, m);
+    });
+    const cash = s.companies[0].cash;
+    h += '<div class="go">' + (spend > cash ? '<span class="warn">These moves cost ' + money(spend) + ' and you have ' + money(cash) + '. A move you cannot pay for fails.</span>'
+      : '<span class="ok">Moves cost ' + money(Math.max(0, spend)) + ' of your ' + money(cash) + '.</span>') + '<button class="primary" id="bEnd">End quarter ' + s.round + '</button></div>';
+    $('picker').innerHTML = h;
+  }
+  $('picker').addEventListener('change', (ev) => {
+    const el = ev.target, i = +el.dataset.i, k = el.dataset.k, m = G.picks[i], s = G.state;
+    if (k === 't') G.picks[i] = makeMove(s, el.value);
+    if (k === 'a') G.picks[i] = makeMove(s, m.t, el.value, partB(m));
+    if (k === 'b') G.picks[i] = makeMove(s, m.t, partA(m), el.value);
+    save(); renderPicker();
+  });
+  $('picker').addEventListener('click', (ev) => {
+    if (ev.target.id !== 'bEnd') return;
+    G.snaps.push(G.state); G.actual.push(G.picks);
+    G.state = E.step(G.state, G.picks);
+    G.picks = [PASS(), PASS()]; G.view = 'report';
+    save(); render();
+  });
+
+  // ---------- modals ----------
+  function helpHtml() {
+    return '<div class="two"><div><h3>The goal</h3><ul><li>Have the highest net worth after 12 quarters.</li><li>Net worth = cash + works ($' + C.worksValue + 'k each) + lines ($' + C.lineValue + 'k each) + shares − debt.</li></ul>'
+      + '<h3>Each quarter</h3><ul><li>Read the markets, the map and the news.</li><li>Pick 2 secret moves. The rivals have already picked theirs.</li><li>Everything is revealed at once, then goods are sold.</li></ul>'
+      + '<h3>Markets</h3><ul><li>Each works makes ' + C.output + ' units a quarter.</li><li>More units for sale than buyers pushes the price down. Fewer pushes it up.</li><li>A new works takes 2 quarters to open, so watch what is being built.</li><li>Steel, cloth and glass works burn coal, so they push the coal price up.</li><li>Goods must travel to an Exchange (gold diamond). Roads cost money. Lines are free for the owner.</li></ul></div>'
+      + '<div><h3>Money</h3><ul><li>You pay $' + C.overhead + 'k overhead and $' + C.upkeep + 'k per works every quarter.</li><li>Loans cost ' + Math.round(C.rate * 100) + '% a quarter. Limit ' + money(C.maxDebt) + '.</li><li>No cash and no credit left means bankrupt.</li></ul>'
+      + '<h3>Shocks and news</h3><ul><li>Some quarters bring a boom, a slump, a strike, floods or a rate rise.</li><li>Headlines hint at next quarter\'s shock and at what rivals are doing now.</li><li>About 7 in 10 are true. The report shows which ones were.</li></ul>'
+      + '<h3>Your rivals</h3><ul><li><b style="color:' + E.CO[1].color + '">Bramwell, the Cutter</b>: cuts prices wherever it has company, hardest on you.</li><li><b style="color:' + E.CO[2].color + '">Mimbury, the Copycat</b>: builds whatever made the most profit last quarter.</li><li><b style="color:' + E.CO[3].color + '">Greaves, the Raider</b>: saves cash, then from quarter ' + C.raidRound + ' poaches from and buys into the leader.</li></ul></div></div>';
+  }
+  function startHtml() {
+    const s = G.state;
+    return '<h2>Ironvale: Mills & Lines</h2><p>Run a company in a smoky valley for 12 quarters. Read the markets. Outsmart three rivals. Finish richest.</p>'
+      + helpHtml() + '<h3>Pick your first works to start</h3><div class="pick">'
+      + E.GOODS.map((g) => '<button data-start="' + g + '"><b style="color:' + gcol(g) + '">' + E.GOOD[g].name + '</b>sells near $' + E.GOOD[g].base + 'k, costs $' + E.GOOD[g].cost + 'k<br><span class="dim">starts in ' + E.TOWN[{ coal: 'sootholm', steel: 'anvilton', cloth: 'loomstead', glass: 'glazebrook' }[g]].name + '</span></button>').join('')
+      + '</div>' + (s ? '<div class="foot"><button data-act="close">Back to my game</button></div>' : '');
+  }
+  function reportHtml() {
+    const s = G.state, rep = s.log[s.log.length - 1], prev = s.log[s.log.length - 2];
+    let h = '<h2>Quarter ' + rep.round + ' results</h2><div class="lesson"><b>Shock:</b> ' + esc(E.shockText(rep.shock)) + '</div>';
+    h += '<h3>What every company did</h3><table><tr><th>Company</th><th>Moves</th><th class="r">Profit</th><th class="r">Net worth</th></tr>';
+    for (const m of E.CO) {
+      const R = rep.cos[m.id];
+      if (!R) continue;
+      const before = prev && prev.cos[m.id] ? prev.cos[m.id].net : C.startCash + C.worksValue, d = R.net - before;
+      h += '<tr><td><b style="color:' + m.color + '">' + (m.id === 0 ? 'You' : m.name) + '</b>' + (rep.bankrupt.indexOf(m.id) >= 0 ? ' <span class="fail">BANKRUPT</span>' : '') + '</td><td>'
+        + R.moves.map((x) => esc(E.describeMove(x.m)) + (x.ok ? '' : ' <span class="fail">(failed: ' + esc(x.why) + ')</span>')).join('<br>')
+        + '</td><td class="r num">' + money(R.profit) + '</td><td class="r num">' + money(R.net) + ' <span class="' + (d >= 0 ? 'up' : 'down') + '">' + (d >= 0 ? '+' : '') + Math.round(d) + '</span></td></tr>';
+    }
+    h += '</table><div class="two"><div><h3>How prices moved</h3><table><tr><th>Good</th><th class="r">Before</th><th class="r">Now</th><th class="r">Buyers</th><th class="r">For sale</th></tr>';
+    for (const g of E.GOODS) {
+      const p = rep.prices[g], d = p.after - p.before;
+      h += '<tr><td style="color:' + gcol(g) + '"><b>' + E.GOOD[g].name + '</b></td><td class="r num">$' + p.before.toFixed(1) + 'k</td><td class="r num">$' + p.after.toFixed(1) + 'k <span class="' + (d > 0 ? 'up' : d < 0 ? 'down' : 'dim') + '">' + (d > 0.05 ? '▲' : d < -0.05 ? '▼' : '=') + '</span></td><td class="r num">' + Math.round(p.D) + '</td><td class="r num">' + Math.round(p.S) + '</td></tr>';
+    }
+    h += '</table>';
+    const me = rep.cos[0];
+    if (me) {
+      h += '<h3>Your books</h3><table>'
+        + Object.keys(me.goods).map((g) => '<tr><td>' + E.GOOD[g].name + ': sold ' + me.goods[g].sold + ' of ' + me.goods[g].made + ' at $' + me.goods[g].price.toFixed(1) + 'k</td><td></td></tr>').join('')
+        + '<tr><td>Sales</td><td class="r num up">' + money(me.rev) + '</td></tr>' + (me.tolls ? '<tr><td>Tolls from rivals</td><td class="r num up">' + money(me.tolls) + '</td></tr>' : '')
+        + '<tr><td>Making goods, coal</td><td class="r num">' + money(-(me.prod + me.coal)) + '</td></tr><tr><td>Shipping</td><td class="r num">' + money(-me.ship) + '</td></tr>'
+        + '<tr><td>Upkeep and overhead</td><td class="r num">' + money(-(me.upkeep + me.overhead)) + '</td></tr>' + (me.interest ? '<tr><td>Loan interest</td><td class="r num">' + money(-me.interest) + '</td></tr>' : '')
+        + (me.expense ? '<tr><td>Ads and poaching</td><td class="r num">' + money(-me.expense) + '</td></tr>' : '')
+        + '<tr><td><b>Profit</b></td><td class="r num b">' + money(me.profit) + '</td></tr></table>'
+        + (me.forced ? '<p class="fail">You ran out of cash and were forced to borrow ' + money(me.forced) + '.</p>' : '');
+    }
+    h += '</div><div><h3>Were the headlines true?</h3><ul style="list-style:none;padding:0">';
+    for (const n of rep.news) {
+      const late = n.kind === 'shock';
+      h += '<li>' + (late ? '<span class="dim">Next quarter: </span>' : (n.truth ? '<b class="up">TRUE</b> ' : '<b class="down">' + (n.bluff ? 'BLUFF' : 'FALSE') + '</b> ')) + esc(n.text) + '</li>';
+    }
+    const due = prev && prev.news.find((n) => n.kind === 'shock');
+    if (due) h += '<li>' + (due.truth ? '<b class="up">TRUE</b> ' : '<b class="down">FALSE</b> ') + '<span class="dim">Last quarter\'s rumour: </span>' + esc(due.text) + '</li>';
+    h += '</ul></div></div><div class="foot"><button class="primary" data-act="next">' + (s.over ? 'See final rankings' : 'Start quarter ' + s.round) + '</button></div>';
+    return h;
+  }
+  const WHY = {
+    build: 'That market still had room, and a works earns in every quarter left.',
+    line: 'Your goods were paying cartage on that road every quarter.',
+    price: 'Match price to the market: high when buyers outnumber goods, low in a glut.',
+    ads: 'In a glut, ads move stock that would otherwise go unsold.',
+    loan: 'Cash put to work early earns more than the interest. Idle debt late only costs you.',
+    poach: 'It would have slowed a rival at the right moment and lifted your own output.',
+    shares: 'That rival grew faster than your idle cash did.',
+    pass: 'The move you made cost more than it earned.',
+  };
+  function finalHtml() {
+    const s = G.state, rk = s.final;
+    const place = rk.findIndex((x) => x.id === 0) + 1;
+    let h = '<h2>' + (place === 1 ? 'You win!' : 'You finished ' + ['', '1st', '2nd', '3rd', '4th'][place]) + '</h2><table><tr><th>Rank</th><th>Company</th><th class="r">Net worth</th></tr>';
+    rk.forEach((x, i) => { h += '<tr><td>' + (i + 1) + '</td><td><b style="color:' + E.CO[x.id].color + '">' + (x.id === 0 ? 'You' : E.CO[x.id].name + ' · ' + E.CO[x.id].habit) + '</b>' + (x.bankruptRound ? ' <span class="fail">bankrupt Q' + x.bankruptRound + '</span>' : '') + '</td><td class="r num">' + money(x.net) + '</td></tr>'; });
+    h += '</table><h3>Debrief: the decisions that mattered most</h3>';
+    const d = G.debrief;
+    if (!d || !d.done) h += '<p class="dim" id="dbProg">Replaying your game with different moves… quarter ' + ((d && d.next) || 1) + ' of ' + G.actual.length + '</p>';
+    else if (!d.top.length) h += '<p>No single swap would have changed your result much. You played a tight game.</p>';
+    else {
+      for (const x of d.top) {
+        h += '<div class="lesson"><b>Quarter ' + x.round + '.</b> You chose <b>' + esc(E.describeMove(x.was)) + '</b>. Stronger: <b>' + esc(E.describeMove(x.better)) + '</b>, worth about <b class="up">+' + money(x.gain) + '</b> by the end.<br><span class="dim">' + WHY[x.better.t] + '</span></div>';
+      }
+      h += '<p class="dim">Each line replays the whole game with that one move swapped and your other moves kept. Rivals react to the change.</p>';
+    }
+    return h + '<div class="foot"><button data-act="board">Look at the board</button><button class="primary" data-act="new">Play again</button></div>';
+  }
+  function runDebrief() {
+    if (!G.debrief) G.debrief = { next: 1, best: [], done: false, top: [] };
+    const d = G.debrief;
+    if (d.done) return;
+    const tick = () => {
+      if (d.next > G.actual.length) {
+        const min = Math.max(30, E.netWorth(G.state, 0) * 0.015);
+        const seen = {};
+        d.top = d.best.filter((x) => x && x.gain >= min).sort((a, b) => b.gain - a.gain)
+          .filter((x) => (seen[x.better.t] = (seen[x.better.t] || 0) + 1) <= 2).slice(0, 3); // at most 2 lessons of one kind
+        d.done = true; save();
+        if (G.view === 'final') renderModal();
+        return;
+      }
+      d.best.push(E.debriefRound(G.snaps, G.actual, d.next, E.netWorth(G.state, 0)));
+      d.next++;
+      const p = $('dbProg'); if (p) p.textContent = 'Replaying your game with different moves… quarter ' + Math.min(d.next, G.actual.length) + ' of ' + G.actual.length;
+      setTimeout(tick, 15);
+    };
+    setTimeout(tick, 30);
+  }
+  function renderModal() {
+    let h = '';
+    if (G.view === 'start') h = startHtml();
+    else if (G.help) h = '<h2>How to play</h2>' + helpHtml() + '<div class="foot"><button class="primary" data-act="close">Got it</button></div>';
+    else if (G.view === 'report') h = reportHtml();
+    else if (G.view === 'final') h = finalHtml();
+    $('modal').innerHTML = h ? '<div class="veil"><div class="modal">' + h + '</div></div>' : '';
+  }
+  $('modal').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.start) return startGame(b.dataset.start);
+    const a = b.dataset.act;
+    if (a === 'close') { G.help = false; if (G.view === 'start' && G.state) G.view = G.back || 'play'; }
+    if (a === 'next') { G.view = G.state.over ? 'final' : 'play'; if (G.state.over) runDebrief(); }
+    if (a === 'board') G.view = 'over';
+    if (a === 'new') { G.back = G.view; G.view = 'start'; }
+    save(); render();
+  });
+  $('bHelp').addEventListener('click', () => { if (G.view !== 'start') { G.help = true; renderModal(); } });
+  $('bNew').addEventListener('click', () => { if (G.view === 'start') return; G.back = G.view; G.view = 'start'; renderModal(); });
+
+  function render() {
+    renderHeader();
+    if (G.state) {
+      renderMap(); renderNews(); renderMarkets(); renderMe(); renderRivals();
+      if (G.state.over) $('picker').innerHTML = '<h2>Game over</h2><div class="go"><span class="ok">Final rankings are in.</span><button class="primary" id="bFinal">Show rankings</button></div>';
+      else renderPicker();
+    }
+    renderModal();
+  }
+  $('picker').addEventListener('click', (ev) => { if (ev.target.id === 'bFinal') { G.view = 'final'; runDebrief(); render(); } });
+
+  G = load() || { view: 'start', state: null };
+  G.help = false;
+  if (G.view === 'final') { if (G.debrief && !G.debrief.done) G.debrief = null; runDebrief(); }
+  render();
+})();
+</script>
+</body>
+</html>
