@@ -1,0 +1,15 @@
+{
+  "name": "ironvale",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Ironvale: Mills & Lines. A single-file browser business strategy game.",
+  "scripts": {
+    "test": "node --test",
+    "sim": "node sim.js 1000 random",
+    "sim:solid": "node sim.js 1000 solid",
+    "playtest": "node playtest.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
